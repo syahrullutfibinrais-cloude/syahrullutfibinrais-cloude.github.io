@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.syahrullutfibinrais_cloude.twa",
+        "sha256_cert_fingerprints": ["F5:54:0E:BD:5B:A1:B3:1E:56:0A:08:F7:E9:56:14:7B:5B:89:C3:E8:6B:F0:47:78:89:35:6F:B5:88:07:02:A3"]
+      }
+    }]
