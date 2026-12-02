@@ -89,6 +89,16 @@ button,input,select{font:inherit;color:inherit}
 .stats{display:flex;flex-direction:column;gap:8px;flex:1;min-width:150px}
 .stat{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 10px;border-radius:10px}
 .stat b{font-variant-numeric:tabular-nums}
+button.stat{border:0;width:100%;font:inherit;cursor:pointer;text-align:left}
+button.stat::after{content:"\203A";margin-left:8px;font-weight:800;opacity:.6}
+button.kpi{border:0;text-align:left;cursor:pointer;font:inherit;width:100%;display:block}
+button.kpi[data-j] .l::after{content:"  \203A";font-weight:800}
+.nb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#fff;background:linear-gradient(90deg,#F43F5E,#F97316);white-space:nowrap}
+.nb.up{background:linear-gradient(90deg,#0EA5E9,#6366F1)}
+.nb.sm{font-size:9.5px!important;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.nb,.bx li .nb{color:#fff!important;font-weight:800!important}
+button.stat{gap:10px}
+button.stat b{margin-left:auto;text-align:right}
 
 .mini{display:flex;align-items:flex-end;gap:6px;height:110px;border-bottom:1px solid var(--line)}
 .mini div{flex:1;background:var(--blue);border-radius:6px 6px 0 0;position:relative;min-width:0}
@@ -346,7 +356,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v5b)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v6)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -396,6 +406,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
         <p class="sub">Kapan box dikirim ke Matra</p>
         <div class="mini" id="mini"></div>
         <div class="minilab" id="minilab"></div>
+        <div id="matranew"></div>
       </div>
 
       <div class="card" id="loancard">
@@ -423,7 +434,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       <button type="button" class="chip" data-g="0">Gudang Bogor</button>
       <button type="button" class="chip" data-g="1">Gudang Matra</button>
       <label class="chip"><span>PT</span><select id="fpt" aria-label="Filter perusahaan"><option value="">Semua</option></select></label>
-      <label class="chip"><span>Status</span><select id="fst" aria-label="Filter status"><option value="">Semua</option><option>Tersimpan</option><option>Dimusnahkan</option><option>Out</option><option>Dipinjam</option></select></label>
+      <label class="chip"><span>Status</span><select id="fst" aria-label="Filter status"><option value="">Semua</option><option>Tersimpan</option><option>Dimusnahkan</option><option>Out</option><option>Dipinjam</option><option value="__live">Masih di gudang</option><option value="__new">Baru (30 hari)</option><option value="__upd">Diupdate (30 hari)</option></select></label>
     </div>
     <div class="rakin">
       <label style="flex:1;display:flex"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Lokasi rak</span>
@@ -569,6 +580,12 @@ let SYNC={st:"idle",msg:""}, busy=false;
 if(!ADMIN)document.documentElement.classList.add("viewer");
 const GNAME=["Gudang Bogor","Gudang Matra"];
 const STATUSES=["Tersimpan","Dimusnahkan","Out","Dipinjam"];
+const NEWMS=30*864e5;
+const idTime=id=>{const m=/^H([0-9A-Z]{6,10})[0-9A-Z]{4}$/.exec(String(id||""));if(!m)return 0;const t=parseInt(m[1],36);return t>1.5e12&&t<4e12?t:0};
+const fts=t=>t?new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"";
+const nb=(r,sm)=>r.nw==="baru"?`<span class="nb${sm?" sm":""}" title="Ditambahkan ${fts(r.cr)}">BARU</span>`:r.nw==="update"?`<span class="nb up${sm?" sm":""}" title="Diubah ${fts(r.up)}">UPDATE</span>`:"";
+const boxNw=all=>all.some(x=>x.nw==="baru")?"baru":all.some(x=>x.nw==="update")?"update":"";
+const nbBox=all=>{const k=boxNw(all);return k?nb({nw:k,cr:Math.max(...all.map(x=>x.cr||0)),up:Math.max(...all.map(x=>x.up||0))}):""};
 const PTCOL=["#0F766E","#7C3AED","#2563EB","#DB2777","#D97706","#0891B2","#65A30D","#C026D3","#E11D48","#4F46E5","#0D9488","#94A3B8"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -639,7 +656,7 @@ async function syncNow(){
   finally{busy=false; if(again)setTimeout(syncNow,200)}
 }
 function logoutLocal(){store(K_TOK,null);store(K_NAME,null);showWho()}
-function showWho(){const n=lsget(K_NAME),w=$("#whoami");if(w){w.style.display=ADMIN&&n?"inline-flex":"none";w.textContent="Admin: "+(n||"")}const t=$("#srvtitle");if(t)t.textContent=n?`Masuk sebagai ${n}`:"Server"}
+function showWho(){const n=lsget(K_NAME),w=$("#whoami");if(w){w.style.display=ADMIN&&n?"inline-flex":"none";w.textContent="Admin: "+(n||"")}const lo=$("#btnLogout2");if(lo)lo.style.display=ADMIN&&lsget(K_TOK)?"inline-block":"none";const t=$("#srvtitle");if(t)t.textContent=n?`Masuk sebagai ${n}`:"Server"}
 function showLogin(err){
   if(!ADMIN)return; const L=$("#login"); L.hidden=false;
   $("#lnolink").hidden=!!API; $("#lgo").disabled=!API; $("#lerr").textContent=err||""; if(API)setTimeout(()=>$("#lpw").focus(),100);
@@ -681,9 +698,10 @@ async function makeFile(mode){
 function prep(){
   const d=D;
   const loansActive=new Set((d.loans||[]).filter(l=>l.status!=="Dikembalikan").map(l=>l.box));
+  const T=Date.now();
   const rows=d.rows.map((r,i)=>{
     const o={i,g:r[0],pt:r[1]||"Tidak disebut",box:r[2],nu:r[3],isi:r[4],th:r[5],rak:r[6],tgl:r[7],st:r[8]||"Tersimpan",ket:r[9]||"",dept:r[10]||""};
-    o.yr=yearOf(o.th); if(o.st==="Tersimpan"&&loansActive.has(o.box))o.st="Dipinjam";
+    o.cr=+r[13]||idTime(r[11]);o.up=+r[12]||0;o.nw=o.cr&&T-o.cr<NEWMS?"baru":o.up&&T-o.up<NEWMS?"update":"";o.yr=yearOf(o.th); if(o.st==="Tersimpan"&&loansActive.has(o.box))o.st="Dipinjam";
     o.hay=(o.box+" "+o.isi+" "+o.th+" "+o.pt+" "+(d.pt[o.pt]||"")+" "+o.rak+" "+o.ket+" "+o.st+" "+GNAME[o.g]).toLowerCase();
     return o;
   });
@@ -705,10 +723,10 @@ function render(keep){
   const noRak=uniqBoxes(r=>r.g===0&&live(r)&&!r.rak);
   const mus=uniqBoxes(r=>r.g===0&&r.st==="Dimusnahkan"), out=uniqBoxes(r=>r.g===0&&r.st==="Out");
   const pinj=groupOf(R.filter(r=>r.st==="Dipinjam"));
-  const K=[["k1","Total kardus / kotak",kB+kM,"Bogor + Matra"],["k2","Kardus Gudang Bogor",kB,`Dimusnahkan ${mus} · Out ${out}`],
-    ["k3","Box Gudang Matra",kM,`${fmt(iM)} item dokumen`],["k4","Item dokumen",iB+iM,`Bogor ${fmt(iB)} · Matra ${fmt(iM)}`],
-    ["k5","Kardus Bogor belum ada rak",noRak,`dari ${kB} kardus`],["k6","Sedang dipinjam",pinj.length,"kardus berstatus Dipinjam"]];
-  $("#kpis").innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><div class="l">${k[1]}</div><div class="v">${fmt(k[2])}</div><div class="n">${esc(k[3])}</div></div>`).join("");
+  const K=[["k1","Total kardus / kotak",kB+kM,"Bogor + Matra","|__live||box"],["k2","Kardus Gudang Bogor",kB,`Dimusnahkan ${mus} · Out ${out}`,"0|__live||box"],
+    ["k3","Box Gudang Matra",kM,`${fmt(iM)} item dokumen`,"1|__live||box"],["k4","Item dokumen",iB+iM,`Bogor ${fmt(iB)} · Matra ${fmt(iM)}`,"|__live||item"],
+    ["k5","Kardus Bogor belum ada rak",noRak,`dari ${kB} kardus`,"0|__live|kosong|box"],["k6","Sedang dipinjam",pinj.length,"kardus berstatus Dipinjam","|Dipinjam||box"]];
+  $("#kpis").innerHTML=K.map(k=>`<button type="button" class="kpi ${k[0]}" data-j="${k[4]}"><div class="l">${k[1]}</div><div class="v">${fmt(k[2])}</div><div class="n">${esc(k[3])}</div></button>`).join("");
   const yrs=[];for(let y=2007;y<=new Date().getFullYear();y++)yrs.push(y);
   const yb=yrs.map(y=>[R.filter(r=>r.g===0&&live(r)&&r.yr===y).length,R.filter(r=>r.g===1&&live(r)&&r.yr===y).length]);
   const mx=Math.max(1,...yb.map(a=>a[0]+a[1]));
@@ -736,8 +754,11 @@ function render(keep){
 <b>${kB}</b>
 </div>`;
   const rk=DB.rekap||[];
-  $("#statusstats").innerHTML=[["Tersimpan",kB,rk[0],"#D5F0DD","#166534"],["Dimusnahkan",mus,rk[1],"#FBDADA","#B91C1C"],["Out",out,rk[2],"#FDEBC8","#B45309"]]
-    .map(s=>`<div class="stat" style="background:${s[3]};color:${s[4]}"><span>${s[0]}</span><b>${s[1]} kode kardus${s[2]!=null?` · rekap ${s[2]}`:""}</b></div>`).join("");
+  const nwB=uniqBoxes(r=>r.g===0&&r.nw==="baru"), nwM=uniqBoxes(r=>r.g===1&&r.nw==="baru");
+  $("#statusstats").innerHTML=[["Tersimpan",kB,rk[0],"#D5F0DD","#166534","0|__live||box"],["Dimusnahkan",mus,rk[1],"#FBDADA","#B91C1C","0|Dimusnahkan||box"],["Out",out,rk[2],"#FDEBC8","#B45309","0|Out||box"]]
+    .map(s=>`<button type="button" class="stat" data-j="${s[5]}" style="background:${s[3]};color:${s[4]}"><span>${s[0]}</span><b>${s[1]} kode kardus${s[2]!=null?` · rekap ${s[2]}`:""}</b></button>`).join("")
+    +`<button type="button" class="stat" data-j="0|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C"><span><span class="nb sm">NEW</span>Baru</span><b>${nwB} kardus (30 hari)</b></button>`;
+  $("#matranew").innerHTML=`<button type="button" class="stat" data-j="1|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C;margin-top:10px"><span><span class="nb sm">NEW</span>Box baru</span><b>${nwM} box (30 hari)</b></button>`;
   const dm={};R.filter(r=>r.g===1&&r.tgl).forEach(r=>{(dm[r.tgl]=dm[r.tgl]||new Set()).add(r.box)});
   const ds=Object.keys(dm).sort(), mm=Math.max(1,...ds.map(d=>dm[d].size));
   $("#mini").innerHTML=ds.map(d=>`<div style="height:${dm[d].size/mm*92}px" title="${fdate(d)}: ${dm[d].size} box"><span>${dm[d].size}</span></div>`).join("")||'<p class="sub">Belum ada data</p>';
@@ -791,8 +812,10 @@ function groupOf(list){const m=new Map();list.forEach(r=>{const k=r.g+"|"+r.box;
 function search(keep){
   const words=$("#q").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const pt=$("#fpt").value, st=$("#fst").value, rak=$("#frak").value.trim().toLowerCase();
-  S.list=DB.rows.filter(r=>(S.g===""||r.g===+S.g)&&(!pt||r.pt===pt)&&(!st||r.st===st)&&
+  const stOk=r=>!st||(st==="__live"?live(r):st==="__new"?r.nw==="baru":st==="__upd"?r.nw==="update":r.st===st);
+  S.list=DB.rows.filter(r=>(S.g===""||r.g===+S.g)&&(!pt||r.pt===pt)&&stOk(r)&&
     (!rak||(rak==="kosong"?!r.rak:r.rak.toLowerCase().includes(rak)))&&words.every(w=>r.hay.includes(w)));
+  if(st==="__new")S.list.sort((a,b)=>b.cr-a.cr); else if(st==="__upd")S.list.sort((a,b)=>b.up-a.up);
   S.groups=groupOf(S.list);
   const prev=keep?Math.max(S.shown,30):30;
   S.words=words; S.shown=0; $("#results").innerHTML=""; S.limit=prev; more(); S.limit=30;
@@ -807,7 +830,7 @@ function hl(t){t=esc(t);if(!S.words||!S.words.length)return t;const re=new RegEx
 function card(r){
   const pc=PTCOL[Math.max(0,DB.ptList.indexOf(r.pt))%PTCOL.length];
   return `<button type="button" class="res" data-i="${r.i}">
-  <div class="tags"><span class="tag g${r.g}">${GNAME[r.g]}</span><span class="tag" style="background:${pc}1A;color:${pc}">${esc(r.pt)}</span><span class="st s-${esc(r.st)}">${esc(r.st)}</span></div>
+  <div class="tags"><span class="tag g${r.g}">${GNAME[r.g]}</span><span class="tag" style="background:${pc}1A;color:${pc}">${esc(r.pt)}</span><span class="st s-${esc(r.st)}">${esc(r.st)}</span>${nb(r)}</div>
   <div class="t">${hl(r.isi)||"<i>(tanpa judul)</i>"}</div>
   <div class="meta">
    <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2-4h14l2 4"/></svg><b style="color:#6D28D9">${hl(r.box)}</b></span>
@@ -828,7 +851,7 @@ function boxCard(G){
   const show=G.hits.slice(0,3), rest=all.length-show.length;
   return `<button type="button" class="res bx" data-box="${f.i}">
   <div class="tags">
-<span class="tag g${G.g}">${GNAME[G.g]}</span>${pts.slice(0,3).map(p=>{const pc=PTCOL[Math.max(0,DB.ptList.indexOf(p))%PTCOL.length];return`<span class="tag" style="background:${pc}1A;color:${pc}">${esc(p)}</span>`}).join("")}${pts.length>3?`<span class="tag" style="background:#EEF0F7;color:#475467">+${pts.length-3} PT</span>`:""}<span class="st s-${esc(st)}">${esc(st)}${sts.length>1?" *":""}</span>
+<span class="tag g${G.g}">${GNAME[G.g]}</span>${pts.slice(0,3).map(p=>{const pc=PTCOL[Math.max(0,DB.ptList.indexOf(p))%PTCOL.length];return`<span class="tag" style="background:${pc}1A;color:${pc}">${esc(p)}</span>`}).join("")}${pts.length>3?`<span class="tag" style="background:#EEF0F7;color:#475467">+${pts.length-3} PT</span>`:""}<span class="st s-${esc(st)}">${esc(st)}${sts.length>1?" *":""}</span>${nbBox(all)}
 </div>
   <div class="bxh"><div class="code"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2-4h14l2 4M10 12h4"/></svg>${hl(G.box)}</div>
   <div class="cnt">${all.length}<small>item</small></div></div>
@@ -840,7 +863,7 @@ function boxCard(G){
 </svg>${raks.length?`<b style="color:#1D4ED8">${hl(raks.join(", "))}</b>`:'<span class="norak">Rak belum diisi</span>'}</span>
    <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${yr}</span>
   </div>
-  <ul>${show.map(x=>`<li><span>${hl(x.isi)}</span><span>${esc(x.th)}</span></li>`).join("")}</ul>
+  <ul>${show.map(x=>`<li><span>${nb(x,1)}${hl(x.isi)}</span><span>${esc(x.th)}</span></li>`).join("")}</ul>
   ${rest>0?`<div class="moreit">+ ${rest} item lain di kardus ini — sentuh untuk lihat semua</div>`:""}
   </button>`;
 }
@@ -864,11 +887,11 @@ function openSheet(html){$("#dbody").innerHTML=html;$("#sheet").classList.add("o
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").setAttribute("aria-hidden","true")}
 function detail(i){
   const r=DB.rows[i]; CUR=i; VIEW="item"; const inbox=boxRows(r);
-  openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${r.g}">${GNAME[r.g]}</span><span class="st s-${esc(r.st)}">${esc(r.st)}</span></div>
+  openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${r.g}">${GNAME[r.g]}</span><span class="st s-${esc(r.st)}">${esc(r.st)}</span>${nb(r)}</div>
   <h3 id="dtitle" style="margin-top:10px">${esc(r.isi)}</h3>
   <dl class="kv"><dt>Perusahaan</dt><dd>${esc(r.pt)} — ${esc(DB.pt[r.pt]||"")}</dd><dt>Kardus / kotak</dt><dd>${esc(r.box)}${r.nu?" · urut "+esc(r.nu):""}</dd>
   <dt>Lokasi rak</dt><dd>${r.rak?esc(r.rak):'<span class="norak">Belum diisi</span>'}</dd><dt>Tahun / periode</dt><dd>${esc(r.th)||"-"}</dd>
-  ${r.tgl?`<dt>Tgl masuk</dt><dd>${fdate(r.tgl)}</dd>`:""}${r.ket?`<dt>Keterangan</dt><dd>${esc(r.ket)}</dd>`:""}</dl>
+  ${r.tgl?`<dt>Tgl masuk</dt><dd>${fdate(r.tgl)}</dd>`:""}${r.ket?`<dt>Keterangan</dt><dd>${esc(r.ket)}</dd>`:""}${r.cr?`<dt>Ditambahkan</dt><dd>${fts(r.cr)}</dd>`:""}${r.up&&r.up!==r.cr?`<dt>Terakhir diubah</dt><dd>${fts(r.up)}</dd>`:""}</dl>
   <div class="acts adm">
     <button type="button" class="act a-blue" data-act="rak">Ubah rak kardus</button>
     <button type="button" class="act a-green" data-act="status">Ubah status kardus</button>
@@ -876,13 +899,13 @@ function detail(i){
     <button type="button" class="act a-red" data-act="del">Hapus</button>
   </div>
   <button type="button" class="act a-print" data-print="${r.i}" style="width:100%;margin-top:8px">Print label kardus ${esc(r.box)}</button>
-  <div class="boxlist" style="margin-top:16px"><h4>Isi ${esc(r.box)} (${inbox.length} item)</h4>${inbox.map(x=>`<div class="bi"><span>${x.i===r.i?"<b>"+esc(x.isi)+"</b>":esc(x.isi)}</span><span>${esc(x.th)}</span></div>`).join("")}</div>`);
+  <div class="boxlist" style="margin-top:16px"><h4>Isi ${esc(r.box)} (${inbox.length} item)</h4>${inbox.map(x=>`<div class="bi"><span>${nb(x,1)}${x.i===r.i?"<b>"+esc(x.isi)+"</b>":esc(x.isi)}</span><span>${esc(x.th)}</span></div>`).join("")}</div>`);
 }
 let VIEW="item";
 function boxDetail(i){
   const f=DB.rows[i]; CUR=i; VIEW="box"; const all=boxRows(f);
   const pts=[...new Set(all.map(x=>x.pt))], sts=[...new Set(all.map(x=>x.st))], raks=[...new Set(all.map(x=>x.rak).filter(Boolean))];
-  openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${f.g}">${GNAME[f.g]}</span>${sts.map(x=>`<span class="st s-${esc(x)}">${esc(x)}</span>`).join("")}</div>
+  openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${f.g}">${GNAME[f.g]}</span>${sts.map(x=>`<span class="st s-${esc(x)}">${esc(x)}</span>`).join("")}${nbBox(all)}</div>
   <h3 id="dtitle" style="margin-top:10px;font-size:22px;color:#6D28D9">${esc(f.box)}</h3>
   <dl class="kv"><dt>Jumlah isi</dt><dd>${all.length} item dokumen</dd><dt>Perusahaan</dt><dd>${pts.map(p=>esc(p)).join(", ")}</dd>
   <dt>Lokasi rak</dt><dd>${raks.length?esc(raks.join(", ")):'<span class="norak">Belum diisi</span>'}</dd>${f.nu&&f.g===0?`<dt>No. urut</dt><dd>${esc(f.nu)}</dd>`:""}${f.tgl?`<dt>Tgl masuk</dt><dd>${fdate(f.tgl)}</dd>`:""}</dl>
@@ -895,7 +918,7 @@ function boxDetail(i){
   <button type="button" class="act a-print" data-print="${f.i}" style="width:100%;margin-top:8px">Print label kardus</button>
   <div class="boxlist" style="margin-top:16px">
 <h4>Isi kardus (${all.length} item) ${ADMIN?"— sentuh untuk edit / hapus satu item":""}</h4>${all.map(x=>`<button type="button" class="bi tap" data-item="${x.i}">
-<span>${esc(x.isi)}</span>
+<span>${nb(x,1)}${esc(x.isi)}</span>
 <span>${esc(x.th)}</span>
 </button>`).join("")}</div>`);
 }
@@ -955,12 +978,12 @@ function act(a){
 <button type="button" class="act a-grey" data-act="back">Batal</button>
 </div>`)} if(a==="close")return closeSheet();
   if(a==="rak")return formRak(); if(a==="status")return formStatus(); if(a==="edit")return formEdit(false); if(a==="del")return formDel();
-  if(a==="saveRak"){const v=fval("f_rak");boxRows(r).forEach(x=>D.rows[x.i][6]=v);queue({type:"rak",g:r.g,box:r.box,rak:v});logit("Ubah rak",raw,`${r.rak||"(kosong)"} → ${v||"(kosong)"} (${boxRows(r).length} item)`);persist();toast("Lokasi rak disimpan");return ret()}
-  if(a==="saveStatus"){const v=fval("f_st"),k=fval("f_ket");boxRows(r).forEach(x=>{D.rows[x.i][8]=v;if(k)D.rows[x.i][9]=k});queue({type:"status",g:r.g,box:r.box,st:v,ket:k});logit("Ubah status",raw,`${r.st} → ${v}${k?" · "+k:""}`);persist();toast("Status disimpan");return ret()}
+  if(a==="saveRak"){const v=fval("f_rak");boxRows(r).forEach(x=>{D.rows[x.i][6]=v;D.rows[x.i][12]=Date.now()});queue({type:"rak",g:r.g,box:r.box,rak:v});logit("Ubah rak",raw,`${r.rak||"(kosong)"} → ${v||"(kosong)"} (${boxRows(r).length} item)`);persist();toast("Lokasi rak disimpan");return ret()}
+  if(a==="saveStatus"){const v=fval("f_st"),k=fval("f_ket");boxRows(r).forEach(x=>{D.rows[x.i][8]=v;if(k)D.rows[x.i][9]=k;D.rows[x.i][12]=Date.now()});queue({type:"status",g:r.g,box:r.box,st:v,ket:k});logit("Ubah status",raw,`${r.st} → ${v}${k?" · "+k:""}`);persist();toast("Status disimpan");return ret()}
   if(a==="saveEdit"||a==="saveAdd"){
     const box=fval("f_box"),isi=fval("f_isi");if(!box||!isi){toast("No. kardus dan isi dokumen wajib diisi");return}
     const gg=+fval("f_g"), ketv=gg===1?[fval("f_desc")?"Ket: "+fval("f_desc"):"",fval("f_ctl")?"No. Kontrol "+fval("f_ctl"):""].filter(Boolean).join(" · "):fval("f_ket");
-    const nr=[gg,fval("f_pt"),box,fval("f_nu"),isi,fval("f_th"),fval("f_rak"),fval("f_tgl"),fval("f_st"),ketv,raw&&a==="saveEdit"?raw[10]:"ACCOUNTING",raw&&a==="saveEdit"?raw[11]:newId()];
+    const nr=[gg,fval("f_pt"),box,fval("f_nu"),isi,fval("f_th"),fval("f_rak"),fval("f_tgl"),fval("f_st"),ketv,raw&&a==="saveEdit"?raw[10]:"ACCOUNTING",raw&&a==="saveEdit"?raw[11]:newId(),Date.now(),raw&&a==="saveEdit"?(raw[13]||""):Date.now()];
     if(a==="saveEdit"){const ch=[];const L=["Gudang","PT","Kardus","Urut","Isi","Tahun","Rak","Tgl","Status","Ket"];L.forEach((l,k)=>{if(String(raw[k]??"")!==String(nr[k]))ch.push(`${l}: ${raw[k]===""?"(kosong)":k===0?GNAME[raw[k]]:raw[k]} → ${nr[k]===""?"(kosong)":k===0?GNAME[nr[k]]:nr[k]}`)});
       if(!ch.length){toast("Tidak ada perubahan");return detail(CUR)}
       D.rows[r.i]=nr;queue({type:"edit",id:nr[11],row:rowObj(nr),detail:ch.join("; ")});logit("Edit",nr,ch.join("; "));persist();toast("Perubahan disimpan");return detail(CUR)}
@@ -1147,9 +1170,11 @@ function download(){
 }
 
 /* ---------- EVENTS ---------- */
-function go(p){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search")setTimeout(()=>$("#q").focus(),60)}
+function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search"&&!nf)setTimeout(()=>$("#q").focus(),60)}
+function jump(spec){const [g,st,rak,view]=spec.split("|");S.g=g;$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===g));$("#fpt").value="";$("#q").value="";$("#fst").value=st||"";$("#frak").value=rak||"";if(view){S.view=view;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}search();go("search",true)}
 document.addEventListener("click",e=>{
   const ac=e.target.closest("[data-act]");if(ac){act(ac.dataset.act);return}
+  const jp=e.target.closest("[data-j]");if(jp){jump(jp.dataset.j);return}
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const t=e.target.closest("[data-pt]");if(t){drawPT(t.dataset.pt);return}
   const pf=e.target.closest("[data-ptf]");if(pf){$("#fpt").value=pf.dataset.ptf;S.g=curPT==="bogor"?"0":curPT==="matra"?"1":"";$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===S.g));$("#q").value="";search();go("search");return}
@@ -1605,7 +1630,8 @@ if("mediaSession" in navigator){const ms=navigator.mediaSession;
 $("#btnRefresh").addEventListener("click",()=>ADMIN&&OPS.length?syncNow():refresh(true));
 if(ADMIN){
   $("#btnSync").addEventListener("click",()=>OPS.length?syncNow():refresh(true));
-  $("#btnLogout").addEventListener("click",async()=>{if(OPS.length&&!confirm(`${OPS.length} perubahan belum terkirim ke server dan akan tetap disimpan di HP ini. Keluar?`))return;const t=lsget(K_TOK);logoutLocal();try{await apiPost({action:"logout",token:t})}catch(e){}showLogin()});
+  const doLogout=async()=>{if(!confirm(OPS.length?`${OPS.length} perubahan belum terkirim ke server dan akan tetap disimpan di HP ini. Tetap keluar dari admin?`:"Keluar dari admin? Untuk masuk lagi perlu password."))return;const t=lsget(K_TOK);logoutLocal();closeSheet();go("home",true);showLogin("Anda sudah keluar. Masukkan password untuk masuk lagi.");try{await apiPost({action:"logout",token:t})}catch(e){}};
+  $("#btnLogout").addEventListener("click",doLogout);$("#btnLogout2").addEventListener("click",doLogout);
   $("#btnViewer").addEventListener("click",()=>makeFile("viewer"));
   $("#btnAdminFile").addEventListener("click",()=>makeFile("admin"));
   $("#btnCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(API);toast("Link disalin")}catch(e){$("#vlink").select();toast("Tekan lama untuk menyalin")}});
