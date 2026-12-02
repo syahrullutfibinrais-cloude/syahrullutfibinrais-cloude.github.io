@@ -165,6 +165,13 @@ mark{background:#FEF08A;color:inherit;border-radius:3px;padding:0 1px}
 .nav button.on svg{stroke:var(--indigo)}
 .page{display:none}.page.on{display:block}
 .foot{color:var(--muted);font-size:11px;text-align:center;margin:18px 0 0}
+.svwarn{margin-top:10px;background:#FEF3C7;color:#92400E;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.verinfo{margin:8px 0 0;font-size:12.5px;color:#475467}
+.wn{position:fixed;inset:0;z-index:90;background:rgba(15,13,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.wn>div{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.wn h3{margin:0 0 4px;font-size:18px;color:var(--ink)}.wn .vv{color:#4F46E5;font-weight:800;font-size:13px}
+.wn ul{margin:12px 0 16px;padding-left:20px;color:#344054;font-size:14px;line-height:1.5}
+.wn button{width:100%;height:46px;border:0;border-radius:14px;background:#4F46E5;color:#fff;font:700 15px inherit;cursor:pointer}
 
 /* forms & actions */
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -350,7 +357,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7b)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7c)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -410,6 +417,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       </div>
     </div>
     <p class="foot" id="foot"></p>
+    <div class="svwarn" id="svwarn" style="display:none"></div>
   </div>
 </section>
 
@@ -475,6 +483,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="srv">
       <h2 id="srvtitle">Server</h2>
       <p class="sub" id="srvinfo" style="margin:0"></p>
+      <p class="verinfo" id="verinfo"></p>
       <div class="row">
         <button type="button" class="act a-solid" id="btnSync" style="background:#4F46E5">Sinkronkan sekarang</button>
         <button type="button" class="act a-grey" id="btnLogout">Keluar</button>
@@ -559,6 +568,13 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
 <script id="seed" type="application/json">/*__DATA__*/</script>
 <script>
 "use strict";
+const APP_VER="v7c", NEED_SV="v7c";
+const WHATS_NEW=[["Label BARU / UPDATE selama 30 hari pada kardus & dokumen yang baru ditambah atau diubah",0],
+ ["Kartu di Dashboard dan status kardus bisa diklik langsung ke daftarnya, plus status Baru",0],
+ ["Tulisan di kolom Lokasi rak sekarang terlihat",0],
+ ["Tombol Keluar di bagian atas, dan login admin berlaku maksimal 1 hari",1],
+ ["Nomor versi tampil di bawah Dashboard & menu Admin",0]];
+const verNum=v=>{const m=/^v(\d+)([a-z]?)/.exec(v||"");return m?+m[1]*100+(m[2]?m[2].charCodeAt(0)-96:0):0};
 const PAGE_SRC="<!doctype html>\n"+document.documentElement.outerHTML;
 const TPL_URL="https://syahrullutfibinrais-cloude.github.io/app-template.txt";
 const LOADER_JS=[
@@ -597,6 +613,7 @@ const SEED=window.__SEED__||_json("seed",{rows:[],pt:{},rekap:null,loans:[],log:
 const CFG=window.__CFG__||_json("cfg",{mode:"viewer",api:""});
 const ADMIN=CFG.mode==="admin";
 const K_DATA="arsip-online-data",K_OPS="arsip-online-ops",K_TOK="arsip-token",K_NAME="arsip-admin",K_API="arsip-api",K_CID="arsip-cid",K_EXP="arsip-token-exp",SESS_MS=864e5;
+const HAD_DATA=(()=>{try{return !!localStorage.getItem(K_DATA)}catch(e){return false}})();
 const lsget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let API=(CFG.api&&!/^__/.test(CFG.api))?CFG.api:"";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -680,6 +697,19 @@ async function syncNow(){
     setSync("ok"); toast(n===1?"Perubahan tersimpan ke server":`${n} perubahan tersimpan ke server`);
   }catch(e){setSync(e.server?"err":"off",e.server?e.message:"")}
   finally{busy=false; if(again)setTimeout(syncNow,200)}
+}
+function showVer(){
+  const fromSrv=D.source==="Google Spreadsheet", old=fromSrv&&verNum(D.sv)<verNum(NEED_SV);
+  const vi=$("#verinfo"); if(vi)vi.innerHTML=`Versi aplikasi <b>${APP_VER}</b> (otomatis dari GitHub) · Code.gs di Spreadsheet: <b>${fromSrv?(D.sv||"versi lama"):"belum dicek"}</b> ${fromSrv?(old?"⚠️ perlu diganti ke "+NEED_SV:"✅ sudah sesuai"):""}`;
+  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&old?"block":"none";w.textContent=`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur berjalan penuh.`}
+}
+function whatsNew(){
+  const k="arsip-seen-ver",seen=lsget(k)||(HAD_DATA?"versi sebelumnya":"");store(k,APP_VER);
+  if(!seen||seen===APP_VER)return;
+  const items=WHATS_NEW.filter(x=>ADMIN||!x[1]).map(x=>`<li>${esc(x[0])}</li>`).join("");
+  const d=document.createElement("div");d.className="wn";d.setAttribute("role","dialog");
+  d.innerHTML=`<div><h3>Aplikasi sudah diperbarui</h3><div class="vv">${esc(seen)} → ${APP_VER}</div><ul>${items}</ul><button type="button">Oke, mengerti</button></div>`;
+  d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);
 }
 function logoutLocal(){store(K_TOK,null);store(K_NAME,null);store(K_EXP,null);showWho()}
 function sessionOk(){if(!ADMIN||!lsget(K_TOK))return true;const e=+lsget(K_EXP)||0;if(e&&Date.now()<e&&e-Date.now()<=SESS_MS+6e4)return true;logoutLocal();closeSheet();showLogin("Sesi admin sudah habis (maks. 1 hari). Masukkan password lagi.");return false}
@@ -798,7 +828,8 @@ function render(keep){
 <b>${esc(G.box)}</b> · ${GNAME[G.g]}</span>
 <span>${esc(f.ket||"")}</span>
 </button>`}).join(""):'<p class="sub" style="margin:0">Tidak ada kardus yang sedang dipinjam.</p>';
-  $("#foot").textContent=`${fmt(R.length)} item tercatat · ${GNAME.join(" & ")}`;
+  $("#foot").textContent=`${fmt(R.length)} item tercatat · ${GNAME.join(" & ")} · Versi aplikasi ${APP_VER}`+(ADMIN?` · Server ${D.sv||"lama"}`:"");
+  showVer();
   if($("#vlink"))$("#vlink").value=API||"-"; if($("#alink"))$("#alink").value=API?API+"?page=admin":"-";
   const sel=$("#fpt"),v=sel.value; sel.innerHTML='<option value="">Semua</option>'+DB.ptList.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join(""); sel.value=v;
   // update page
@@ -1675,7 +1706,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==="visible")ADMIN&&OPS.length?syncNow():refresh()},120000);
 try{
   load();showWho();render();
-  setInterval(sessionOk,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sessionOk()});
+  setTimeout(whatsNew,600);setInterval(sessionOk,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sessionOk()});
   if(ADMIN&&!lsget(K_TOK))showLogin(); else if(!sessionOk()){} else if(ADMIN&&OPS.length)syncNow(); else refresh();
 }catch(e){window.__showErr("Start: "+(e&&e.message?e.message:e));console.error(e)}
 </script>
