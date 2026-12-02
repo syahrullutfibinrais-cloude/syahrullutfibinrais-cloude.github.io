@@ -350,7 +350,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7b)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -596,7 +596,7 @@ const _json=(id,def)=>{try{const el=document.getElementById(id);const t=el?el.te
 const SEED=window.__SEED__||_json("seed",{rows:[],pt:{},rekap:null,loans:[],log:[],source:"-",updated:"-",ver:0});
 const CFG=window.__CFG__||_json("cfg",{mode:"viewer",api:""});
 const ADMIN=CFG.mode==="admin";
-const K_DATA="arsip-online-data",K_OPS="arsip-online-ops",K_TOK="arsip-token",K_NAME="arsip-admin",K_API="arsip-api",K_CID="arsip-cid";
+const K_DATA="arsip-online-data",K_OPS="arsip-online-ops",K_TOK="arsip-token",K_NAME="arsip-admin",K_API="arsip-api",K_CID="arsip-cid",K_EXP="arsip-token-exp",SESS_MS=864e5;
 const lsget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let API=(CFG.api&&!/^__/.test(CFG.api))?CFG.api:"";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -681,7 +681,8 @@ async function syncNow(){
   }catch(e){setSync(e.server?"err":"off",e.server?e.message:"")}
   finally{busy=false; if(again)setTimeout(syncNow,200)}
 }
-function logoutLocal(){store(K_TOK,null);store(K_NAME,null);showWho()}
+function logoutLocal(){store(K_TOK,null);store(K_NAME,null);store(K_EXP,null);showWho()}
+function sessionOk(){if(!ADMIN||!lsget(K_TOK))return true;const e=+lsget(K_EXP)||0;if(e&&Date.now()<e&&e-Date.now()<=SESS_MS+6e4)return true;logoutLocal();closeSheet();showLogin("Sesi admin sudah habis (maks. 1 hari). Masukkan password lagi.");return false}
 function showWho(){const n=lsget(K_NAME),w=$("#whoami");if(w){w.style.display=ADMIN&&n?"inline-flex":"none";w.textContent="Admin: "+(n||"")}const lo=$("#btnLogout2");if(lo)lo.style.display=ADMIN&&lsget(K_TOK)?"inline-block":"none";const t=$("#srvtitle");if(t)t.textContent=n?`Masuk sebagai ${n}`:"Server"}
 function showLogin(err){
   if(!ADMIN)return; const L=$("#login"); L.hidden=false;
@@ -697,7 +698,7 @@ async function doLogin(e){
   try{
     const j=await apiPost({action:"login",password:pw,cid});
     if(!j.ok){$("#lerr").textContent=j.error||"Gagal masuk";return}
-    store(K_TOK,j.token); store(K_NAME,j.name); $("#lpw").value="";
+    store(K_TOK,j.token); store(K_NAME,j.name); store(K_EXP,String(Math.min(+j.exp||Infinity,Date.now()+SESS_MS))); $("#lpw").value="";
     $("#login").hidden=true; showWho(); toast("Selamat datang, "+j.name); render(true); syncNow();
   }catch(err){$("#lerr").textContent="Tidak bisa menghubungi server. Pastikan ada internet."}
   finally{$("#lgo").disabled=false;$("#lgo").textContent="Masuk"}
@@ -1203,6 +1204,7 @@ function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page")
 function jump(spec){const [g,st,rak,view]=spec.split("|");S.g=g;$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===g));$("#fpt").value="";$("#q").value="";$("#fst").value=st||"";$("#frak").value=rak||"";if(view){S.view=view;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}search();go("search",true)}
 document.addEventListener("click",e=>{
   const ac=e.target.closest("[data-act]");if(ac){act(ac.dataset.act);return}
+  if(ADMIN&&lsget(K_TOK)&&!sessionOk())return;
   const jp=e.target.closest("[data-j]");if(jp){jump(jp.dataset.j);return}
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const t=e.target.closest("[data-pt]");if(t){drawPT(t.dataset.pt);return}
@@ -1673,7 +1675,8 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==="visible")ADMIN&&OPS.length?syncNow():refresh()},120000);
 try{
   load();showWho();render();
-  if(ADMIN&&!lsget(K_TOK))showLogin(); else if(ADMIN&&OPS.length)syncNow(); else refresh();
+  setInterval(sessionOk,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sessionOk()});
+  if(ADMIN&&!lsget(K_TOK))showLogin(); else if(!sessionOk()){} else if(ADMIN&&OPS.length)syncNow(); else refresh();
 }catch(e){window.__showErr("Start: "+(e&&e.message?e.message:e));console.error(e)}
 </script>
 </body>
