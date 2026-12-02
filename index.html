@@ -358,7 +358,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v6a)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -568,6 +568,38 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
 <script>
 "use strict";
 const PAGE_SRC="<!doctype html>\n"+document.documentElement.outerHTML;
+const TPL_URL="https://syahrullutfibinrais-cloude.github.io/app-template.txt";
+const LOADER_JS=[
+"(async function(){",
+"var U=" + JSON.stringify(TPL_URL) + ",K='ga_tpl_v1',tpl=null;",
+"function tx(i){return document.getElementById(i).textContent}",
+"function ok(s){return s&&s.indexOf('/*__CFG__*/')>0&&s.indexOf('/*__DATA__*/')>0}",
+"try{var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);",
+"var r=await fetch(U+'?t='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);",
+"if(r.ok){var s=await r.text();if(ok(s)){tpl=s;try{localStorage.setItem(K,s)}catch(e){}}}}catch(e){}",
+"if(!tpl){try{var l=localStorage.getItem(K);if(ok(l))tpl=l}catch(e){}}",
+"if(!tpl){var b=atob(tx('tpl').trim()),a=new Uint8Array(b.length);",
+"for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);tpl=new TextDecoder().decode(a)}",
+"window.__TPL__=tpl;var i1=tpl.indexOf('/*__CFG__*/');",
+"tpl=tpl.slice(0,i1)+tx('cfg').trim()+tpl.slice(i1+11);",
+"var i2=tpl.indexOf('/*__DATA__*/');",
+"tpl=tpl.slice(0,i2)+tx('seed').trim()+tpl.slice(i2+12);",
+"document.open();document.write(tpl);document.close()",
+"})();"].join("\n");
+function b64u(str){const u=new TextEncoder().encode(str);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/.{1,200}/g,"$&\n")}
+function loaderHtml(cfg,json,tpl,title){
+  const S="script",E="<\/"+S+">";
+  return "<!doctype html>\n<html lang=\"id\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>"+title+"</title></head>\n"
+   +"<body style=\"margin:0;background:#1E1B4B\"><p style=\"font:600 16px system-ui,sans-serif;color:#fff;padding:28px\">Memuat "+title+"…</p>\n"
+   +"<"+S+" id=\"cfg\" type=\"application/json\">"+cfg+E+"\n<"+S+" id=\"seed\" type=\"application/json\">"+json+E+"\n"
+   +"<"+S+" id=\"tpl\" type=\"text/plain\">\n"+b64u(tpl)+E+"\n<"+S+">\n"+LOADER_JS+"\n"+E+"\n</body></html>\n";
+}
+async function rawTpl(){
+  if(window.__TPL__)return window.__TPL__;
+  if(GSR){try{return await gsr("apiTemplate",undefined,true)}catch(e){return null}}
+  try{const r=await fetch(TPL_URL+"?t="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();if(t.includes("/*__DATA__*/"))return t}}catch(e){}
+  return null;
+}
 const _json=(id,def)=>{try{const el=document.getElementById(id);const t=el?el.textContent.trim():"";return t&&t[0]!=="/"?JSON.parse(t):def}catch(e){return def}};
 const SEED=window.__SEED__||_json("seed",{rows:[],pt:{},rekap:null,loans:[],log:[],source:"-",updated:"-",ver:0});
 const CFG=window.__CFG__||_json("cfg",{mode:"viewer",api:""});
@@ -683,16 +715,19 @@ async function makeFile(mode){
   const cfg=JSON.stringify({mode,api:API});
   const data={...D,log:mode==="admin"?(D.log||[]).filter(l=>!l.pending):[]};
   const json=JSON.stringify(data).replace(/<\//g,"<\\/");
+  const name0=mode==="admin"?"Admin Gudang Arsip":"Gudang Arsip";
+  const tpl=await rawTpl();
+  let html;
+  if(tpl){html=loaderHtml(cfg,json,tpl,name0)}else{
   let src=PAGE_SRC;
-  if(GSR){try{src=await gsr("apiTemplate",undefined,true)}catch(e){toast("Gagal mengambil template");return}}
-  let html=src.replace(/<script>window\.__CFG__=[\s\S]*?<\/script>\n?/g,"")
+  html=src.replace(/<script>window\.__CFG__=[\s\S]*?<\/script>\n?/g,"")
     .replace(/<script id="cfg" type="application\/json">[\s\S]*?<\/script>\n?/,"")
     .replace(/<script id="seed" type="application\/json">[\s\S]*?<\/script>\n?/,"");
   const tags=`<script id="cfg" type="application/json">${cfg}<\/script>\n<script id="seed" type="application/json">${json}<\/script>\n`;
   const k=html.indexOf('<script>\n"use strict";');
   if(k<0){toast("Gagal membuat file");return}
-  html=html.slice(0,k)+tags+html.slice(k);
-  const name=mode==="admin"?"Arsip_Admin.html":"Arsip_Pembaca.html";
+  html=html.slice(0,k)+tags+html.slice(k);}
+  const name=mode==="admin"?"Admin.html":"Gudang_Arsip.html";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
   const m=$("#msg");m.className="msg ok";m.textContent=`${name} diunduh. ${mode==="admin"?"Berikan hanya ke admin lain.":"Bagikan ke pembaca lewat WA / copy — cukup sekali, data ikut update otomatis saat online."}`;
