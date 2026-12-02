@@ -2,6 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{if(/googleusercontent\.com$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";
+m.content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; "
++"connect-src https://script.google.com https://script.googleusercontent.com https://syahrullutfibinrais-cloude.github.io; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+document.head.appendChild(m)}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1E1B4B">
 <title>Admin Gudang Arsip</title>
@@ -365,7 +369,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v7c)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v8)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -576,12 +580,12 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
 <script id="seed" type="application/json">{"rows":[],"pt":{},"rekap":null,"loans":[],"log":[],"source":"-","updated":"-","ver":0}</script>
 <script>
 "use strict";
-const APP_VER="v7c", NEED_SV="v7c";
-const WHATS_NEW=[["Label BARU / UPDATE selama 30 hari pada kardus & dokumen yang baru ditambah atau diubah",0],
- ["Kartu di Dashboard dan status kardus bisa diklik langsung ke daftarnya, plus status Baru",0],
- ["Tulisan di kolom Lokasi rak sekarang terlihat",0],
- ["Tombol Keluar di bagian atas, dan login admin berlaku maksimal 1 hari",1],
- ["Nomor versi tampil di bawah Dashboard & menu Admin",0]];
+const APP_VER="v8", NEED_SV="v8";
+const WHATS_NEW=[["Pengamanan data: arsip bisa dikunci dengan Kode Pembaca",0],
+ ["File HTML tidak lagi membawa salinan data arsip di dalamnya",0],
+ ["Password admin & kode pembaca disimpan sebagai hash di Spreadsheet",1],
+ ["Data yang dihapus disalin ke sheet ARSIP Terhapus (bisa dipulihkan)",1],
+ ["Riwayat perubahan hanya terlihat oleh admin; keluar admin menghapus data di perangkat",1]];
 const verNum=v=>{const m=/^v(\d+)([a-z]?)/.exec(v||"");return m?+m[1]*100+(m[2]?m[2].charCodeAt(0)-96:0):0};
 const PAGE_SRC="<!doctype html>\n"+document.documentElement.outerHTML;
 const TPL_URL="https://syahrullutfibinrais-cloude.github.io/app-template.txt";
@@ -620,7 +624,7 @@ const _json=(id,def)=>{try{const el=document.getElementById(id);const t=el?el.te
 const SEED=window.__SEED__||_json("seed",{rows:[],pt:{},rekap:null,loans:[],log:[],source:"-",updated:"-",ver:0});
 const CFG=window.__CFG__||_json("cfg",{mode:"viewer",api:""});
 const ADMIN=CFG.mode==="admin";
-const K_DATA="arsip-online-data",K_OPS="arsip-online-ops",K_TOK="arsip-token",K_NAME="arsip-admin",K_API="arsip-api",K_CID="arsip-cid",K_EXP="arsip-token-exp",SESS_MS=864e5;
+const K_DATA="arsip-online-data",K_OPS="arsip-online-ops",K_TOK="arsip-token",K_NAME="arsip-admin",K_API="arsip-api",K_CID="arsip-cid",K_EXP="arsip-token-exp",SESS_MS=864e5,K_VTOK="arsip-vtoken";
 const HAD_DATA=(()=>{try{return !!localStorage.getItem(K_DATA)}catch(e){return false}})();
 const lsget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let API=(CFG.api&&!/^__/.test(CFG.api))?CFG.api:"";
@@ -639,7 +643,7 @@ const boxNw=all=>all.some(x=>x.nw==="baru")?"baru":all.some(x=>x.nw==="update")?
 const nbBox=all=>{const k=boxNw(all);return k?nb({nw:k,cr:Math.max(...all.map(x=>x.cr||0)),up:Math.max(...all.map(x=>x.up||0))}):""};
 const PTCOL=["#0F766E","#7C3AED","#2563EB","#DB2777","#D97706","#0891B2","#65A30D","#C026D3","#E11D48","#4F46E5","#0D9488","#94A3B8"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("id-ID");
 const yearOf=t=>{const m=String(t).match(/(19|20)\d\d/);return m?+m[0]:null};
 const fdate=s=>{if(!s)return"";const d=new Date(s+"T00:00:00");return isNaN(d)?s:d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
@@ -661,9 +665,15 @@ function queue(op){op.opId=uid();OPS.push(op);store(K_OPS,JSON.stringify(OPS));s
 /* ---------- SERVER ---------- */
 const GSR=(()=>{try{return !!(window.google&&google.script&&google.script.run)&&(/googleusercontent\.com$/.test(location.hostname)||window.__FORCE_GSR__===true)}catch(e){return false}})();
 const gsr=(fn,arg,raw)=>new Promise((res,rej)=>{try{const r=google.script.run.withSuccessHandler(v=>{try{res(raw?v:(typeof v==="string"?JSON.parse(v):v))}catch(e){rej(e)}}).withFailureHandler(e=>rej(e instanceof Error?e:new Error(String(e&&e.message||e))));arg===undefined?r[fn]():r[fn](arg)}catch(e){rej(e)}});
+class AuthErr extends Error{constructor(kind,msg){super(msg||"Perlu masuk");this.kind=kind}}
 async function apiGet(){
-  if(GSR){const j=await gsr("apiData");if(!j.ok)throw new Error(j.error||"Server menolak");return j.data}
-  const r=await fetch(API+(API.includes("?")?"&":"?")+"action=data&t="+Date.now(),{cache:"no-store"});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server menolak");return j.data}
+  const body={action:"data"};const t=lsget(K_TOK),v=lsget(K_VTOK);if(ADMIN&&t)body.token=t;if(v)body.vtoken=v;
+  let j;
+  if(GSR)j=await gsr("apiData",JSON.stringify(body)); else j=await apiPost(body);
+  if(!j.ok&&j.error==="Aksi tidak dikenal"){              // server lama (sebelum v8)
+    if(GSR)j=await gsr("apiData"); else{const r=await fetch(API+(API.includes("?")?"&":"?")+"action=data&t="+Date.now(),{cache:"no-store"});j=await r.json()}}
+  if(!j.ok){if(j.auth==="viewer")throw new AuthErr("viewer",j.error);if(j.auth===false)throw new AuthErr("admin",j.error);throw new Error(j.error||"Server menolak")}
+  return j.data}
 async function apiPost(body){
   if(GSR)return await gsr("apiPost",JSON.stringify(body));
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return await r.json()}
@@ -686,7 +696,7 @@ async function refresh(manual){
   if(ADMIN&&OPS.length)return syncNow();
   if(busy)return; busy=true; setSync("busy","Mengambil data terbaru…");
   try{const d=await apiGet(); if(!(ADMIN&&OPS.length))applyServer(d); setSync("ok"); if(manual)toast("Data sudah yang terbaru")}
-  catch(e){const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
+  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{store(K_VTOK,null);if(!ADMIN){wipeLocal(true)}showLogin(e.message,"viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
   finally{busy=false}
 }
 async function syncNow(){
@@ -694,7 +704,7 @@ async function syncNow(){
   const tok=lsget(K_TOK); if(!tok){showLogin();return}
   if(!OPS.length)return refresh();
   if(busy){setTimeout(syncNow,800);return}
-  busy=true; setSync("busy","Menyimpan perubahan…"); const n=OPS.length;
+  busy=true; setSync("busy","Menyimpan perubahan…"); const n=Math.min(OPS.length,100);
   let again=false;
   try{
     const j=await apiPost({action:"sync",token:tok,ops:OPS.slice(0,n)});
@@ -709,7 +719,8 @@ async function syncNow(){
 function showVer(){
   const fromSrv=D.source==="Google Spreadsheet", old=fromSrv&&verNum(D.sv)<verNum(NEED_SV);
   const vi=$("#verinfo"); if(vi)vi.innerHTML=`Versi aplikasi <b>${APP_VER}</b> (otomatis dari GitHub) · Code.gs di Spreadsheet: <b>${fromSrv?(D.sv||"versi lama"):"belum dicek"}</b> ${fromSrv?(old?"⚠️ perlu diganti ke "+NEED_SV:"✅ sudah sesuai"):""}`;
-  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&old?"block":"none";w.textContent=`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur berjalan penuh.`}
+  const open=fromSrv&&!old&&D.vc===false;
+  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&(old||open)?"block":"none";w.textContent=old?`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur & pengamanan berjalan penuh.`:"🔓 Data arsip masih bisa dilihat siapa saja yang punya link / file pembaca. Isi Kode Pembaca di sheet ARSIP Pengaturan untuk menguncinya."}
 }
 function whatsNew(){
   const k="arsip-seen-ver",seen=lsget(k)||(HAD_DATA?"versi sebelumnya":"");store(k,APP_VER);
@@ -720,31 +731,45 @@ function whatsNew(){
   d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);
 }
 function logoutLocal(){store(K_TOK,null);store(K_NAME,null);store(K_EXP,null);showWho()}
-function sessionOk(){if(!ADMIN||!lsget(K_TOK))return true;const e=+lsget(K_EXP)||0;if(e&&Date.now()<e&&e-Date.now()<=SESS_MS+6e4)return true;logoutLocal();closeSheet();showLogin("Sesi admin sudah habis (maks. 1 hari). Masukkan password lagi.");return false}
+// Hapus salinan data di perangkat (antrian perubahan yang belum terkirim tetap disimpan).
+function wipeLocal(all){try{if(all){store(K_DATA,null);D=JSON.parse(JSON.stringify(SEED));D.rows=[];D.log=[];D.updated="-";D.source="-"}else{D.log=[];store(K_DATA,JSON.stringify(D))}prep();render(true)}catch(e){console.warn(e)}}
+function sessionOk(){if(!ADMIN||!lsget(K_TOK))return true;const e=+lsget(K_EXP)||0;if(e&&Date.now()<e&&e-Date.now()<=SESS_MS+6e4)return true;logoutLocal();wipeLocal(false);closeSheet();showLogin("Sesi admin sudah habis (maks. 1 hari). Masukkan password lagi.");return false}
 function showWho(){const n=lsget(K_NAME),w=$("#whoami");if(w){w.style.display=ADMIN&&n?"inline-flex":"none";w.textContent="Admin: "+(n||"")}const lo=$("#btnLogout2");if(lo)lo.style.display=ADMIN&&lsget(K_TOK)?"inline-block":"none";const t=$("#srvtitle");if(t)t.textContent=n?`Masuk sebagai ${n}`:"Server"}
-function showLogin(err){
-  if(!ADMIN)return; const L=$("#login"); L.hidden=false;
+let LMODE="admin";
+function showLogin(err,mode){
+  LMODE=ADMIN?"admin":"viewer"; if(mode==="viewer"&&!ADMIN)LMODE="viewer"; if(!ADMIN&&mode!=="viewer")return;
+  const L=$("#login"); L.hidden=false;
+  const V=LMODE==="viewer";
+  $("#lform h2").textContent=V?"Masukkan Kode Pembaca":"Masuk sebagai Admin";
+  $("#lform h2+p").innerHTML=V?"Arsip ini dikunci. Minta <b>kode pembaca</b> ke pengelola. Cukup sekali per 30 hari di perangkat ini.":"Masukkan password admin. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
+  $("#lpw").placeholder=V?"Kode pembaca":"Masukkan password"; $("#lpw").autocomplete=V?"off":"current-password";
+  $("#lgo").textContent=V?"Buka arsip":"Masuk";
   $("#lnolink").hidden=!!API; $("#lgo").disabled=!API; $("#lerr").textContent=err||""; if(API)setTimeout(()=>$("#lpw").focus(),100);
 }
 async function doLogin(e){
   e.preventDefault();
   const pw=$("#lpw").value.trim(); const api=API;
   if(!api){$("#lerr").textContent="Buka lewat link admin dari pengelola.";return}
-  if(!pw){$("#lerr").textContent="Masukkan password.";return}
+  if(!pw){$("#lerr").textContent=LMODE==="viewer"?"Masukkan kode pembaca.":"Masukkan password.";return}
   let cid=lsget(K_CID); if(!cid){cid=uid();store(K_CID,cid)}
   $("#lgo").disabled=true; $("#lgo").textContent="Memeriksa…"; $("#lerr").textContent="";
   try{
+    if(LMODE==="viewer"){
+      const j=await apiPost({action:"viewerLogin",code:pw,cid});
+      if(!j.ok){$("#lerr").textContent=j.error||"Kode salah";return}
+      store(K_VTOK,j.vtoken||null); $("#lpw").value=""; $("#login").hidden=true; refresh(true); return;
+    }
     const j=await apiPost({action:"login",password:pw,cid});
     if(!j.ok){$("#lerr").textContent=j.error||"Gagal masuk";return}
     store(K_TOK,j.token); store(K_NAME,j.name); store(K_EXP,String(Math.min(+j.exp||Infinity,Date.now()+SESS_MS))); $("#lpw").value="";
     $("#login").hidden=true; showWho(); toast("Selamat datang, "+j.name); render(true); syncNow();
   }catch(err){$("#lerr").textContent="Tidak bisa menghubungi server. Pastikan ada internet."}
-  finally{$("#lgo").disabled=false;$("#lgo").textContent="Masuk"}
+  finally{$("#lgo").disabled=false;$("#lgo").textContent=LMODE==="viewer"?"Buka arsip":"Masuk"}
 }
 async function makeFile(mode){
   if(!API){toast("Link server belum diisi");return}
   const cfg=JSON.stringify({mode,api:API});
-  const data={...D,log:mode==="admin"?(D.log||[]).filter(l=>!l.pending):[]};
+  const data={rows:[],pt:D.pt||{},rekap:null,loans:[],log:[],source:"-",updated:"-",ver:0};   // file tidak membawa data arsip
   const json=JSON.stringify(data).replace(/<\//g,"<\\/");
   const name0=mode==="admin"?"Admin Gudang Arsip":"Gudang Arsip";
   const tpl=await rawTpl();
@@ -829,7 +854,7 @@ function render(keep){
   $("#matranew").innerHTML=`<button type="button" class="stat" data-j="1|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C;margin-top:10px"><span><span class="nb sm">NEW</span>Box baru</span><b>${nwM} box (30 hari)</b></button>`;
   const dm={};R.filter(r=>r.g===1&&r.tgl).forEach(r=>{(dm[r.tgl]=dm[r.tgl]||new Set()).add(r.box)});
   const ds=Object.keys(dm).sort(), mm=Math.max(1,...ds.map(d=>dm[d].size));
-  $("#mini").innerHTML=ds.map(d=>`<div style="height:${dm[d].size/mm*92}px" title="${fdate(d)}: ${dm[d].size} box"><span>${dm[d].size}</span></div>`).join("")||'<p class="sub">Belum ada data</p>';
+  $("#mini").innerHTML=ds.map(d=>`<div style="height:${dm[d].size/mm*92}px" title="${esc(fdate(d))}: ${dm[d].size} box"><span>${dm[d].size}</span></div>`).join("")||'<p class="sub">Belum ada data</p>';
   $("#minilab").innerHTML=ds.map(d=>{const x=new Date(d+"T00:00:00");return`<span>${x.toLocaleDateString("id-ID",{month:"short"})} '${String(x.getFullYear()).slice(2)}</span>`}).join("");
   $("#loans").innerHTML=pinj.length?pinj.map(G=>{const f=G.hits[0];return`<button type="button" class="bi tap" data-box="${f.i}">
 <span>
@@ -895,7 +920,7 @@ function search(keep){
   $("#viewhint").textContent=S.view==="box"?"1 kardus = 1 kartu":"1 dokumen = 1 kartu";
   if(!S.list.length)$("#results").innerHTML='<div class="empty">Tidak ada dokumen yang cocok.<br>Coba kata kunci lain atau ubah filter.</div>';
 }
-function hl(t){t=esc(t);if(!S.words||!S.words.length)return t;const re=new RegExp("("+S.words.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");return t.replace(re,"<mark>$1</mark>")}
+function hl(t){t=String(t??"");if(!S.words||!S.words.length)return esc(t);const re=new RegExp("("+S.words.map(w=>String(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");return t.split(re).map((p,i)=>i%2?"<mark>"+esc(p)+"</mark>":esc(p)).join("")}
 function card(r){
   const pc=PTCOL[Math.max(0,DB.ptList.indexOf(r.pt))%PTCOL.length];
   return `<button type="button" class="res" data-i="${r.i}">
@@ -960,7 +985,7 @@ function detail(i){
   <h3 id="dtitle" style="margin-top:10px">${esc(r.isi)}</h3>
   <dl class="kv"><dt>Perusahaan</dt><dd>${esc(r.pt)} — ${esc(DB.pt[r.pt]||"")}</dd><dt>Kardus / kotak</dt><dd>${esc(r.box)}${r.nu?" · urut "+esc(r.nu):""}</dd>
   <dt>Lokasi rak</dt><dd>${r.rak?esc(r.rak):'<span class="norak">Belum diisi</span>'}</dd><dt>Tahun / periode</dt><dd>${esc(r.th)||"-"}</dd>
-  ${r.tgl?`<dt>Tgl masuk</dt><dd>${fdate(r.tgl)}</dd>`:""}${r.ket?`<dt>Keterangan</dt><dd>${esc(r.ket)}</dd>`:""}${r.cr?`<dt>Ditambahkan</dt><dd>${fts(r.cr)}</dd>`:""}${r.up&&r.up!==r.cr?`<dt>Terakhir diubah</dt><dd>${fts(r.up)}</dd>`:""}</dl>
+  ${r.tgl?`<dt>Tgl masuk</dt><dd>${esc(fdate(r.tgl))}</dd>`:""}${r.ket?`<dt>Keterangan</dt><dd>${esc(r.ket)}</dd>`:""}${r.cr?`<dt>Ditambahkan</dt><dd>${fts(r.cr)}</dd>`:""}${r.up&&r.up!==r.cr?`<dt>Terakhir diubah</dt><dd>${fts(r.up)}</dd>`:""}</dl>
   <div class="acts adm">
     <button type="button" class="act a-blue" data-act="rak">Ubah rak kardus</button>
     <button type="button" class="act a-green" data-act="status">Ubah status kardus</button>
@@ -977,7 +1002,7 @@ function boxDetail(i){
   openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${f.g}">${GNAME[f.g]}</span>${sts.map(x=>`<span class="st s-${esc(x)}">${esc(x)}</span>`).join("")}${nbBox(all)}</div>
   <h3 id="dtitle" style="margin-top:10px;font-size:22px;color:#6D28D9">${esc(f.box)}</h3>
   <dl class="kv"><dt>Jumlah isi</dt><dd>${all.length} item dokumen</dd><dt>Perusahaan</dt><dd>${pts.map(p=>esc(p)).join(", ")}</dd>
-  <dt>Lokasi rak</dt><dd>${raks.length?esc(raks.join(", ")):'<span class="norak">Belum diisi</span>'}</dd>${f.nu&&f.g===0?`<dt>No. urut</dt><dd>${esc(f.nu)}</dd>`:""}${f.tgl?`<dt>Tgl masuk</dt><dd>${fdate(f.tgl)}</dd>`:""}</dl>
+  <dt>Lokasi rak</dt><dd>${raks.length?esc(raks.join(", ")):'<span class="norak">Belum diisi</span>'}</dd>${f.nu&&f.g===0?`<dt>No. urut</dt><dd>${esc(f.nu)}</dd>`:""}${f.tgl?`<dt>Tgl masuk</dt><dd>${esc(fdate(f.tgl))}</dd>`:""}</dl>
   <div class="acts adm">
     <button type="button" class="act a-blue" data-act="rak">Ubah rak kardus</button>
     <button type="button" class="act a-green" data-act="status">Ubah status kardus</button>
@@ -1698,16 +1723,16 @@ if("mediaSession" in navigator){const ms=navigator.mediaSession;
   sh("play",()=>au.play());sh("pause",()=>au.pause());sh("nexttrack",()=>nextSong(false));sh("previoustrack",prevSong);
   try{ms.setActionHandler("seekto",d=>{au.currentTime=d.seekTime})}catch(e){}}
 $("#btnRefresh").addEventListener("click",()=>ADMIN&&OPS.length?syncNow():refresh(true));
+$("#lform").addEventListener("submit",doLogin);
+$("#leye").addEventListener("click",()=>{const i=$("#lpw");i.type=i.type==="password"?"text":"password"});
 if(ADMIN){
   $("#btnSync").addEventListener("click",()=>OPS.length?syncNow():refresh(true));
-  const doLogout=async()=>{if(!confirm(OPS.length?`${OPS.length} perubahan belum terkirim ke server dan akan tetap disimpan di HP ini. Tetap keluar dari admin?`:"Keluar dari admin? Untuk masuk lagi perlu password."))return;const t=lsget(K_TOK);logoutLocal();closeSheet();go("home",true);showLogin("Anda sudah keluar. Masukkan password untuk masuk lagi.");try{await apiPost({action:"logout",token:t})}catch(e){}};
+  const doLogout=async()=>{if(!confirm(OPS.length?`${OPS.length} perubahan belum terkirim ke server dan akan tetap disimpan di HP ini. Tetap keluar dari admin?`:"Keluar dari admin? Untuk masuk lagi perlu password."))return;const t=lsget(K_TOK);logoutLocal();wipeLocal(true);closeSheet();go("home",true);showLogin("Anda sudah keluar. Data di perangkat ini sudah dihapus.");try{await apiPost({action:"logout",token:t})}catch(e){}};
   $("#btnLogout").addEventListener("click",doLogout);$("#btnLogout2").addEventListener("click",doLogout);
   $("#btnViewer").addEventListener("click",()=>makeFile("viewer"));
   $("#btnAdminFile").addEventListener("click",()=>makeFile("admin"));
   $("#btnCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(API);toast("Link disalin")}catch(e){$("#vlink").select();toast("Tekan lama untuk menyalin")}});
   $("#btnCopyA").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(API+"?page=admin");toast("Link admin disalin")}catch(e){$("#alink").select();toast("Tekan lama untuk menyalin")}});
-  $("#lform").addEventListener("submit",doLogin);
-  $("#leye").addEventListener("click",()=>{const i=$("#lpw");i.type=i.type==="password"?"text":"password"});
 }
 window.addEventListener("online",()=>ADMIN?syncNow():refresh());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ADMIN&&OPS.length?syncNow():refresh()});
