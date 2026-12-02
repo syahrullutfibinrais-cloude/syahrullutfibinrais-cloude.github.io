@@ -746,7 +746,7 @@ function showLogin(err,mode){
   const V=LMODE==="viewer";
   $("#lbadge").style.display=V?"none":"table"; $("#luser").value=V?"gudang-arsip":"admin-arsip";
   $("#lform h2").textContent=V?"Masukkan Password":"Masuk sebagai Admin";
-  $("#lform h2+p").innerHTML=V?"Minta password ke pengelola arsip. Cukup sekali di perangkat ini.":"Khusus <b>admin</b>. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
+  $("#lform h2+p").innerHTML=V?"Minta password ke pengelola arsip. Berlaku <b>7 hari</b> di perangkat ini.":"Khusus <b>admin</b>. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
   $("#lplab").textContent="Password";$("#lpw").placeholder="Masukkan password"; $("#lpw").autocomplete="current-password";
   $("#lgo").textContent="Masuk"; $("#lrem").checked=lsget(K_REM+"-"+(V?"gudang-arsip":"admin-arsip"))!=="0"; setTimeout(()=>credLoad(V?"gudang-arsip":"admin-arsip"),150);
   $("#lnolink").hidden=!!API; $("#lgo").disabled=!API; $("#lerr").textContent=err||""; if(API)setTimeout(()=>$("#lpw").focus(),100);
