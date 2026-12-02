@@ -546,7 +546,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       <p>Masukkan password admin. Cukup <b>sekali</b> di perangkat ini; setelah itu data tersambung otomatis.</p>
       <p class="lwarn" id="lnolink" hidden>File ini belum tersambung ke server. Buka aplikasi admin lewat <b>link admin</b> dari pengelola (berakhiran <b>/exec?page=admin</b>).</p>
       <input type="text" name="username" value="admin-arsip" autocomplete="username" hidden>
-      <label>Password<span class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="leye" aria-label="Tampilkan password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+      <label><span id="lplab">Password</span><span class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="leye" aria-label="Tampilkan password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <button type="submit" class="lbtn" id="lgo">Masuk</button>
       <p class="lerr" id="lerr" role="alert"></p>
       <p class="lnote">Server: Google Apps Script (script.google.com) milik pengelola.</p>
@@ -688,7 +688,7 @@ async function refresh(manual){
   if(ADMIN&&OPS.length)return syncNow();
   if(busy)return; busy=true; setSync("busy","Mengambil data terbaru…");
   try{const d=await apiGet(); if(!(ADMIN&&OPS.length))applyServer(d); setSync("ok"); if(manual)toast("Data sudah yang terbaru")}
-  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{store(K_VTOK,null);if(!ADMIN){wipeLocal(true)}showLogin(e.message,"viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
+  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{const had=!!lsget(K_VTOK);store(K_VTOK,null);if(!ADMIN){wipeLocal(true)}showLogin(had?"Kode lama sudah tidak berlaku. Masukkan kode terbaru dari pengelola.":"","viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
   finally{busy=false}
 }
 async function syncNow(){
@@ -734,7 +734,7 @@ function showLogin(err,mode){
   const V=LMODE==="viewer";
   $("#lform h2").textContent=V?"Masukkan Kode Pembaca":"Masuk sebagai Admin";
   $("#lform h2+p").innerHTML=V?"Arsip ini dikunci. Minta <b>kode pembaca</b> ke pengelola. Cukup sekali per 30 hari di perangkat ini.":"Masukkan password admin. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
-  $("#lpw").placeholder=V?"Kode pembaca":"Masukkan password"; $("#lpw").autocomplete=V?"off":"current-password";
+  $("#lplab").textContent=V?"Kode pembaca":"Password";$("#lpw").placeholder=V?"Ketik kode dari pengelola":"Masukkan password"; $("#lpw").autocomplete=V?"off":"current-password";
   $("#lgo").textContent=V?"Buka arsip":"Masuk";
   $("#lnolink").hidden=!!API; $("#lgo").disabled=!API; $("#lerr").textContent=err||""; if(API)setTimeout(()=>$("#lpw").focus(),100);
 }
