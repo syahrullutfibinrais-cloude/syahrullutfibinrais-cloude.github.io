@@ -1,8 +1,8 @@
 {
   "name": "Admin Gudang Arsip",
   "short_name": "Gudang Arsip",
-  "description": "Admin arsip dokumen Gudang Bogor & Gudang Matra: cari kardus, ubah rak/status, print label.",
-  "id": "./",
+  "description": "Aplikasi admin untuk mencari, mengubah, dan mencetak label kardus arsip di Gudang Bogor dan Gudang Matra. Bisa dipakai offline dan sinkron otomatis saat online.",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -32,6 +32,16 @@
   ],
   "categories": [
     "business",
-    "productivity"
-  ]
+    "productivity",
+    "utilities"
+  ],
+  "dir": "ltr",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
 }
