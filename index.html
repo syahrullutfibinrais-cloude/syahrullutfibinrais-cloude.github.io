@@ -177,6 +177,7 @@ mark{background:#FEF08A;color:inherit;border-radius:3px;padding:0 1px}
 .nav button.on svg{stroke:var(--indigo)}
 .page{display:none}.page.on{display:block}
 .foot{color:var(--muted);font-size:11px;text-align:center;margin:18px 0 0}
+.lbadge{display:table;margin:0 auto 8px!important;background:#7C3AED;color:#fff;font-weight:800;font-size:11.5px;letter-spacing:1.2px;padding:4px 12px;border-radius:999px;margin-bottom:8px}
 .svwarn{margin-top:10px;background:#FEF3C7;color:#92400E;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600}
 .verinfo{margin:8px 0 0;font-size:12.5px;color:#475467}
 .wn{position:fixed;inset:0;z-index:90;background:rgba(15,13,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -550,10 +551,11 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
   <div class="lcard">
     <div class="lhead"><div class="logo" style="background:#7C3AED;display:grid;place-items:center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></div><b>Arsip Dokumen</b><small>Gudang Bogor · Gudang Matra</small></div>
     <form class="lbody" id="lform" autocomplete="on">
+      <span class="lbadge" id="lbadge">ADMIN</span>
       <h2>Masuk sebagai Admin</h2>
       <p>Masukkan password admin. Cukup <b>sekali</b> di perangkat ini; setelah itu data tersambung otomatis.</p>
       <p class="lwarn" id="lnolink" hidden>File ini belum tersambung ke server. Buka aplikasi admin lewat <b>link admin</b> dari pengelola (berakhiran <b>/exec?page=admin</b>).</p>
-      <input type="text" name="username" value="admin-arsip" autocomplete="username" hidden>
+      <input type="text" name="username" id="luser" value="admin-arsip" autocomplete="username" hidden>
       <label><span id="lplab">Password</span><span class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="leye" aria-label="Tampilkan password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <button type="submit" class="lbtn" id="lgo">Masuk</button>
       <p class="lerr" id="lerr" role="alert"></p>
@@ -696,7 +698,7 @@ async function refresh(manual){
   if(ADMIN&&OPS.length)return syncNow();
   if(busy)return; busy=true; setSync("busy","Mengambil data terbaru…");
   try{const d=await apiGet(); if(!(ADMIN&&OPS.length))applyServer(d); setSync("ok"); if(manual)toast("Data sudah yang terbaru")}
-  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{const had=!!lsget(K_VTOK);store(K_VTOK,null);if(!ADMIN){wipeLocal(true)}showLogin(had?"Kode lama sudah tidak berlaku. Masukkan kode terbaru dari pengelola.":"","viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
+  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{const had=!!lsget(K_VTOK);store(K_VTOK,null);if(!ADMIN){wipeLocal(true)}showLogin(had?"Password sudah diganti pengelola. Masukkan password terbaru.":"","viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
   finally{busy=false}
 }
 async function syncNow(){
@@ -740,23 +742,24 @@ function showLogin(err,mode){
   LMODE=ADMIN?"admin":"viewer"; if(mode==="viewer"&&!ADMIN)LMODE="viewer"; if(!ADMIN&&mode!=="viewer")return;
   const L=$("#login"); L.hidden=false;
   const V=LMODE==="viewer";
-  $("#lform h2").textContent=V?"Masukkan Kode Pembaca":"Masuk sebagai Admin";
-  $("#lform h2+p").innerHTML=V?"Arsip ini dikunci. Minta <b>kode pembaca</b> ke pengelola. Cukup sekali per 30 hari di perangkat ini.":"Masukkan password admin. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
-  $("#lplab").textContent=V?"Kode pembaca":"Password";$("#lpw").placeholder=V?"Ketik kode dari pengelola":"Masukkan password"; $("#lpw").autocomplete=V?"off":"current-password";
-  $("#lgo").textContent=V?"Buka arsip":"Masuk";
+  $("#lbadge").style.display=V?"none":"table"; $("#luser").value=V?"gudang-arsip":"admin-arsip";
+  $("#lform h2").textContent=V?"Masukkan Password":"Masuk sebagai Admin";
+  $("#lform h2+p").innerHTML=V?"Minta password ke pengelola arsip. Cukup sekali di perangkat ini.":"Khusus <b>admin</b>. Login berlaku maksimal <b>1 hari</b> di perangkat ini.";
+  $("#lplab").textContent="Password";$("#lpw").placeholder="Masukkan password"; $("#lpw").autocomplete="current-password";
+  $("#lgo").textContent="Masuk";
   $("#lnolink").hidden=!!API; $("#lgo").disabled=!API; $("#lerr").textContent=err||""; if(API)setTimeout(()=>$("#lpw").focus(),100);
 }
 async function doLogin(e){
   e.preventDefault();
   const pw=$("#lpw").value.trim(); const api=API;
   if(!api){$("#lerr").textContent="Buka lewat link admin dari pengelola.";return}
-  if(!pw){$("#lerr").textContent=LMODE==="viewer"?"Masukkan kode pembaca.":"Masukkan password.";return}
+  if(!pw){$("#lerr").textContent="Masukkan password.";return}
   let cid=lsget(K_CID); if(!cid){cid=uid();store(K_CID,cid)}
   $("#lgo").disabled=true; $("#lgo").textContent="Memeriksa…"; $("#lerr").textContent="";
   try{
     if(LMODE==="viewer"){
       const j=await apiPost({action:"viewerLogin",code:pw,cid});
-      if(!j.ok){$("#lerr").textContent=j.error||"Kode salah";return}
+      if(!j.ok){$("#lerr").textContent=String(j.error||"Password salah.").replace(/Kode pembaca/gi,"Password");return}
       store(K_VTOK,j.vtoken||null); $("#lpw").value=""; $("#login").hidden=true; refresh(true); return;
     }
     const j=await apiPost({action:"login",password:pw,cid});
@@ -764,7 +767,7 @@ async function doLogin(e){
     store(K_TOK,j.token); store(K_NAME,j.name); store(K_EXP,String(Math.min(+j.exp||Infinity,Date.now()+SESS_MS))); $("#lpw").value="";
     $("#login").hidden=true; showWho(); toast("Selamat datang, "+j.name); render(true); syncNow();
   }catch(err){$("#lerr").textContent="Tidak bisa menghubungi server. Pastikan ada internet."}
-  finally{$("#lgo").disabled=false;$("#lgo").textContent=LMODE==="viewer"?"Buka arsip":"Masuk"}
+  finally{$("#lgo").disabled=false;$("#lgo").textContent="Masuk"}
 }
 async function makeFile(mode){
   if(!API){toast("Link server belum diisi");return}
