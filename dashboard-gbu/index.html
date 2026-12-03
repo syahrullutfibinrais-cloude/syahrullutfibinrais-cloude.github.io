@@ -8,7 +8,7 @@
 <script>
 var GBU_BOOT=(function(){var C=/*CFG-START*/{"url":"https://script.google.com/macros/s/AKfycbyK6uNCgdfWUCqCokbloq0k2_aQyjoHGKHEpXja7lrYbl703Zd9RAkOGJ2PlviphGObpw/exec","ui":0,"shell":1,"web":1}/*CFG-END*/,r={swap:0,cfg:C,bad:0,master:!C.shell&&!!(C.master||!C.url),admLock:0};
 try{var ls=localStorage,want=+(ls.getItem('gbu-ui-n')||0),bad=+(ls.getItem('gbu-ui-bad')||0),pend=+(ls.getItem('gbu-ui-pend')||0),cl={};try{cl=JSON.parse(ls.getItem('gbu-cloud')||'{}')||{}}catch(e){}
- if(r.master){var sk='';try{sk=sessionStorage.getItem('gbu-adm-k')||''}catch(e){}if((C.url||cl.url)&&!sk)r.admLock=1;return r}var url=C.url||cl.url||'';if(!url||!want||want===(C.ui||0)||C.web)return r;
+ if(r.master){var sk='';try{var ss=JSON.parse(ls.getItem('gbu-adm-s')||'null');if(ss&&ss.k){if(ss.exp>Date.now())sk=ss.k;else r.admExp=1}}catch(e){}if((C.url||cl.url)&&!sk)r.admLock=1;return r}var url=C.url||cl.url||'';if(!url||!want||want===(C.ui||0)||C.web)return r;
  if(pend===want){ls.setItem('gbu-ui-bad',String(want));ls.removeItem('gbu-ui-pend');r.bad=want;return r}
  if(want===bad){r.bad=want;return r}
  ls.setItem('gbu-ui-pend',String(want));r.swap=want;document.write('<plaintext style="display:none">')}catch(e){}
@@ -270,6 +270,10 @@ body.modal{overflow:hidden}
 .lock .lkb .btn:not(.primary){background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.32);color:#fff}
 .lock .lkpan .lkm:empty,.lock .lkpan #lkLink:empty{display:none}
 .lkrow{display:flex;gap:10px;align-items:center}
+.lkrem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 2px;font-size:13px}
+.lkrem label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.lkrem input{width:18px;height:18px;margin:0;accent-color:#4f46e5;flex:0 0 auto}
+.lkrem em{font-style:normal;font-size:11.5px;opacity:.75}
 .lkrow .btn{flex:1}
 .lock .lkrow .lki{flex:0 0 42px;width:42px;height:42px;margin:0;font-size:19px;border-radius:12px;background:rgba(210,142,5,.28);border:1px solid rgba(242,166,0,.7);display:grid;place-items:center}
 /* PC & tablet lebar: kotak = bentuk foto, panel di tengah bawah (di bawah tulisan GLOBAL BITUMEN UTAMA & slogan) */
@@ -282,8 +286,9 @@ body.modal{overflow:hidden}
  .lock #lkF>#lkE{grid-column:1;grid-row:2;margin:0}
  .lock #lkF>label[for=lkK]{grid-column:2;grid-row:1}
  .lock #lkF>.pw{grid-column:2;grid-row:2;margin:0}
- .lock #lkF>.lkrow{grid-column:1/-1;grid-row:3;margin-top:12px}
- .lock #lkF>.lkhint{grid-column:1/-1;grid-row:4;margin-top:8px}
+ .lock #lkF>.lkrem{grid-column:1/-1;grid-row:3}
+ .lock #lkF>.lkrow{grid-column:1/-1;grid-row:4;margin-top:10px}
+ .lock #lkF>.lkhint{grid-column:1/-1;grid-row:5;margin-top:8px}
 }
 /* HP & tablet tegak: foto utuh selebar kotak di atas, panel form menempel di bawahnya */
 @media (max-width:899px){
@@ -2147,9 +2152,24 @@ dataUI();
 /* file utama & file untuk dibagikan menyimpan sesi masing-masing (bisa dibuka di browser yang sama tanpa saling ganggu) */
 const LSK=GBU_BOOT.master?'gbu-cloud':'gbu-cloud-v',DKEY=GBU_BOOT.master?'cloud-data':'cloud-data-v';
 const CLOUD=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(LSK)||'null');if(!s&&!GBU_BOOT.master){const o=JSON.parse(localStorage.getItem('gbu-cloud')||'null');s=o&&o.code&&o.role==='view'?o:{}}s=s||{}}catch(e){s={}}if(GBU_BOOT.cfg.url&&!s.url)s.url=GBU_BOOT.cfg.url;
-  if(GBU_BOOT.master){let k='';try{k=sessionStorage.getItem('gbu-adm-k')||''}catch(e){}s.code=k}return s})();
-/* file utama: kode update hanya disimpan selama jendela/tab ini terbuka, tidak permanen */
-const clSave=()=>{try{const o=Object.assign({},CLOUD);if(GBU_BOOT.master){delete o.code;if(CLOUD.code)sessionStorage.setItem('gbu-adm-k',CLOUD.code);else sessionStorage.removeItem('gbu-adm-k')}localStorage.setItem(LSK,JSON.stringify(o))}catch(e){}};
+  if(GBU_BOOT.master){s.code='';s.exp=0;try{const a=JSON.parse(localStorage.getItem('gbu-adm-s')||'null');if(a&&a.k){s.code=a.k;s.exp=a.exp}}catch(e){}}return s})();
+/* login berlaku maksimal 1 hari di perangkat ini (admin & pengguna); setelah itu keluar sendiri */
+const DAY=864e5,REMK=GBU_BOOT.master?'gbu-rem-a':'gbu-rem-v';
+const clSave=()=>{try{if(CLOUD.code&&!CLOUD.exp)CLOUD.exp=Date.now()+DAY;if(!CLOUD.code)delete CLOUD.exp;const o=Object.assign({},CLOUD);
+  if(GBU_BOOT.master){delete o.code;delete o.exp;if(CLOUD.code)localStorage.setItem('gbu-adm-s',JSON.stringify({k:CLOUD.code,exp:CLOUD.exp}));else localStorage.removeItem('gbu-adm-s');try{sessionStorage.removeItem('gbu-adm-k')}catch(e){}}
+  localStorage.setItem(LSK,JSON.stringify(o))}catch(e){}};
+/* "Ingat password di perangkat ini" */
+const remGet=()=>{try{return JSON.parse(localStorage.getItem(REMK)||'null')||{}}catch(e){return{}}};
+const remOn=()=>{try{return localStorage.getItem(REMK+'-on')!=='0'}catch(e){return true}};
+function remSave(w,k,on){try{localStorage.setItem(REMK+'-on',on?'1':'0');if(on&&k)localStorage.setItem(REMK,JSON.stringify({w,k}));else localStorage.setItem(REMK,JSON.stringify({w}))}catch(e){}}
+function remForget(){try{const r=remGet();localStorage.setItem(REMK,JSON.stringify({w:r.w||CLOUD.email||''}))}catch(e){}}
+const sessLeft=()=>CLOUD.code&&CLOUD.exp?CLOUD.exp-Date.now():DAY;
+async function expireNow(){
+  if(!CLOUD.url||!CLOUD.code||!CLOUD.exp||Date.now()<CLOUD.exp)return false;
+  CLOUD.code='';clSave();try{xClose()}catch(e){}
+  if(GBU_BOOT.master){GBU_BOOT.admLock=1;render();showLock('admin',{exp:1});setChip('err','Terkunci · login sudah 1 hari')}
+  else{await wipeLocal();showLock('exp');setChip('err','Login berakhir')}
+  return true}
 const CS={busy:false,last:0,ver:null,at:null,ui:null,people:null,warned:false};
 const devName=()=>{const u=navigator.userAgent,os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Lainnya',br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';return os+' · '+br};
 async function gzB64(str){const buf=new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
@@ -2214,24 +2234,25 @@ const lkMsg=t=>{const M=document.getElementById('lkM');if(M)M.textContent=t};
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
 function showLock(mode,info={}){
   const el=document.getElementById('lock'),adm=mode==='admin',T={
-    admin:['🔒','Masuk sebagai pengelola',(info.changed?`Kode update diganti pada <b>${fAtL(info.changed)}</b>. `:'')+'File ini berisi seluruh data keuangan GBU. Masukkan email dan kode update untuk membukanya.'],
+    admin:['🔒','Masuk sebagai pengelola',(info.exp||GBU_BOOT.admExp?'Login sudah 1 hari, jadi dashboard terkunci otomatis. ':'')+(info.changed?`Kode update diganti pada <b>${fAtL(info.changed)}</b>. `:'')+'File ini berisi seluruh data keuangan GBU. Masukkan email dan kode update untuk membukanya.'],
     first:['🔒','Masuk ke dashboard','Dashboard ini tersambung ke data GBU. Masukkan email Anda dan kode akses dari pengelola dashboard. Cukup <b>sekali</b> di perangkat ini; setelah itu data diperbarui otomatis.'],
     out:['👋','Anda sudah keluar','Data di perangkat ini sudah dihapus. Untuk membuka dashboard lagi, masukkan email dan kode akses Anda.'],
+    exp:['⏰','Login sudah berakhir','Login berlaku maksimal <b>1 hari</b> di perangkat ini, jadi Anda keluar otomatis dan data di perangkat ini sudah dihapus. Masukkan email dan kode akses untuk membuka dashboard lagi.'],
     kode:['🔒','Kode akses telah diperbarui',(info.changed?`Kode akses dashboard diperbarui pada <b>${fAtL(info.changed)}</b>. `:'Kode akses di perangkat ini sudah tidak berlaku. ')+'Masukkan kode akses terbaru untuk melanjutkan.<br><span class="lk2">Data di perangkat ini dikunci sementara dan akan tampil kembali setelah kode terbaru dimasukkan.</span>'],
     nonaktif:['🔒','Akses tidak aktif','Akses dashboard untuk kode ini sedang tidak aktif. Data di perangkat ini dikunci.'],
     off:['⏸','Dashboard dinonaktifkan sementara','Dashboard sedang dinonaktifkan sementara oleh pengelola. Data di perangkat ini dikunci. Silakan coba lagi nanti.'],
     net:['📶',viaContent?'Buka lewat link':'Butuh koneksi internet',viaContent?'Chrome di HP tidak mengizinkan file yang dibuka dari WhatsApp atau File Manager tersambung ke internet. Ketuk tombol di bawah untuk membuka dashboard yang sama lewat halaman Google, lalu masuk dengan email dan kode yang sama.':'Sambungkan internet untuk membuka dashboard ini pertama kali. Setelah itu dashboard tetap bisa dibuka tanpa internet. Kalau internet sudah menyala tapi tetap gagal, buka lewat link di bawah.']}[mode]||T.first;
-  const input=mode!=='off'&&mode!=='net',em=CLOUD.email||(/@/.test(CLOUD.who||'')?CLOUD.who:'');
+  const input=mode!=='off'&&mode!=='net',rm=remGet(),ron=remOn(),em=rm.w||CLOUD.email||(/@/.test(CLOUD.who||'')?CLOUD.who:''),pk=ron&&rm.k&&mode!=='kode'?rm.k:'';
   el.innerHTML=`<div class="lkb" role="group" aria-label="PT Global Bitumen Utama · Dashboard Laporan Keuangan"><div class="lkh2"><b>Dashboard Laporan Keuangan GBU</b><span>${adm?'File utama · khusus pengelola':'Akses terkunci'}</span></div><div class="lkpan"><h3>${T[1]}</h3><p>${T[2]}</p>
-    ${input?`<form id="lkF" autocomplete="on"><label class="lkl" for="lkE">Email</label><input id="lkE" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: nama@gmail.com" value="${esc(em)}"><label class="lkl" for="lkK">${adm?'Kode update':'Kode akses'}</label>${pwField('lkK',adm?'Masukkan kode update':'Masukkan kode akses')}<div class="lkrow"><span class="lki" aria-hidden="true">${T[0]}</span><button class="btn wide primary" type="submit">Masuk</button></div>${adm?'<div class="lkhint">Ini <b>file utama</b>, khusus pengelola. Teman &amp; atasan memakai file <b>“Dashboard Laporan Keuangan GBU”</b>.</div>':''}</form>`:`<div class="lkrow"><span class="lki" aria-hidden="true">${T[0]}</span><button class="btn wide${CLOUD.url?'':' primary'}" id="lkR">Coba lagi</button></div>`}<div class="lkm" id="lkM"></div><div id="lkLink">${mode==='net'||viaContent?linkBtn():''}</div></div></div>`;
+    ${input?`<form id="lkF" autocomplete="on"><label class="lkl" for="lkE">Email</label><input id="lkE" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: nama@gmail.com" value="${esc(em)}"><label class="lkl" for="lkK">${adm?'Kode update':'Kode akses'}</label>${pwField('lkK',adm?'Masukkan kode update':'Masukkan kode akses')}<div class="lkrem"><label><input type="checkbox" id="lkRem"${ron?' checked':''}><span>Ingat password di perangkat ini</span></label><em>Login berlaku maks. 1 hari</em></div><div class="lkrow"><span class="lki" aria-hidden="true">${T[0]}</span><button class="btn wide primary" type="submit">Masuk</button></div>${adm?'<div class="lkhint">Ini <b>file utama</b>, khusus pengelola. Teman &amp; atasan memakai file <b>“Dashboard Laporan Keuangan GBU”</b>.</div>':''}</form>`:`<div class="lkrow"><span class="lki" aria-hidden="true">${T[0]}</span><button class="btn wide${CLOUD.url?'':' primary'}" id="lkR">Coba lagi</button></div>`}<div class="lkm" id="lkM"></div><div id="lkLink">${mode==='net'||viaContent?linkBtn():''}</div></div></div>`;
   el.classList.add('on');document.body.classList.add('modal');outBtn();try{toastOff()}catch(e){}
-  if(input){const f=document.getElementById('lkF'),k=document.getElementById('lkK'),e=document.getElementById('lkE');bindEyes(el);
+  if(input){const f=document.getElementById('lkF'),k=document.getElementById('lkK'),e=document.getElementById('lkE'),rb=document.getElementById('lkRem');bindEyes(el);if(pk)k.value=pk;
     f.onsubmit=async ev=>{ev.preventDefault();const v=k.value.trim(),w=e.value.trim().toLowerCase();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(w)){lkMsg('Masukkan alamat email yang benar.');e.focus();return}
       if(v.length<6){lkMsg('Kode minimal 6 karakter.');k.focus();return}
-      lkMsg('Memeriksa…');if(adm){await adminLogin(w,v);return}
-      CLOUD.code=v;CLOUD.email=w;CS.login={w};clSave();await check(true)};
-    setTimeout(()=>(em?k:e).focus(),50)}
+      lkMsg('Memeriksa…');CS.rem={w,k:v,on:rb.checked};if(adm){await adminLogin(w,v);return}
+      CLOUD.code=v;CLOUD.email=w;CLOUD.exp=Date.now()+DAY;CS.login={w};clSave();await check(true)};
+    setTimeout(()=>(pk?f.querySelector('button[type=submit]'):em?k:e).focus(),50)}
   else document.getElementById('lkR').onclick=()=>{lkMsg('Memeriksa…');check(true)}}
 async function adminLogin(w,k){
   let m;
@@ -2240,12 +2261,12 @@ async function adminLogin(w,k){
     let h='';try{h=localStorage.getItem('gbu-adm-h')||''}catch(x){}
     if(h&&h===await sha(w+'|'+k)){unlockAdmin(w,k,true);return}
     lkMsg(viaContent?'Chrome memblokir internet karena file dibuka dari aplikasi File/WhatsApp. Buka dashboard lewat link (URL Apps Script) saja.':h?'Tidak ada internet, dan email atau kode update tidak cocok dengan yang terakhir dipakai di komputer ini.':'Tidak ada internet. Untuk masuk pertama kali di browser ini, sambungkan internet dulu.');return}
-  if(!m.ok){lkMsg(m.err==='sibuk'?'Terlalu banyak percobaan. Coba lagi beberapa menit.':'Email atau kode update tidak cocok.');return}
+  if(!m.ok){if(m.err!=='sibuk')remForget();lkMsg(m.err==='sibuk'?'Terlalu banyak percobaan. Coba lagi beberapa menit.':'Email atau kode update tidak cocok.');return}
   if(m.role!=='admin'){lkMsg('Itu kode lihat. Ini file utama (khusus pengelola). Kode lihat dipakai di file “Dashboard Laporan Keuangan GBU”.');return}
   try{localStorage.setItem('gbu-adm-h',await sha(w+'|'+k))}catch(e){}
   unlockAdmin(w,k,false)}
 function unlockAdmin(w,k,offline){
-  CLOUD.code=k;CLOUD.role='admin';CLOUD.who='admin';CLOUD.email=w;GBU_BOOT.admLock=0;clSave();hideLock();applyRole();render();
+  CLOUD.code=k;CLOUD.role='admin';CLOUD.who='admin';CLOUD.email=w;CLOUD.exp=Date.now()+DAY;GBU_BOOT.admLock=0;GBU_BOOT.admExp=0;clSave();if(CS.rem){remSave(CS.rem.w,CS.rem.k,CS.rem.on);CS.rem=null}hideLock();applyRole();render();
   if(offline)setChip('off','Offline · masuk tanpa internet');
   if(CS.started)check(true);else clStart()}
 function logoutAsk(){
@@ -2253,7 +2274,7 @@ function logoutAsk(){
   xOpen('Akun','Keluar dari dashboard?',CLOUD.email?'Masuk sebagai '+esc(CLOUD.email):'',
    `<p class="note">${master?'Dashboard akan dikunci. Untuk membukanya lagi, masukkan email dan kode update.':'Data di perangkat ini akan dihapus. Untuk membuka dashboard lagi, Anda perlu memasukkan email dan kode akses.'}</p>
     <div class="oact"><button class="btn primary" id="oYes">Keluar</button><button class="btn" data-xx>Batal</button></div>`);
-  document.getElementById('oYes').onclick=async()=>{xClose();
+  document.getElementById('oYes').onclick=async()=>{xClose();remForget();
     if(master){CLOUD.code='';clSave();GBU_BOOT.admLock=1;render();showLock('admin');setChip('err','Terkunci · masuk sebagai pengelola');return}
     CLOUD.code='';clSave();await wipeLocal();showLock('out');setChip('err','Sudah keluar')}}
 function hideLock(){const el=document.getElementById('lock');if(el&&el.classList.contains('on')){el.classList.remove('on');el.innerHTML='';document.body.classList.remove('modal')}}
@@ -2269,6 +2290,7 @@ async function wipeLocal(){try{await IDB.set(DKEY,null)}catch(e){}D=null;NODATA=
 /* ---------- pemeriksaan pembaruan ---------- */
 async function check(manual){
   if(!CLOUD.url||CS.busy||GBU_BOOT.admLock)return;
+  if(await expireNow())return;
   if(!CLOUD.code){if(!lockOn())showLock(GBU_BOOT.master?'admin':'first');return}
   CS.busy=true;CS.last=Date.now();
   let cur=null;try{cur=await IDB.get(DKEY);if(!cur&&!GBU_BOOT.master&&CLOUD.code)cur=await IDB.get('cloud-data')}catch(e){}
@@ -2278,12 +2300,12 @@ async function check(manual){
     const m=await api(lg?{a:'meta',k:CLOUD.code,w:lg.w,login:1,dev:devName()}:{a:'meta',k:CLOUD.code,w:CLOUD.who||'',dev:devName()});
     if(!m.ok){
       if(m.err==='sibuk'){setChip('err','Terlalu banyak percobaan kode, coba lagi beberapa menit');const M=document.getElementById('lkM');if(M)M.textContent='Terlalu banyak percobaan. Coba lagi beberapa menit.';return}
-      if(m.err==='kode'&&manual===true&&lockOn()){lkMsg('Email atau kode akses tidak cocok.');CLOUD.code='';clSave();return}
+      if(m.err==='kode'&&manual===true&&lockOn()){lkMsg('Email atau kode akses tidak cocok.');CLOUD.code='';clSave();remForget();CS.rem=null;return}
       if(GBU_BOOT.master&&m.err!=='off'){CLOUD.code='';clSave();GBU_BOOT.admLock=1;render();setChip('err','Terkunci');showLock('admin',{changed:m.changed});return}
       if(['kode','nonaktif','off'].indexOf(m.err)<0){setChip('err','Google Sheet sedang bermasalah, dicoba lagi otomatis'+(m.msg?' [detail: '+String(m.msg).slice(0,120)+']':''));return}
       if(m.err!=='off'){CLOUD.code='';if(m.who)CLOUD.who=m.who}clSave();
       await wipeLocal();setChip('err','Terkunci');showLock(m.err==='nonaktif'?'nonaktif':m.err==='off'?'off':'kode',{changed:m.changed});return}
-    CLOUD.role=m.role;CLOUD.who=m.who;clSave();hideLock();applyRole();
+    CLOUD.role=m.role;CLOUD.who=m.who;clSave();if(CS.rem){remSave(CS.rem.w,CS.rem.k,CS.rem.on);CS.rem=null}hideLock();applyRole();
     CS.ui=m.ui;
     if(NODATA&&GBU_BOOT.master&&D0&&D0.pl&&D0.pl.length){try{buildModel(D0);NODATA=false;DATA_META={src:'bawaan'};render()}catch(e){console.error(e)}}
     if(!m.data&&CLOUD.role==='admin'&&!NODATA&&!CS.autoPush){CS.autoPush=1;setChip('busy','Mengirim data pertama ke Google Sheet…');
@@ -2365,7 +2387,7 @@ function cloudPanel(){
       try{const m=await api({a:'meta',k,w,login:1,dev:devName()});
         if(!m.ok){Object.assign(CLOUD,old);M.className='dmsg err';M.textContent=m.err==='off'?'Status dashboard di tab Pengaturan sedang NONAKTIF.':'Email atau kode update tidak cocok dengan tab Pengaturan.';return}
         if(m.role!=='admin'){Object.assign(CLOUD,old);M.className='dmsg err';M.textContent='Itu kode lihat. Untuk mengelola, masukkan kode update.';return}
-        CLOUD.code=k;CLOUD.role='admin';CLOUD.who='admin';CLOUD.email=w;clSave();try{localStorage.setItem('gbu-adm-h',await sha(w+'|'+k))}catch(e){}applyRole();CS.ui=m.ui;
+        CLOUD.code=k;CLOUD.role='admin';CLOUD.who='admin';CLOUD.email=w;CLOUD.exp=Date.now()+DAY;clSave();try{localStorage.setItem('gbu-adm-h',await sha(w+'|'+k))}catch(e){}applyRole();CS.ui=m.ui;
         if(!m.data&&!NODATA){M.className='dmsg busy';M.textContent='⏳ Tersambung. Mengirim data pertama ke spreadsheet…';await pushData('Data awal '+Y+' s/d '+MNF[LAST-1])}
         cloudPanel();if(!CS.started)clStart();else check('quiet')}
       catch(e){Object.assign(CLOUD,old);M.className='dmsg err';M.textContent=e.message}};return}
@@ -2400,12 +2422,14 @@ function viewerPanel(){
   try{if(window.__rendered&&GBU_BOOT.cfg.ui&&GBU_BOOT.cfg.ui===+(localStorage.getItem('gbu-ui-n')||0))localStorage.removeItem('gbu-ui-pend')}catch(e){}
   clInject();applyRole();
   if(!CLOUD.url)return;
-  if(GBU_BOOT.master&&(GBU_BOOT.admLock||!CLOUD.code)){GBU_BOOT.admLock=1;render();showLock('admin');setChip('err','Terkunci · masuk sebagai pengelola');return}
+  if(GBU_BOOT.master&&(GBU_BOOT.admLock||!CLOUD.code)){GBU_BOOT.admLock=1;render();showLock('admin',{exp:GBU_BOOT.admExp});setChip('err','Terkunci · masuk sebagai pengelola');return}
   clStart();
 })();
 
 async function clStart(){
   if(CS.started)return;CS.started=1;
+  setInterval(()=>{expireNow()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireNow()});
+  if(await expireNow())return;
   if(GBU_BOOT.bad)setChip('err','Tampilan baru gagal dimuat · memakai tampilan bawaan file');
   let cur=null;try{cur=await IDB.get(DKEY);if(!cur&&!GBU_BOOT.master&&CLOUD.code)cur=await IDB.get('cloud-data')}catch(e){}
   if(CLOUD.code&&cur&&cur.D)useData(cur.D,cur.ver,cur.at);
