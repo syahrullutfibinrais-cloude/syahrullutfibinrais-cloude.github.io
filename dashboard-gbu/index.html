@@ -558,11 +558,23 @@ b.bad,.bad{color:var(--s8)}
 #xm .jrb:has(.lgx){width:min(1400px,100%)}
 .lgxhint{display:none}
 .hptabs{margin:0 0 12px;overflow-x:auto}
-.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pgbtns{display:flex;gap:8px;flex-wrap:wrap}
+#pvbar{position:fixed;top:0;left:0;right:0;z-index:300;background:#0f172a;color:#e2e8f0;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12.5px;max-height:60vh;overflow:auto}
+#pvbar .pvin{max-width:1500px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+#pvbar .pvt{display:flex;flex-direction:column;gap:2px;min-width:220px;flex:1 1 100%}#pvbar .pvt b{font-size:15px}#pvbar .pvt span{color:#94a3b8;font-size:11.5px}
+#pvbar .pvf{display:flex;flex-wrap:wrap;gap:8px 12px;flex:1}#pvbar label{display:flex;flex-direction:column;gap:3px;color:#94a3b8;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+#pvbar select{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;text-transform:none;letter-spacing:0;max-width:240px}
+#pvbar .pva{display:flex;gap:8px}#pvbar .btn{min-height:34px;padding:7px 14px;font-size:13px;background:#1e293b;color:#e2e8f0;border:1px solid #334155}#pvbar .btn.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);border:0;color:#fff}
+@media screen{body.pview{background:#525659!important}body.pview .wrap{margin:var(--pvtop,150px) auto 40px;box-shadow:0 4px 24px rgba(0,0,0,.45);box-sizing:content-box}body.pview footer{display:none}}
+@media screen and (max-width:640px){#pvbar .pvin{padding:8px 10px;gap:8px}#pvbar .pvf{gap:6px 8px}#pvbar select{max-width:160px;font-size:12px}#pvbar label{font-size:9.5px}}
+@media print{#pvbar{display:none!important}.pvbrk{break-before:page;page-break-before:always}}
+body.printing .pvtab+.pvtab{margin-top:20px}
+body.printing .hptabs,body.printing .pgbtns{display:none!important}body.printing .pvtab+.pvtab .ptitle{display:none}body.printing .tw.ymw{max-height:none!important;overflow:visible!important}
+
 .tw.ymw{max-height:calc(100vh - 90px);overflow:auto;overscroll-behavior:contain}
 .ymd thead{position:sticky;top:0;z-index:4;background:var(--card)}.ymd thead tr{background:var(--card)}.ymd{border-collapse:separate!important;border-spacing:0}.ymd thead th{border-width:0 1px 1px 0!important}.ymd thead tr:first-child th{border-top-width:1px!important}.ymd thead tr:first-child th:first-child{border-left-width:1px!important}.ymd thead th:not(.c0):not(.c1){position:static}.ymd thead th.c0,.ymd thead th.c1{top:0}.ymd thead th{background-clip:padding-box}.ymd thead th{background:var(--card);box-shadow:inset 0 -1px 0 var(--grid)}
 .ymd thead th.c0,.ymd thead th.c1{z-index:5}
-body.printing .tw.ymw{max-height:none;overflow:visible}body.printing .ymd thead{position:static}.pbtns .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
+body.printing .tw.ymw{max-height:none;overflow:visible}body.printing .ymd thead{position:static}.pgbtns .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
 .ymsum{min-width:0;width:100%}.ymsum th{font-size:10.5px;vertical-align:bottom;white-space:normal;letter-spacing:.02em}.ymsum td{font-size:12.5px;font-variant-numeric:tabular-nums}.ymsum td.b2{font-weight:700}
 .ymsum{border-collapse:collapse}.ymsum th,.ymsum td{border:1px solid rgba(148,163,184,.32)!important;padding:7px 9px!important}.ymsum thead th{text-align:center}.ymsum thead th:first-child{text-align:left}.ymsum tr.ymgl td{font-weight:600}
 [data-theme="light"] .ymsum th,[data-theme="light"] .ymsum td{border-color:rgba(71,85,105,.35)!important}
@@ -588,7 +600,7 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 [data-theme="light"] .ymsum tr.okr td,[data-theme="light"] .ymd tr.okr td,[data-theme="light"] .ymtop td.okc{color:#15803d}
 [data-theme="light"] .ymsum tr.badr td,[data-theme="light"] .ymd tr.badr td,[data-theme="light"] .ymtop td.badc,[data-theme="light"] .hld tr.hln td{color:#b91c1c}
 @media(max-width:640px){.ymd td.c1{min-width:140px;max-width:160px;font-size:11px}.ymd th.c0,.ymd td.c0{width:24px;min-width:24px}.ymd th.c1,.ymd td.c1{left:24px}.ymsum{min-width:900px}.ymsum td:first-child,.ymsum th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:130px}}
-body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2px 3px!important}body.printing .ymd td.c1{min-width:110px}
+
 .hpt{min-width:960px;table-layout:fixed;width:100%}
 .hpt col.cj{width:118px}.hpt col.ct{width:78px}.hpt col.ca{width:86px}.hpt col.cs{width:112px}
 .hpt td.wr{white-space:normal;line-height:1.3}
@@ -827,7 +839,7 @@ body.printing .ptitle+.grid,body.printing .phead+.ptitle{break-before:avoid}
         <div class="mpop" id="pPop" style="width:280px">
           <h5>🖨️ Cetak / Simpan PDF</h5>
           <div class="pbtns"><button class="btn wide primary" id="pAll">Laporan lengkap (ringkasan + lampiran)</button><button class="btn wide" id="pExec">Ringkasan direksi (1 halaman)</button><button class="btn wide" id="pThis">Halaman ini saja</button></div>
-          <div class="np" style="margin-top:10px">Format A4 mendatar, tema terang. Di jendela cetak pilih <b>Simpan sebagai PDF</b> untuk membuat file PDF.</div>
+          <div class="np" style="margin-top:10px">Setelah dipilih, muncul <b>pratinjau cetak</b> lebih dulu: atur kertas, orientasi, margin, skala &amp; warna, lalu klik <b>Cetak / Simpan PDF</b>.</div>
         </div>
       </div>
     </div>
@@ -1469,7 +1481,7 @@ function pHut(){
   const body=blocks.map(b=>`<tr class="hpb"><td colspan="9">${esc(b.lab)}</td></tr>`+b.rows.map(r=>`<tr>${cell(r.c,r.c&&r.c.amt,'k')}${cell(r.d,r.al,'d')}<td>${stt(r)}</td></tr>`).join('')+`<tr class="hpsub"><td colspan="3">Jumlah ${esc(b.lab)}</td><td class="n">${am(b.k)}</td><td colspan="3"></td><td class="n">${am(b.dd)}</td><td class="n">Saldo ${am(b.k-b.dd)}</td></tr>`).join('');
   const rec=hpRec(t,end,R,gl),dif=rec[rec.length-1][1];
   const recH=`<table class="tbl hprec"><tbody>${rec.map(([l,v,b])=>`<tr class="${b===1?'tb':b===2?(Math.abs(v)<1?'okr':'badr'):''}"><td>${esc(l)}</td><td class="n">${b===2&&Math.abs(v)<1?'✓ 0 (cocok)':(v<0?'-':'')+fr(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`;
-  let h=`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Kertas kerja hutang pajak · cadangan (K) dipasangkan dengan realisasi pembayaran (D) · s/d ${MNF[m-1]} ${Y} · sumber: ledger akun 3151xxx</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hut" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
+  let h=`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Kertas kerja hutang pajak · cadangan (K) dipasangkan dengan realisasi pembayaran (D) · s/d ${MNF[m-1]} ${Y} · sumber: ledger akun 3151xxx</p></div>${PRINT?'':`<div class="pgbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hut" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-hpt',HPA.map(x=>[x.id,x.n]),t.id)}</div>`;
   h+=`<div class="grid kpis fade">`+kpi({cls:'c3',hero:1,label:'Saldo Hutang '+t.n.replace(' Karyawan','').replace(' Non',''),per:'G/L '+t.a+' · akhir '+MN[m-1]+' '+Y,exact:gl,value:rp(gl),sub:t.pair?'Gabungan karyawan + non karyawan':'Sesuai ledger'})+
     kpi({cls:'c3',label:'Cadangan (K) '+MN[m-1],per:t.n,exact:cadM,value:rp(cadM),sub:C.filter(c=>c.dn>=mS&&c.dn<=end).length+' jurnal',acc:'var(--s1)'})+
@@ -1508,7 +1520,7 @@ function ymAging(acc,end){
 function pYmh(){
   if(!HPD[Y]||!HPD[Y].r.some(r=>r[2].startsWith('3131')))return`<div class="ptitle fade"><div><h2>BYMHD</h2><p>Belum ada data Biaya YMH Dibayar untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
   const m=st.m,end=ymEnd(m),f=v=>v==null?'':(Math.round(v)<0?'-':'')+fr(Math.abs(Math.round(v))),tg=x=>`${String(x.d||1).padStart(2,'0')}-${MEN[x.m-1]}-${String(x.y).slice(2)}`;
-  let h=`<div class="ptitle fade"><div><h2>BYMHD · Biaya Yang Masih Harus Dibayar</h2><p>Aging & rincian cadangan vs realisasi per akun 3131xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="ymhd" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
+  let h=`<div class="ptitle fade"><div><h2>BYMHD · Biaya Yang Masih Harus Dibayar</h2><p>Aging & rincian cadangan vs realisasi per akun 3131xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger</p></div>${PRINT?'':`<div class="pgbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="ymhd" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-ymt',[['sum','Ringkasan Aging'],...YMA.map(a=>[a.id,a.s.replace('By Ymhd ','')])],YM.t)}</div>`;
   if(YM.t==='sum'){
     const rows=YMA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;((HPD[Y]||{r:[]}).r).forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,ag:ymAging(a.id,end)}});
@@ -1522,19 +1534,19 @@ function pYmh(){
       <div class="note">Saldo Awal = saldo G/L akhir bulan sebelumnya · Debet/Kredit = mutasi ${MNF[m-1]} · aging: saldo akhir dialokasikan ke cadangan terbaru lebih dulu menurut tanggal jurnal cadangan, sisanya (cadangan lama) masuk &gt; 12 bln. Klik nama akun untuk rincian.</div>`;
     h+=`<div class="grid fade">`+card('c12','Aging By YMHD','Rp penuh · posisi akhir '+MNF[m-1]+' '+Y,tb)+`</div>`;
     return h}
-  const a=YMA.find(x=>x.id===YM.t),Rr=ymRows(a.id),{pre,cur,resid,sal}=Rr,glK=k=>hpGL(a.id,ymEnd(k)),ks=[...Array(m).keys()].map(i=>i+1);
+  const a=YMA.find(x=>x.id===YM.t),Rr=ymRows(a.id),{pre,cur,resid,sal}=Rr,glK=k=>hpGL(a.id,ymEnd(k)),kall=[...Array(m).keys()].map(i=>i+1),ks=PRINT&&PV.ymk&&PV.ymk!=='all'?kall.slice(-(+PV.ymk)):kall;
   const jur=x=>`<span class="ymj" data-lgv="${esc(x.vb)}" data-lga2="${a.id}" data-lgy="${x.y}">${esc(x.vb)}</span>`;
   let no=0;
   if(a.f==='m'){
     const realCells=(r,k)=>{const ps=r.pays.filter(p=>p.d.y===Y&&p.d.m===k);return`<td class="mono">${ps.map(p=>jur(p.d)).join('<br>')}</td><td class="n">${ps.length?f(ps.reduce((s,p)=>s+p.v,0)):''}</td><td class="n sal">${f(sal(r,k))}</td>`};
     const rowH=(r,num)=>`<tr><td class="c0">${num??''}</td><td class="c1">${esc(r.c?r.c.k:r.dd.k)}</td><td class="mono">${r.c?jur(r.c):''}</td><td class="n">${r.c?f(r.nil):''}</td>${ks.map(k=>realCells(r,k)).join('')}</tr>`;
     const totRow=(lab,rs)=>`<tr class="ymt"><td class="c0"></td><td class="c1">${lab}</td><td></td><td class="n">${f(rs.reduce((s,r)=>s+r.nil,0))}</td>${ks.map(k=>`<td></td><td class="n">${f(rs.reduce((s,r)=>s+r.pays.filter(p=>p.d.y===Y&&p.d.m===k).reduce((q,p)=>q+p.v,0),0))||''}</td><td class="n sal">${f(rs.reduce((s,r)=>s+(sal(r,k)||0),0))}</td>`).join('')}</tr>`;
-    let body=`<tr class="ymb"><td class="c0"></td><td class="c1">Saldo awal ${Y}:</td><td colspan="${2+3*m}"></td></tr>`;
+    let body=`<tr class="ymb"><td class="c0"></td><td class="c1">Saldo awal ${Y}:</td><td colspan="${2+3*ks.length}"></td></tr>`;
     const residRow={c:null,dd:null,nil:resid,pays:[]};
     body+=`<tr><td class="c0"></td><td class="c1 mut">Sisa saldo sebelum ${Y} (tidak berpasangan)</td><td></td><td class="n">${f(resid)}</td>${ks.map(k=>`<td></td><td></td><td class="n sal">${f(resid)}</td>`).join('')}</tr>`;
     no=0;body+=pre.map(r=>rowH(r,++no)).join('');
     body+=totRow('Total saldo awal '+Y,[residRow,...pre]).replace('<td class="n">'+f(pre.reduce((s,r)=>s+r.nil,0))+'</td>','<td class="n">'+f(resid+pre.reduce((s,r)=>s+r.nil,0))+'</td>').replace(/<td class="n sal">([^<]*)<\/td>/g,(x,v)=>x);
-    ks.forEach(k=>{const rs=cur.filter(r=>{const x=r.c||r.dd;return x.y===Y&&x.m===k});if(!rs.length)return;no=0;body+=`<tr class="ymb"><td class="c0"></td><td class="c1">${MNF[k-1]}</td><td colspan="${2+3*m}"></td></tr>`+rs.map(r=>rowH(r,++no)).join('')+totRow('TOTAL '+MNF[k-1].toUpperCase(),rs)});
+    kall.forEach(k=>{const rs=cur.filter(r=>{const x=r.c||r.dd;return x.y===Y&&x.m===k});if(!rs.length)return;no=0;body+=`<tr class="ymb"><td class="c0"></td><td class="c1">${MNF[k-1]}</td><td colspan="${2+3*ks.length}"></td></tr>`+rs.map(r=>rowH(r,++no)).join('')+totRow('TOTAL '+MNF[k-1].toUpperCase(),rs)});
     const allRows=[residRow,...pre,...cur],rek=k=>allRows.reduce((s,r)=>s+(r===residRow?resid:(sal(r,k)||0)),0);
     const top=`<table class="tbl ymtop"><tbody>${['Saldo rekapan','G/L','Selisih'].map((lab,i)=>`<tr class="${i===2?'sel':''}"><td>${lab}</td>${ks.map(k=>{const v=i===0?rek(k):i===1?glK(k):Math.round(rek(k)-glK(k));return`<td class="n ${i===2?(Math.round(v)===0?'okc':'badc'):''}">${i===2&&Math.round(v)===0?'✓ 0':f(v)}</td>`}).join('')}</tr>`).join('')}<tr class="lab"><td></td>${ks.map(k=>`<td class="n">${ymLab(Y,k)}</td>`).join('')}</tr></tbody></table>`;
     const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>${Y}</div></div>${top}</div>
@@ -1588,7 +1600,7 @@ function pHl(){
   if(!HPD[Y]||!HPD[Y].r.some(r=>r[2].startsWith('3241')))return`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Belum ada data hutang lain-lain untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
   const m=st.m,end=ymEnd(m),f=v=>v==null?'':(Math.round(v)<0?'-':'')+fr(Math.abs(Math.round(v))),tg=x=>`${String(x.d||1).padStart(2,'0')}/${String(x.m).padStart(2,'0')}/${String(x.y).slice(2)}`;
   const BK=['&lt; 1 bln','&gt;1 bln sd &lt;3 bln','&gt;3 bln sd &lt;6 bln','&gt;6 bln sd &lt;12 bln','&gt; 12 bln'];
-  let h=`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Uang masuk yang belum dialokasikan per akun 3241xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger · dipasangkan menurut nominal & tanggal</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hl" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
+  let h=`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Uang masuk yang belum dialokasikan per akun 3241xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger · dipasangkan menurut nominal & tanggal</p></div>${PRINT?'':`<div class="pgbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hl" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-hlt',[['sum','Ringkasan Aging'],...HLA.map(a=>[a.id,a.s.replace('Hutang Lain-lain ','')])],HL.t)}</div>`;
   if(HL.t==='sum'){
     const rows=HLA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;HPD[Y].r.forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,P:hlPos(a.id,end)}});
@@ -2418,8 +2430,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&jrS)jrClose()});
    Di HP, bilah alamat browser muncul-hilang saat scroll sehingga TINGGI layar berubah; itu diabaikan agar tidak berkedip. */
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)<2)return;lastW=innerWidth;const y=scrollY;document.body.classList.add('nofade');TIPS=[];CH=[];render();scrollTo(0,y);requestAnimationFrame(()=>document.body.classList.remove('nofade'))},180)});
 let PRINT=null;
-function preparePrint(which){
-  if(PRINT)return;PRINT={which,theme:st.theme};
+function preparePrint(which,opt){
+  if(PRINT)return;PRINT={which,theme:st.theme};opt=opt||{};
   document.querySelectorAll('.mpop.on').forEach(p=>p.classList.remove('on'));tip.classList.remove('on');
   document.documentElement.dataset.theme='light';document.body.classList.add('printing');document.body.classList.toggle('pexec',which==='exec');document.body.classList.toggle('pdense',which!=='exec');
   const EX=['exec','Ringkasan Direksi','',false];
@@ -2427,13 +2439,63 @@ function preparePrint(which){
   const stamp=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
   const src=DATA_META.src==='excel'?'Excel “'+esc(DATA_META.file||'')+'”':'data bawaan dashboard';
   TIPS=[];CH=[];
-  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${({exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl})[pg[0]]()}</div>`).join('');
+  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${opt.all&&PVTABS[pg[0]]?pvAllTabs(pg[0]):({exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl})[pg[0]]()}</div>`).join('');
   drawCharts();
 }
-function endPrint(){if(!PRINT)return;document.body.classList.remove('printing','pexec','pdense');PRINT=null;render()}
-function doPrint(which){preparePrint(which);setTimeout(()=>{window.print();setTimeout(endPrint,500)},350)}
+function endPrint(){if(!PRINT)return;pvClose();document.body.classList.remove('printing','pexec','pdense');PRINT=null;render()}
+function doPrint(which){pvOpen(which)}
+/* ===== Pratinjau cetak: atur kertas, orientasi, margin, skala, warna & isi sebelum dicetak ===== */
+const PVTABS={hutpph:{get:()=>HP.t,set:v=>HP.t=v,ids:()=>HPA.map(x=>x.id),fn:()=>pHut()},ymhd:{get:()=>YM.t,set:v=>YM.t=v,ids:()=>['sum',...YMA.map(x=>x.id)],fn:()=>pYmh()},hutlain:{get:()=>HL.t,set:v=>HL.t=v,ids:()=>['sum',...HLA.map(x=>x.id)],fn:()=>pHl()}};
+function pvAllTabs(pg){const T=PVTABS[pg],keep=T.get();let h='';T.ids().forEach((id,i)=>{T.set(id);h+=`<div class="pvtab${i?' pvbrk':''}">${T.fn()}</div>`});T.set(keep);return h}
+const PAPER={A4:[210,297,'A4'],F4:[215,330,'F4 / Folio'],Letter:[216,279,'Letter'],Legal:[216,356,'Legal']};
+let PV=Object.assign({which:'this',paper:'A4',ori:'L',mar:'n',scale:'auto',bw:0,all:0},(()=>{try{return JSON.parse(localStorage.getItem('gbu-pv')||'{}')}catch(e){return{}}})());
+const pvSave=()=>{try{const o=Object.assign({},PV);delete o.which;delete o.all;localStorage.setItem('gbu-pv',JSON.stringify(o))}catch(e){}};
+function pvDims(){const p=PAPER[PV.paper]||PAPER.A4,[w,h]=PV.ori==='L'?[p[1],p[0]]:[p[0],p[1]],m=PV.mar==='s'?5:PV.mar==='w'?15:9,px=v=>v*96/25.4;return{w,h,m,W:px(w-2*m),H:px(h-2*m),M:px(m)}}
+function pvOpen(which){
+  PV.which=which||'this';PV.all=0;
+  document.querySelectorAll('.mpop.on').forEach(p=>p.classList.remove('on'));
+  let bar=document.getElementById('pvbar');if(!bar){bar=document.createElement('div');bar.id='pvbar';document.body.appendChild(bar)}
+  document.body.classList.add('pview');pvRender()}
+function pvRender(){
+  if(PRINT){document.body.classList.remove('printing','pexec','pdense');PRINT=null}
+  preparePrint(PV.which,{all:PV.all});pvBar();scrollTo(0,0);requestAnimationFrame(pvApply)}
+function pvBar(){
+  const tabs=!!PVTABS[st.page]&&PV.which==='this',o=(id,arr,v)=>`<select id="${id}">${arr.map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`;
+  const curName=(PAGES.find(p=>p[0]===st.page)||PAGES[0])[1].replace('{Y}',Y).replace('{PY}',PY);
+  document.getElementById('pvbar').innerHTML=`<div class="pvin"><div class="pvt"><b>Pratinjau cetak</b><span id="pvInfo"></span></div>
+    <div class="pvf"><label>Yang dicetak${o('pvW',[['this','Halaman ini ('+esc(curName)+')'],['exec','Ringkasan direksi (1 halaman)'],['all','Laporan lengkap']],PV.which)}</label>
+    ${tabs?`<label>Isi${o('pvA',[[0,'Tab yang sedang dibuka'],[1,'Semua tab di halaman ini']],PV.all)}</label>`:''}
+    ${st.page==='ymhd'&&PV.which==='this'?`<label>Kolom bulan (rincian)${o('pvK',[['all','Semua bulan s/d '+MNF[st.m-1]],['3','3 bulan terakhir'],['1','Bulan '+MNF[st.m-1]+' saja']],PV.ymk||'all')}</label>`:''}
+    <label>Kertas${o('pvP',Object.entries(PAPER).map(([k,v])=>[k,v[2]]),PV.paper)}</label>
+    <label>Orientasi${o('pvO',[['L','Mendatar'],['P','Tegak']],PV.ori)}</label>
+    <label>Margin${o('pvM',[['n','Normal'],['s','Sempit'],['w','Lebar']],PV.mar)}</label>
+    <label>Skala${o('pvS',[['auto','Otomatis (pas lebar kertas)'],['1','100%'],['0.9','90%'],['0.8','80%'],['0.7','70%'],['0.6','60%'],['0.5','50%'],['0.4','40%']],PV.scale)}</label>
+    <label>Warna${o('pvC',[[0,'Berwarna'],[1,'Hitam putih']],PV.bw)}</label></div>
+    <div class="pva"><button class="btn" id="pvX">Tutup</button><button class="btn primary" id="pvGo">🖨 Cetak / Simpan PDF</button></div></div>`;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{f(e.value);pvSave();(id==='pvW'||id==='pvA'||id==='pvK')?pvRender():pvApply()}};
+  on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>PV.ori=v);on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
+  document.getElementById('pvX').onclick=()=>endPrint();
+  document.getElementById('pvGo').onclick=()=>{pvApply();setTimeout(()=>window.print(),200)}}
+function pvApply(){
+  const D=pvDims(),wrap=document.querySelector('.wrap'),old=document.getElementById('pvSt');if(old)old.textContent='';
+  const tabs=[...view.querySelectorAll('.pvtab')],blocks=tabs.length?tabs:[...view.querySelectorAll('.ppage')];
+  wrap.style.zoom='1';wrap.style.width=D.W+'px';wrap.style.maxWidth='none';wrap.style.padding='0';
+  const zs=[];blocks.forEach(bk=>{bk.style.zoom='';bk.style.width='';let z;
+    if(PV.scale==='auto'){bk.style.width='1180px';let nat=1180;bk.querySelectorAll('.tw,table,.grid').forEach(e=>{nat=Math.max(nat,e.scrollWidth+24)});z=Math.min(1,D.W/nat)}else z=+PV.scale;
+    zs.push(z)});
+  blocks.forEach((bk,i)=>{bk.style.zoom=zs[i].toFixed(4);bk.style.width=(D.W/zs[i]).toFixed(1)+'px'});
+  if(tabs.length){const ph=view.querySelector('.phead');if(ph){ph.style.zoom=Math.min(...zs).toFixed(4);ph.style.width=(D.W/Math.min(...zs)).toFixed(1)+'px'}}
+  wrap.style.zoom='';wrap.style.width='';wrap.style.maxWidth='';wrap.style.padding='';
+  const fit=Math.min(1,(innerWidth-20)/(D.W+2*D.M)),bh=(document.getElementById('pvbar')||{}).offsetHeight||120;
+  let st0=document.getElementById('pvSt');if(!st0){st0=document.createElement('style');st0.id='pvSt';document.body.appendChild(st0)}
+  st0.textContent=`@page{size:${D.w}mm ${D.h}mm;margin:${D.m}mm}
+@media print{html body .wrap,html body.pdense .wrap{zoom:1!important;width:${D.W.toFixed(1)}px!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important;background:none!important}${PV.bw?'html body .wrap{filter:grayscale(1)}':''}}
+@media screen{body.pview .wrap{zoom:${fit.toFixed(4)};width:${D.W.toFixed(1)}px;max-width:none;padding:${D.M.toFixed(1)}px;margin-top:${((bh+18)/fit).toFixed(1)}px;background-color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent ${(D.H-2).toFixed(1)}px,#f43f5e ${(D.H-2).toFixed(1)}px,#f43f5e ${D.H.toFixed(1)}px);background-origin:content-box;background-clip:content-box;${PV.bw?'filter:grayscale(1);':''}}}`;
+  requestAnimationFrame(()=>{const n=Math.max(1,Math.ceil(view.scrollHeight/D.H)),lo=Math.round(Math.min(...zs)*100),hi=Math.round(Math.max(...zs)*100);const i=document.getElementById('pvInfo');if(i)i.textContent=`${PAPER[PV.paper][2]} ${PV.ori==='L'?'mendatar':'tegak'} · skala ${lo===hi?lo+'%':lo+'–'+hi+'%'} · ± ${n} halaman · garis merah = perkiraan batas halaman`})}
+function pvClose(){document.body.classList.remove('pview');const b=document.getElementById('pvbar');if(b)b.remove();const s=document.getElementById('pvSt');if(s)s.remove()}
+
 addEventListener('beforeprint',()=>{if(!PRINT)preparePrint('this')});
-addEventListener('afterprint',()=>setTimeout(endPrint,100));
+addEventListener('afterprint',()=>setTimeout(()=>{if(!document.body.classList.contains('pview'))endPrint()},100));
 document.getElementById('pAll').onclick=()=>doPrint('all');
 document.getElementById('pThis').onclick=()=>doPrint('this');
 document.getElementById('pExec').onclick=()=>doPrint('exec');
