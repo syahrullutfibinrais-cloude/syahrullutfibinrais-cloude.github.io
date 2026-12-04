@@ -2041,7 +2041,7 @@ function mvOpen(kind){
 
 /* ============ Kertas Kerja: kerangka split view (sidebar kiri + isi kanan) ============ */
 function kkShell(cur,body){
-  const it=WORK.map(k=>{const p=PAGES.find(x=>x[0]===k);const nb=k==='ledger'?((skNow()||{}).open||0)+((skNow('b')||{}).open||0):0;return`<button class="kki${k===cur?' on':''}" data-page="${k}" title="${p[1]}${nb?' · '+nb+' jurnal perlu dicek':''}" ${k===cur?'aria-current="page"':''}><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p[2]}</svg><span>${p[1]}</span>${nb?`<i class="kbadge">${nb}</i>`:''}</button>`}).join('');
+  const it=WORK.map(k=>{const p=PAGES.find(x=>x[0]===k);const nb=k==='ledger'?((skNow()||{}).open||0)+((bkNow()||{}).open||0):0;return`<button class="kki${k===cur?' on':''}" data-page="${k}" title="${p[1]}${nb?' · '+nb+' jurnal perlu dicek':''}" ${k===cur?'aria-current="page"':''}><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p[2]}</svg><span>${p[1]}</span>${nb?`<i class="kbadge">${nb}</i>`:''}</button>`}).join('');
   return`<div class="kk${st.kkc?' col':''}"><aside class="kks" aria-label="Menu kertas kerja">
     <div class="kkt"><button class="kkb" data-page="back" title="Kembali ke ${(PAGES.find(p=>p[0]===(st.main||'sum'))||PAGES[0])[1].replace('{Y}',Y).replace('{PY}',PY)}"><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Kembali</span></button>
     <button class="kkc" data-kkc="1" aria-expanded="${!st.kkc}" title="Kecilkan / lebarkan menu"><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
@@ -2113,6 +2113,32 @@ function ymhInfo(Yv,vb){const out=[];[Yv,Yv+1].forEach(()=>{});const o=JR[Yv];if
   all.filter(x=>x.vb===vb&&x.y===Yv&&x.v<0).forEach(c=>{const r=all.find(d=>d.a===c.a&&d.v>0&&Math.abs(d.v+c.v)<1&&(d.y>c.y||d.m>c.m||(d.m===c.m&&d.d>=c.d)));out.push({c,r,nm:jrName(c.a)})});return out}
 const SKCACHE={};const skNow=md=>{md=md||'k';const k=Y+'|'+(JR[Y]?JR[Y].r.length+'|'+(JR[Y].x||[]).length:0);if(!SKCACHE[md]||SKCACHE[md].k!==k)SKCACHE[md]={k,v:skCheck(JR,Y,md)};return SKCACHE[md].v};
 let SKY=0;
+/* ===== Pemeriksaan rekening bank: kode di no. bukti (mis. /689/) harus keluar dari rekening bank yang sesuai (689 → 3121002 Hutang BCA PRK) ===== */
+const bkCode=vb=>{const p=String(vb).split('/');return p.length>=4?p[1].toUpperCase():''};
+let BKMAP=null;
+function bkMap(){const key=Object.keys(KLD).map(y=>y+':'+KLD[y].r.length).join();if(BKMAP&&BKMAP.key===key)return BKMAP.m;
+  const cnt={},nv={};Object.keys(KLD).forEach(y=>{const seen={};KLD[y].r.forEach(r=>{if(!isBankAc(r[2]))return;const c=bkCode(r[3]);if(!c||c==='MEM'||c==='GBU')return;const k=y+'|'+r[3];(seen[k]??=new Set()).add(r[2])});
+    Object.entries(seen).forEach(([k,set])=>{const c=bkCode(k.split('|')[1]);nv[c]=(nv[c]||0)+1;set.forEach(a=>{(cnt[c]??={})[a]=(cnt[c][a]||0)+1})})});
+  const m={};Object.keys(cnt).forEach(c=>{const[a,n]=Object.entries(cnt[c]).sort((p,q)=>q[1]-p[1])[0];if(nv[c]>=5&&n/nv[c]>=0.8)m[c]=a});BKMAP={key,m};return m}
+function bkCheck(y){
+  const q=KLD[y];if(!q)return null;const M=bkMap(),V={};q.r.forEach(r=>{if(isBankAc(r[2]))(V[r[3]]??=[]).push(r)});
+  const all=Object.keys(KLD).flatMap(yy=>KLD[yy].r.filter(r=>isBankAc(r[2])).map(r=>({y:+yy,r})));
+  const out=[];Object.entries(V).forEach(([vb,L])=>{const A=M[bkCode(vb)];if(!A)return;const own=L.filter(r=>r[2]===A),sg=own.length?Math.sign(own.reduce((s,r)=>s+r[5],0)):0;
+    L.filter(r=>r[2]!==A&&(!own.length||Math.sign(r[5])===sg)).forEach(r=>{
+      const fx=all.find(z=>z.r[2]===r[2]&&Math.abs(z.r[5]+r[5])<1&&z.r[3]!==vb&&(z.y>y||(z.y===y&&(z.r[0]>r[0]||(z.r[0]===r[0]&&z.r[1]>=r[1])))));
+      out.push({y,m:r[0],d:r[1],vb,a:r[2],e:A,v:r[5],ket:q.k[r[4]]||'',st:fx?'ok':'open',by:fx?fx.r[3]:''})})});
+  out.sort((a,b)=>(a.st==='ok')-(b.st==='ok')||a.m-b.m||a.d-b.d);
+  return{items:out,open:out.filter(x=>x.st!=='ok').length,ok:out.filter(x=>x.st==='ok').length,map:M}}
+const BKC={};const bkNow=()=>{const k=Y+'|'+(KLD[Y]?KLD[Y].r.length:0)+'|'+Object.keys(KLD).length;if(!BKC.v||BKC.k!==k){BKC.k=k;BKC.v=bkCheck(Y)}return BKC.v};
+function bkCard(){
+  const yy=SKY&&KLD[SKY]?SKY:Y,C=yy===Y?bkNow():bkCheck(yy);if(!C)return'';const CP=KLD[PY]&&yy===Y?bkCheck(PY):null;
+  const T={open:'<span class="stt no">Perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
+  const head=(KLD[PY]&&!PRINT?`<div class="skyr">${segB('data-sky',[[String(Y),String(Y)],[String(PY),String(PY)]],String(yy))}${CP&&CP.open?`<span class="bad sm">${PY}: ${nf(CP.open)} jurnal perlu dicek</span>`:''}</div>`:'')+(C.open?`<div class="sknote bad"><b>⚠ Ada ${nf(C.open)} jurnal yang keluar dari rekening bank yang tidak sesuai dengan kode no. buktinya.</b> Mohon dicek kembali, lalu buat jurnal reklas bila memang salah rekening.</div>`:`<div class="sknote good"><b>✓ Semua jurnal bank ${yy} keluar dari rekening yang sesuai dengan kode no. buktinya</b>${C.ok?` (${nf(C.ok)} jurnal yang sempat salah sudah dikoreksi)`:''}.</div>`);
+  const rows=C.items.map(x=>`<tr class="clk" data-lgv="${esc(x.vb)}" data-lga2="${x.a}" data-lgy="${yy}"><td class="mut">${x.d?String(x.d).padStart(2,'0'):'–'} ${MN[x.m-1]} ${String(yy).slice(2)}</td><td class="mono">${esc(x.vb)}</td><td class="wr sm">${esc(x.ket)}</td><td><b class="bad">${x.a}</b><div class="mut sm">${esc(jrName(x.a))}</div></td><td>${x.e}<div class="mut sm">${esc(jrName(x.e))}</div></td><td class="n">${fmo(Math.abs(x.v))}${x.v<0?' (K)':' (D)'}</td><td>${T[x.st]}<div class="mut sm">${x.st==='ok'?'dikoreksi: '+esc(x.by):'belum ada koreksi'}</div></td></tr>`).join('');
+  const rules=Object.entries(C.map).sort().map(([c,a])=>`/${c}/ → ${a} ${esc(jrName(a))}`).join(' · ');
+  return card('c12','Pemeriksaan Rekening Bank · No. Bukti',`Jan–Des ${yy} · kode bank di no. bukti dibandingkan dengan rekening bank yang dipakai di ledger${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
+    head+(C.items.length?`<div class="tw"><table class="tbl"><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Keterangan</th><th>Keluar dari</th><th>Seharusnya</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
+    `<div class="note">Kode bank dibaca dari no. bukti dan rekeningnya diambil dari ledger: ${rules}. Jurnal transfer antar bank (rekening sendiri tetap ada di voucher, arah berlawanan) tidak dihitung salah. "Sudah dikoreksi" = ada jurnal lain di rekening yang sama dengan nilai berlawanan.</div>`)}
 function skCard(md){
   const B=md==='b',W=B?'bank':'kas kecil',yy=SKY&&JR[SKY]?SKY:Y,C=yy===Y?skNow(md):skCheck(JR,yy,md);if(!C)return'';const CP=JR[PY]&&yy===Y?skCheck(JR,PY,md):null;const T={open:'<span class="stt no">Perlu dicek</span>',acct:'<span class="stt part">Reklas perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
   const rules=`<div class="skr">${(B?SKRULEB:SKRULE).map(([k,u])=>`<span><b>${k}</b> → ${String(SKC[u]).slice(-3)}</span>`).join('')}</div>`;
@@ -2125,7 +2151,7 @@ const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 function vbOpen(vb,acc,yr){
   const Yv=yr&&JR[yr]?+yr:Y,o=JR[Yv];if(!o)return;const L0=jvLines(o).filter(x=>x.vb===vb);[KLD[Yv],HPD[Yv]].forEach(kq=>{if(kq)kq.r.forEach(r=>{if(r[3]===vb&&!L0.some(x=>x.a===r[2]&&Math.abs(x.v-r[5])<0.5))L0.push({m:r[0],d:r[1],sk:60000000,sr:60000000,a:r[2],vb,ki:-1,kt:kq.k[r[4]],v:r[5],s:r[6]})})});const L=L0.sort((a,b)=>a.a.localeCompare(b.a)||a.m-b.m||a.d-b.d);if(!L.length)return;
   const D=L.reduce((s,x)=>s+Math.max(0,x.v),0),K=L.reduce((s,x)=>s+Math.max(0,-x.v),0),tg=[...new Set(L.map(x=>(x.d?String(x.d).padStart(2,'0')+' ':'')+MNF[x.m-1]+' '+Yv))].join(', ');
-  const bad=new Set([...(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items),...(((Yv===Y?skNow('b'):skCheck(JR,Yv,'b'))||{items:[]}).items)].filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
+  const bad=new Set([...(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items)].filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
   xOpen('Jurnal · No. Bukti',esc(vb),`${tg} · ${nf(L.length)} baris · debit ${rp(D)} · kredit ${rp(K)}${Math.abs(D-K)<1?' · ✓ seimbang':' · selisih '+rp(D-K)}`,
    `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="lgxhint">← Geser tabel ke kanan untuk melihat trans_deb, trans_kre &amp; saldo. Kolom no_perk tetap terlihat.</div><div class="tw"><table class="tbl jvt lgx"><thead><tr><th>no_bukti</th><th>tgl_trans</th><th>no_perk</th><th>seksi</th><th>nama_perk</th><th>keterangan</th><th class="n">trans_deb</th><th class="n">trans_kre</th><th class="n">saldo</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp((x.kt??o.k[x.ki])):null,sg=v=>(v<0?'-':'')+fr(Math.abs(v));return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td data-l="no_bukti" class="mono">${esc(vb)}</td><td data-l="tgl_trans" class="mono">${x.d?String(x.d).padStart(2,'0'):'  '}-${MEN[x.m-1]}-${String(Yv).slice(2)}</td><td data-l="no_perk" class="mono">${x.a}</td><td data-l="seksi" class="mono">${x.sr!=null?String(x.sr).padStart(9,'0'):''}${w?`<div class="bad sm">⚠ seharusnya ${String(SKC[e]).padStart(9,'0')} (${skName(SKC[e])})</div>`:''}</td><td data-l="nama_perk" class="pre">${esc(JRN0[Yv]?.[x.a]??jrName(x.a).toUpperCase())}</td><td data-l="keterangan" class="wr">${esc((x.kt??o.k[x.ki])||'')}</td><td data-l="trans_deb" class="n">${fr(Math.max(0,x.v))}</td><td data-l="trans_kre" class="n">${fr(Math.max(0,-x.v))}</td><td data-l="saldo" class="n">${x.s!=null?sg(x.s):'<span class="mut">–</span>'}</td></tr>`}).join('')}
    <tr class="tot"><td colspan="6">Total</td><td data-l="trans_deb" class="n">${fr(D)}</td><td data-l="trans_kre" class="n">${fr(K)}</td><td></td></tr></tbody></table></div>
@@ -2157,7 +2183,7 @@ function pLedger(){
    kpi({cls:'c3',label:'Total Debit',per,value:rp(deb),sub:'pembebanan biaya',acc:'var(--s1)',exact:deb})+
    kpi({cls:'c3',label:'Total Kredit',per,value:rp(kre),sub:'koreksi / pengurang biaya',acc:'var(--s4)',exact:kre})+
    kpi({cls:'c3',label:'Biaya Terbesar',per,value:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?b.l:'–'})(),sub:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?rp(b.v)+' · '+pc(div(b.v,net))+' dari total':''})(),acc:'var(--s3)'})+`</div>`;
-  h+=`<div class="grid fade">`+skCard()+skCard('b')+`</div>`;
+  h+=`<div class="grid fade">`+skCard()+bkCard()+`</div>`;
   h+=`<div class="grid fade">`+card('c12','Buku Besar Biaya',`Rp${PRINT?' penuh':''} · ${per} · ${UL()}${PRINT?'':' · klik baris untuk melihat jurnal lengkapnya'}`,
     (PRINT?'':`<div class="jtool"><input id="lgq" type="search" placeholder="Cari kode akun, nama akun, no. bukti, keterangan…" value="${esc(LG.q)}"><select id="lgc"><option value="">Semua kategori</option>${LGC.map(([k,l])=>`<option value="${k}" ${LG.cat===k?'selected':''}>${l}</option>`).join('')}</select>${segB('data-lgw',[['g','Per akun & seksi'],['f','Semua baris']],LG.view)}${segB('data-lgs',[['d',LG.view==='g'?'Urut akun':'Tanggal'],['v','Terbesar']],LG.sort)}${LG.view==='g'?`<span class="lgxb"><button type="button" class="btn sm" data-lgx="all">Buka semua</button><button type="button" class="btn sm" data-lgx="none">Tutup semua</button></span>`:''}</div>`)+`<div id="lgt">${lgTable()}</div>`)+`</div>`;
   return h}
@@ -2749,7 +2775,7 @@ async function rawExtract(wb){
     if(x.vb&&(('456'.includes(a[0])&&RAW.SEK[skn])||isKon(a))){const[y2,m2,d2]=rawYMD(r[H.tgl_trans]),v=x.d-x.c;if(y2&&m2&&v)jrPush(out.jr,out.jn,y2,m2,d2,RAW.SEK[skn]?UNITS.indexOf(RAW.SEK[skn]):5,a,x.vb,String(r[H.keterangan]??'').trim(),v,x.nm,x.s,skn,out.jn0,x.nm0)}
     else if(x.vb&&x.d-x.c)REST.push([r,x,skn])}
   /* baris lain dari voucher yang sama (kas/bank, neraca, seksi lain) agar jurnal bisa ditampilkan lengkap */
-  const VS=new Set();Object.entries(out.jr).forEach(([y,o])=>o.r.forEach(q=>VS.add(y+'|'+q[4])));
+  const VS=new Set();Object.entries(out.jr).forEach(([y,o])=>o.r.forEach(q=>VS.add(y+'|'+q[4])));Object.entries(out.kl||{}).forEach(([y,q])=>q.r.forEach(r=>VS.add(y+'|'+r[3])));
   REST.forEach(([r,x,skn])=>{const[y2,m2,d2]=rawYMD(r[H.tgl_trans]);if(!y2||!m2||!out.jr[y2]||(!VS.has(y2+'|'+x.vb)&&!x.a.startsWith('3131')))return;const o=out.jr[y2],ket=String(r[H.keterangan]??'').trim();let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}(o.x??=[]).push([m2,d2,skn,x.a,x.vb,ki,x.d-x.c,x.s]);if(x.nm&&!out.jn[x.a])out.jn[x.a]=tcase(x.nm);if(x.nm0){const q=out.jn0[y2]??={};if(!(x.a in q))q[x.a]=x.nm0}});
   jrDone(out.jr);Object.values(out.kl).forEach(q=>delete q._i);Object.values(out.hp).forEach(q=>delete q._i);
   const yrs=Object.entries(yc).sort((a,b)=>b[1]-a[1]);if(!yrs.length)throw new Error('Tanggal transaksi di ledger tidak terbaca.');
