@@ -569,10 +569,17 @@ b.bad,.bad{color:var(--s8)}
 @media screen and (max-width:640px){#pvbar .pvin{padding:8px 10px;gap:8px}#pvbar .pvf{gap:6px 8px}#pvbar select{max-width:160px;font-size:12px}#pvbar label{font-size:9.5px}}
 @media print{#pvbar{display:none!important}.pvbrk{break-before:page;page-break-before:always}}
 body.printing .pvtab+.pvtab{margin-top:20px}
+.pvsheet{position:relative;overflow:hidden;background:#fff;box-sizing:content-box;break-after:page;page-break-after:always}.pvsheet:last-child{break-after:auto;page-break-after:auto}
+.pvz{transform-origin:0 0}.pvfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:3px;height:14px}
+@media screen{body.pview .pvsheet{margin:0 0 22px;box-shadow:0 4px 22px rgba(0,0,0,.45)}}
+.pvsheet{break-inside:avoid}.pvsheet *{break-before:auto!important;break-after:auto!important;page-break-before:auto!important;page-break-after:auto!important;break-inside:auto!important;page-break-inside:auto!important}
+body.pview .seg,body.pview .twh,body.pview .kpi .inf,body.pview .xbtn{display:none!important}body.pview footer,body.pview .ctoast{display:none!important}
+.pvsheet .grid:last-child,.pvsheet .card:last-child{margin-bottom:0}
 body.printing .hptabs,body.printing .pgbtns{display:none!important}body.printing .pvtab+.pvtab .ptitle{display:none}body.printing .tw.ymw{max-height:none!important;overflow:visible!important}
 
-.tw.ymw{max-height:calc(100vh - 90px);overflow:auto;overscroll-behavior:contain}
-.ymd thead{position:sticky;top:0;z-index:4;background:var(--card)}.ymd thead tr{background:var(--card)}.ymd{border-collapse:separate!important;border-spacing:0}.ymd thead th{border-width:0 1px 1px 0!important}.ymd thead tr:first-child th{border-top-width:1px!important}.ymd thead tr:first-child th:first-child{border-left-width:1px!important}.ymd thead th:not(.c0):not(.c1){position:static}.ymd thead th.c0,.ymd thead th.c1{top:0}.ymd thead th{background-clip:padding-box}.ymd thead th{background:var(--card);box-shadow:inset 0 -1px 0 var(--grid)}
+.ymhead{min-width:0}.ymhead>div:first-child{flex:0 1 auto}.ymtopw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.ymtopw .ymtop td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.ymflt{position:fixed;top:0;z-index:60;overflow:hidden;pointer-events:none;display:none;box-shadow:0 6px 12px -6px rgba(0,0,0,.45)}.ymflt table{margin:0}.ymflt th{background:var(--card)!important}
+.ymd thead{background:var(--card)}.ymd thead tr{background:var(--card)}.ymd{border-collapse:separate!important;border-spacing:0}.ymd thead th{border-width:0 1px 1px 0!important}.ymd thead tr:first-child th{border-top-width:1px!important}.ymd thead tr:first-child th:first-child{border-left-width:1px!important}.ymd thead th:not(.c0):not(.c1){position:static}.ymd thead th{background-clip:padding-box}.ymd thead th{background:var(--card);box-shadow:inset 0 -1px 0 var(--grid)}
 .ymd thead th.c0,.ymd thead th.c1{z-index:5}
 body.printing .tw.ymw{max-height:none;overflow:visible}body.printing .ymd thead{position:static}.pgbtns .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
 .ymsum{min-width:0;width:100%}.ymsum th{font-size:10.5px;vertical-align:bottom;white-space:normal;letter-spacing:.02em}.ymsum td{font-size:12.5px;font-variant-numeric:tabular-nums}.ymsum td.b2{font-weight:700}
@@ -1548,7 +1555,7 @@ function pYmh(){
     body+=totRow('Total saldo awal '+Y,[residRow,...pre]).replace('<td class="n">'+f(pre.reduce((s,r)=>s+r.nil,0))+'</td>','<td class="n">'+f(resid+pre.reduce((s,r)=>s+r.nil,0))+'</td>').replace(/<td class="n sal">([^<]*)<\/td>/g,(x,v)=>x);
     kall.forEach(k=>{const rs=cur.filter(r=>{const x=r.c||r.dd;return x.y===Y&&x.m===k});if(!rs.length)return;no=0;body+=`<tr class="ymb"><td class="c0"></td><td class="c1">${MNF[k-1]}</td><td colspan="${2+3*ks.length}"></td></tr>`+rs.map(r=>rowH(r,++no)).join('')+totRow('TOTAL '+MNF[k-1].toUpperCase(),rs)});
     const allRows=[residRow,...pre,...cur],rek=k=>allRows.reduce((s,r)=>s+(r===residRow?resid:(sal(r,k)||0)),0);
-    const top=`<table class="tbl ymtop"><tbody>${['Saldo rekapan','G/L','Selisih'].map((lab,i)=>`<tr class="${i===2?'sel':''}"><td>${lab}</td>${ks.map(k=>{const v=i===0?rek(k):i===1?glK(k):Math.round(rek(k)-glK(k));return`<td class="n ${i===2?(Math.round(v)===0?'okc':'badc'):''}">${i===2&&Math.round(v)===0?'✓ 0':f(v)}</td>`}).join('')}</tr>`).join('')}<tr class="lab"><td></td>${ks.map(k=>`<td class="n">${ymLab(Y,k)}</td>`).join('')}</tr></tbody></table>`;
+    const top=`<div class="ymtopw"><table class="tbl ymtop"><tbody>${['Saldo rekapan','G/L','Selisih'].map((lab,i)=>`<tr class="${i===2?'sel':''}"><td>${lab}</td>${ks.map(k=>{const v=i===0?rek(k):i===1?glK(k):Math.round(rek(k)-glK(k));return`<td class="n ${i===2?(Math.round(v)===0?'okc':'badc'):''}">${i===2&&Math.round(v)===0?'✓ 0':f(v)}</td>`}).join('')}</tr>`).join('')}<tr class="lab"><td></td>${ks.map(k=>`<td class="n">${ymLab(Y,k)}</td>`).join('')}</tr></tbody></table></div>`;
     const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>${Y}</div></div>${top}</div>
       <div class="tw ymw"><table class="tbl ymd"><thead><tr><th class="c0" rowspan="3">NO</th><th class="c1" rowspan="3">KETERANGAN</th><th colspan="2" rowspan="2">CADANGAN</th>${ks.map(k=>`<th colspan="2">REALISASI</th><th rowspan="2" class="n">SALDO<br>${MNF[k-1]}</th>`).join('')}</tr>
       <tr>${ks.map(k=>`<th colspan="2">${MNF[k-1]}</th>`).join('')}</tr>
@@ -1946,7 +1953,7 @@ function pKB(){
    `<tr class="sec"><td colspan="7"><span class="stk">Kas Kecil</span></td></tr>`+KBL.filter(a=>a.j==='Kas Kecil').map(tr).join('')+`<tr class="tot"><td>Total Kas Kecil</td><td></td><td class="n">${fr(KBL.filter(a=>a.j==='Kas Kecil').reduce((s,a)=>s+a.open,0))}</td><td></td><td></td><td class="n">${fr(kk_)}</td><td></td></tr>`+
    `<tr class="sec"><td colspan="7"><span class="stk">Bank</span></td></tr>`+KBL.filter(a=>a.j==='Bank').map(tr).join('')+`<tr class="tot"><td>Total Bank</td><td></td><td class="n">${fr(KBL.filter(a=>a.j==='Bank').reduce((s,a)=>s+a.open,0))}</td><td></td><td></td><td class="n">${fr(bk)}</td><td></td></tr>`+
    `<tr class="sec"><td colspan="7"><span class="stk">Di luar kas</span></td></tr>`+KBL.filter(a=>a.j==='Deposito').map(tr).join('')+
-   `<tr class="tot"><td>TOTAL KAS & BANK (tanpa deposito)</td><td></td><td class="n">${fr(CASH_OPEN)}</td><td></td><td></td><td class="n">${fr(tot)}</td><td></td></tr></tbody></table></div><div class="note">Pengisian kas kecil dari bank tercatat sebagai Masuk (kas kecil) dan Keluar (bank). Hutang BCA PRK (3121002) diperlakukan seperti rekening bank.</div>`)+`</div>`;
+   `<tr class="tot"><td>TOTAL KAS & BANK (tanpa deposito)</td><td></td><td class="n">${fr(CASH_OPEN)}</td><td></td><td></td><td class="n">${fr(tot)}</td><td></td></tr></tbody></table></div>`)+`</div>`;
   return h;
 }
 
@@ -2147,10 +2154,9 @@ function bkCard(){
   const T={open:'<span class="stt no">Perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
   const head=(KLD[PY]&&!PRINT?`<div class="skyr">${segB('data-sky',[[String(Y),String(Y)],[String(PY),String(PY)]],String(yy))}${CP&&CP.open?`<span class="bad sm">${PY}: ${nf(CP.open)} jurnal perlu dicek</span>`:''}</div>`:'')+(C.open?`<div class="sknote bad"><b>⚠ Ada ${nf(C.open)} jurnal yang keluar dari rekening bank yang tidak sesuai dengan kode no. buktinya.</b> Mohon dicek kembali, lalu buat jurnal reklas bila memang salah rekening.</div>`:`<div class="sknote good"><b>✓ Semua jurnal bank ${yy} keluar dari rekening yang sesuai dengan kode no. buktinya</b>${C.ok?` (${nf(C.ok)} jurnal yang sempat salah sudah dikoreksi)`:''}.</div>`);
   const rows=C.items.map(x=>`<tr class="clk" data-lgv="${esc(x.vb)}" data-lga2="${x.a}" data-lgy="${yy}"><td class="mut">${x.d?String(x.d).padStart(2,'0'):'–'} ${MN[x.m-1]} ${String(yy).slice(2)}</td><td class="mono">${esc(x.vb)}</td><td class="wr sm">${esc(x.ket)}</td><td><b class="bad">${x.a}</b><div class="mut sm">${esc(jrName(x.a))}</div></td><td>${x.e}<div class="mut sm">${esc(jrName(x.e))}</div></td><td class="n">${fmo(Math.abs(x.v))}${x.v<0?' (K)':' (D)'}</td><td>${T[x.st]}<div class="mut sm">${x.st==='ok'?'dikoreksi: '+esc(x.by):'belum ada koreksi'}</div></td></tr>`).join('');
-  const rules=Object.entries(C.map).sort().map(([c,a])=>`/${c}/ → ${a} ${esc(jrName(a))}`).join(' · ');
+  
   return card('c12','Pemeriksaan Rekening Bank · No. Bukti',`Jan–Des ${yy} · kode bank di no. bukti dibandingkan dengan rekening bank yang dipakai di ledger${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
-    head+(C.items.length?`<div class="tw"><table class="tbl"><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Keterangan</th><th>Keluar dari</th><th>Seharusnya</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
-    `<div class="note">Kode bank dibaca dari no. bukti dan rekeningnya diambil dari ledger: ${rules}. Jurnal transfer antar bank (rekening sendiri tetap ada di voucher, arah berlawanan) tidak dihitung salah. "Sudah dikoreksi" = ada jurnal lain di rekening yang sama dengan nilai berlawanan.</div>`)}
+    head+(C.items.length?`<div class="tw"><table class="tbl"><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Keterangan</th><th>Keluar dari</th><th>Seharusnya</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:''))}
 function skCard(md){
   const B=md==='b',W=B?'bank':'kas kecil',yy=SKY&&JR[SKY]?SKY:Y,C=yy===Y?skNow(md):skCheck(JR,yy,md);if(!C)return'';const CP=JR[PY]&&yy===Y?skCheck(JR,PY,md):null;const T={open:'<span class="stt no">Perlu dicek</span>',acct:'<span class="stt part">Reklas perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
   const rules=`<div class="skr">${(B?SKRULEB:SKRULE).map(([k,u])=>`<span><b>${k}</b> → ${String(SKC[u]).slice(-3)}</span>`).join('')}</div>`;
@@ -2358,7 +2364,20 @@ function render(){
   if(inKK){const s=view.querySelector('.kks'),o=s&&s.querySelector('.kki.on');if(s&&o&&s.scrollWidth>s.clientWidth){const r=o.offsetLeft+o.offsetWidth-s.clientWidth+12;s.scrollLeft=r>0?r:0}}
   drawCharts();window.__rendered=true;
 }
-function drawCharts(){view.querySelectorAll('[data-ci]').forEach(el=>{el.innerHTML=CH[+el.dataset.ci](Math.max(240,el.clientWidth))});
+/* judul kolom tabel rincian (BYMHD/Hutang Lain-lain) menempel di atas layar saat halaman di-scroll */
+let YMF=[];
+function ymFloatInit(){YMF.forEach(f=>f.el.remove());YMF=[];if(PRINT)return;
+  view.querySelectorAll('.tw.ymw').forEach(tw=>{const t=tw.querySelector('table.ymd'),th=t&&t.tHead;if(!th)return;
+    const el=document.createElement('div');el.className='ymflt';const ct=document.createElement('table');ct.className=t.className;ct.appendChild(th.cloneNode(true));el.appendChild(ct);document.body.appendChild(el);YMF.push({el,tw,t,th,ct})});
+  ymFloatSync(true)}
+function ymFloatSync(size){YMF.forEach(f=>{const r=f.tw.getBoundingClientRect(),hh=f.th.getBoundingClientRect().height,show=r.top<0&&r.bottom>hh+40&&!PRINT;
+  f.el.style.display=show?'block':'none';if(!show)return;
+  if(size||f.w!==r.width){f.w=r.width;f.ct.style.width=f.t.getBoundingClientRect().width+'px';const src=f.th.querySelectorAll('th'),dst=f.ct.querySelectorAll('th');src.forEach((c,i)=>{const w=c.getBoundingClientRect().width;dst[i].style.width=dst[i].style.minWidth=dst[i].style.maxWidth=w+'px';dst[i].style.boxSizing='border-box'})}
+  f.el.style.left=r.left+'px';f.el.style.width=f.tw.clientWidth+'px';const x=f.tw.scrollLeft;f.ct.style.transform=`translateX(${-x}px)`;
+  f.ct.querySelectorAll('th.c0,th.c1').forEach(c=>{c.style.position='relative';c.style.left=x+'px';c.style.zIndex=2})})}
+addEventListener('scroll',()=>ymFloatSync(),{passive:true});addEventListener('resize',()=>ymFloatSync(true));
+document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ymw'))ymFloatSync()},{capture:true,passive:true});
+function drawCharts(){setTimeout(ymFloatInit,0);view.querySelectorAll('[data-ci]').forEach(el=>{el.innerHTML=CH[+el.dataset.ci](Math.max(240,el.clientWidth))});
   if(!PRINT)view.querySelectorAll('.tw').forEach(w=>{const o=w.scrollWidth>w.clientWidth+2;w.classList.toggle('ovf',o);if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('twh')))w.insertAdjacentHTML('beforebegin','<div class="twh">⇆ Geser tabel ke samping untuk melihat kolom lain (kolom pertama tetap terlihat)</div>')})}
 fM.onchange=()=>{st.m=+fM.value;save();render()};
 fU.onchange=()=>{st.unit=fU.value;save();render()};
@@ -2456,9 +2475,6 @@ function pvOpen(which){
   document.querySelectorAll('.mpop.on').forEach(p=>p.classList.remove('on'));
   let bar=document.getElementById('pvbar');if(!bar){bar=document.createElement('div');bar.id='pvbar';document.body.appendChild(bar)}
   document.body.classList.add('pview');pvRender()}
-function pvRender(){
-  if(PRINT){document.body.classList.remove('printing','pexec','pdense');PRINT=null}
-  preparePrint(PV.which,{all:PV.all});pvBar();scrollTo(0,0);requestAnimationFrame(pvApply)}
 function pvBar(){
   const tabs=!!PVTABS[st.page]&&PV.which==='this',o=(id,arr,v)=>`<select id="${id}">${arr.map(([k,l])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`;
   const curName=(PAGES.find(p=>p[0]===st.page)||PAGES[0])[1].replace('{Y}',Y).replace('{PY}',PY);
@@ -2472,26 +2488,77 @@ function pvBar(){
     <label>Skala${o('pvS',[['auto','Otomatis (pas lebar kertas)'],['1','100%'],['0.9','90%'],['0.8','80%'],['0.7','70%'],['0.6','60%'],['0.5','50%'],['0.4','40%']],PV.scale)}</label>
     <label>Warna${o('pvC',[[0,'Berwarna'],[1,'Hitam putih']],PV.bw)}</label></div>
     <div class="pva"><button class="btn" id="pvX">Tutup</button><button class="btn primary" id="pvGo">🖨 Cetak / Simpan PDF</button></div></div>`;
-  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{f(e.value);pvSave();(id==='pvW'||id==='pvA'||id==='pvK')?pvRender():pvApply()}};
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{f(e.value);pvSave();pvRender()}};
   on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>PV.ori=v);on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
   document.getElementById('pvX').onclick=()=>endPrint();
-  document.getElementById('pvGo').onclick=()=>{pvApply();setTimeout(()=>window.print(),200)}}
+  document.getElementById('pvGo').onclick=()=>window.print()}
+function pvRender(){
+  if(PRINT){document.body.classList.remove('printing','pexec','pdense');PRINT=null}
+  preparePrint(PV.which,{all:PV.all});pvBar();scrollTo(0,0);requestAnimationFrame(pvApply)}
+/* susun isi cetak ke lembar-lembar kertas: kartu tidak terpotong, tabel panjang dipecah per baris dengan judul kolom diulang */
 function pvApply(){
-  const D=pvDims(),wrap=document.querySelector('.wrap'),old=document.getElementById('pvSt');if(old)old.textContent='';
-  const tabs=[...view.querySelectorAll('.pvtab')],blocks=tabs.length?tabs:[...view.querySelectorAll('.ppage')];
-  wrap.style.zoom='1';wrap.style.width=D.W+'px';wrap.style.maxWidth='none';wrap.style.padding='0';
-  const zs=[];blocks.forEach(bk=>{bk.style.zoom='';bk.style.width='';let z;
-    if(PV.scale==='auto'){bk.style.width='1180px';let nat=1180;bk.querySelectorAll('.tw,table,.grid').forEach(e=>{nat=Math.max(nat,e.scrollWidth+24)});z=Math.min(1,D.W/nat)}else z=+PV.scale;
-    zs.push(z)});
-  blocks.forEach((bk,i)=>{bk.style.zoom=zs[i].toFixed(4);bk.style.width=(D.W/zs[i]).toFixed(1)+'px'});
-  if(tabs.length){const ph=view.querySelector('.phead');if(ph){ph.style.zoom=Math.min(...zs).toFixed(4);ph.style.width=(D.W/Math.min(...zs)).toFixed(1)+'px'}}
-  wrap.style.zoom='';wrap.style.width='';wrap.style.maxWidth='';wrap.style.padding='';
-  const fit=Math.min(1,(innerWidth-20)/(D.W+2*D.M)),bh=(document.getElementById('pvbar')||{}).offsetHeight||120;
+  const D=pvDims(),wrap=document.querySelector('.wrap'),F=18;
   let st0=document.getElementById('pvSt');if(!st0){st0=document.createElement('style');st0.id='pvSt';document.body.appendChild(st0)}
+  const fit=Math.min(1,(innerWidth-20)/(D.W+2*D.M)),bh=(document.getElementById('pvbar')||{}).offsetHeight||120;
   st0.textContent=`@page{size:${D.w}mm ${D.h}mm;margin:${D.m}mm}
-@media print{html body .wrap,html body.pdense .wrap{zoom:1!important;width:${D.W.toFixed(1)}px!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important;background:none!important}${PV.bw?'html body .wrap{filter:grayscale(1)}':''}}
-@media screen{body.pview .wrap{zoom:${fit.toFixed(4)};width:${D.W.toFixed(1)}px;max-width:none;padding:${D.M.toFixed(1)}px;margin-top:${((bh+18)/fit).toFixed(1)}px;background-color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent ${(D.H-2).toFixed(1)}px,#f43f5e ${(D.H-2).toFixed(1)}px,#f43f5e ${D.H.toFixed(1)}px);background-origin:content-box;background-clip:content-box;${PV.bw?'filter:grayscale(1);':''}}}`;
-  requestAnimationFrame(()=>{const n=Math.max(1,Math.ceil(view.scrollHeight/D.H)),lo=Math.round(Math.min(...zs)*100),hi=Math.round(Math.max(...zs)*100);const i=document.getElementById('pvInfo');if(i)i.textContent=`${PAPER[PV.paper][2]} ${PV.ori==='L'?'mendatar':'tegak'} · skala ${lo===hi?lo+'%':lo+'–'+hi+'%'} · ± ${n} halaman · garis merah = perkiraan batas halaman`})}
+@media print{html body .wrap,html body.pdense .wrap{zoom:1!important;width:${D.W.toFixed(2)}px!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important;background:none!important}html body .pvsheet{margin:0!important;padding:0!important;box-shadow:none!important}${PV.bw?'html body .wrap{filter:grayscale(1)}':''}}
+@media screen{body.pview .wrap{zoom:${fit.toFixed(4)};width:${(D.W+2*D.M).toFixed(1)}px;max-width:none;padding:0;margin:${((bh+18)/fit).toFixed(1)}px auto 40px;background:none;box-shadow:none}body.pview .pvsheet{padding:${D.M.toFixed(1)}px}body.pview .pvfoot{left:${D.M.toFixed(1)}px;right:${D.M.toFixed(1)}px;bottom:${D.M.toFixed(1)}px}${PV.bw?'body.pview .pvsheet{filter:grayscale(1)}':''}}
+.pvsheet{width:${D.W.toFixed(2)}px;height:${(D.H-1).toFixed(2)}px}`;
+  /* bagian: tiap ppage (atau tiap tab bila "semua tab") */
+  const pages=[...view.querySelectorAll(':scope > .ppage')],secs=[];
+  pages.forEach((pp,i)=>{const tabs=[...pp.querySelectorAll(':scope > .pvtab')];const head=pp.querySelector(':scope > .phead');
+    const brk=i===0||PV.which!=='all'||pp.classList.contains('exec')||pp.classList.contains('pbreak')||pages[i-1].classList.contains('exec');
+    if(tabs.length)tabs.forEach((t,j)=>secs.push({pp,tab:t,items:[...(j===0&&head?[head]:[]),...t.children],brk:true}));
+    else secs.push({pp,tab:null,items:[...pp.children],brk})});
+  /* skala per bagian */
+  const meas=document.createElement('div');meas.style.cssText='position:absolute;left:0;top:0;visibility:hidden;width:1180px';view.appendChild(meas);
+  secs.forEach(s=>{let z;if(PV.scale==='auto'){const sh=s.pp.cloneNode(false);if(s.tab)sh.appendChild(s.tab.cloneNode(false));meas.innerHTML='';meas.appendChild(sh);const host=sh.lastChild||sh;
+      s.items.forEach(it=>host.appendChild(it));let nat=1180;host.querySelectorAll('.tw,table,.grid').forEach(e=>{nat=Math.max(nat,e.scrollWidth+24)});z=Math.min(1,D.W/nat);
+      /* isi sedikit lebih dari 1 halaman (atau ringkasan direksi): perkecil sedikit agar muat 1 halaman */
+      const hAt=zz=>{meas.style.width=(D.W/zz).toFixed(1)+'px';return host.getBoundingClientRect().height},cap=zz=>(D.H-1-F-4)/zz,ex=s.pp.classList.contains('exec');
+      let h=hAt(z);if(h>cap(z)&&(ex||h<=cap(z)*1.3)){let z2=z;for(let k=0;k<14&&hAt(z2)>cap(z2)&&z2>(ex?0.5:0.62);k++)z2*=0.96;if(hAt(z2)<=cap(z2))z=z2}
+      meas.style.width='1180px'}else z=+PV.scale;s.z=z});
+  meas.remove();
+  view.innerHTML='';const sheets=[];let cur=null;
+  const fitScale=()=>cur.pvz.getBoundingClientRect().width/D.W;
+  const fits=el=>{const r=el.getBoundingClientRect(),top=cur.pvz.getBoundingClientRect().top;return r.bottom-top<=(D.H-1-F)*fitScale()+0.5};
+  const newSheet=s=>{const sh=document.createElement('div');sh.className='pvsheet';const z=document.createElement('div');z.className='pvz';z.style.zoom=s.z.toFixed(4);z.style.width=(D.W/s.z).toFixed(2)+'px';
+    const pp=s.pp.cloneNode(false);pp.classList.remove('pbreak');pp.style.margin='0';pp.style.breakBefore='auto';z.appendChild(pp);let host=pp;if(s.tab){const t=s.tab.cloneNode(false);t.classList.remove('pvbrk');t.style.marginTop='0';pp.appendChild(t);host=t}
+    const ft=document.createElement('div');ft.className='pvfoot';sh.appendChild(z);sh.appendChild(ft);view.appendChild(sh);cur={sh,pvz:z,host,s,n:0};sheets.push(cur);if(s.z!==1&&!PRINT)0;return cur};
+  const ensureHost=s=>{if(!cur||cur.s.pp!==s.pp||cur.s.tab!==s.tab){/* bagian baru di lembar yang sama (laporan lengkap) */const pp=s.pp.cloneNode(false);pp.classList.remove('pbreak');pp.style.breakBefore='auto';cur.host=pp;cur.pvz.appendChild(pp);if(s.tab){const t=s.tab.cloneNode(false);pp.appendChild(t);cur.host=t}cur.s=s}};
+  const place=(s,it,depth)=>{
+    cur.host.appendChild(it);cur.n++;if(fits(it))return;
+    if(cur.n>1){it.remove();cur.n--;newSheet(s);cur.host.appendChild(it);cur.n++;if(fits(it))return}
+    if(depth<3&&split(s,it,depth))return;
+    /* masih terlalu tinggi untuk 1 lembar: perkecil bagian ini saja */
+    const r=it.getBoundingClientRect(),avail=(D.H-1-F)*fitScale()-(r.top-cur.pvz.getBoundingClientRect().top);if(r.height>0&&avail>0)it.style.zoom=Math.max(0.3,avail/r.height*0.98).toFixed(4)};
+  const split=(s,it,depth)=>{
+    if(it.classList.contains('grid')){const cards=[...it.children];if(cards.length>1){it.remove();cur.n--;cards.forEach(c=>{const g=it.cloneNode(false);g.appendChild(c);place(s,g,depth+1)});return true}
+      if(cards.length===1&&cards[0].classList.contains('card'))return splitCard(s,it,cards[0])}
+    if(it.classList.contains('card'))return splitCard(s,null,it);return false};
+  const splitCard=(s,grid,card)=>{
+    let tb=null,max=0;card.querySelectorAll('table').forEach(t=>{const b=t.tBodies[0];if(b&&b.rows.length>max){max=b.rows.length;tb=t}});if(!tb||max<4)return false;
+    const tw=tb.closest('.tw')||tb;tb.setAttribute('data-pvmain','1');tw.setAttribute('data-pvtw','1');
+    const rows=[...tb.tBodies[0].rows],outer=grid||card;outer.remove();cur.n--;
+    /* potongan: kepala kartu + bagian sebelum tabel (hanya potongan pertama) + tabel kosong */
+    const mk=first=>{const o=outer.cloneNode(true),cd=o.classList.contains('card')?o:o.querySelector('.card'),t=o.querySelector('[data-pvmain]'),w=o.querySelector('[data-pvtw]');t.tBodies[0].innerHTML='';
+      for(let n=w;n&&n!==cd;n=n.parentElement){let x=n.nextElementSibling;while(x){const y=x.nextElementSibling;x.remove();x=y}
+        if(!first){x=n.previousElementSibling;while(x){const y=x.previousElementSibling;if(!(x.classList.contains('ch')&&x.parentElement===cd))x.remove();x=y}}}
+      if(!first){const h=cd.querySelector('.ch h3');if(h&&!/lanjutan/.test(h.textContent))h.insertAdjacentText('beforeend',' (lanjutan)');const sb=cd.querySelector('.ch .sub');if(sb)sb.remove()}
+      cur.host.appendChild(o);cur.n++;return{o,b:t.tBodies[0]}};
+    let ch=mk(true),i=0;
+    if(!fits(ch.o)&&cur.n>1){ch.o.remove();cur.n--;newSheet(s);ch=mk(true)}
+    while(i<rows.length){ch.b.appendChild(rows[i]);if(fits(ch.o)){i++;continue}
+      if(ch.b.rows.length>1){rows[i].remove();newSheet(s);ch=mk(false);continue}
+      i++}
+    /* bagian sesudah tabel (catatan, rekonsiliasi) */
+    const after=[];for(let n=outer.querySelector('[data-pvtw]');n&&!n.classList.contains('card');n=n.parentElement){let x=n.nextElementSibling;while(x){after.push(x);x=x.nextElementSibling}}
+    after.forEach(x=>{const host=x.parentElement===outer.querySelector('.card')||x.parentElement===outer?ch.o.classList.contains('card')?ch.o:ch.o.querySelector('.card'):ch.o.querySelector('.card')||ch.o;host.appendChild(x);if(!fits(ch.o)){x.remove();const shell=(ch.o.classList.contains('card')?ch.o:ch.o.querySelector('.card')).cloneNode(false);shell.appendChild(x);newSheet(s);place(s,shell,3);ch={o:shell,b:null}}});
+    return true};
+  secs.forEach((s,i)=>{if(!cur||s.brk)newSheet(s);else ensureHost(s);s.items.forEach(it=>place(s,it,0))});
+  drawCharts();
+  const N=sheets.length,ttl=`Dashboard Laporan Keuangan GBU ${Y}`;sheets.forEach((c,i)=>{c.sh.querySelector('.pvfoot').innerHTML=`<span>${ttl}</span><span>Halaman ${i+1} dari ${N}</span>`});
+  const zs=secs.map(s=>s.z),lo=Math.round(Math.min(...zs)*100),hi=Math.round(Math.max(...zs)*100);const inf=document.getElementById('pvInfo');if(inf)inf.textContent=`${PAPER[PV.paper][2]} ${PV.ori==='L'?'mendatar':'tegak'} · skala ${lo===hi?lo+'%':lo+'–'+hi+'%'} · ${N} halaman`}
 function pvClose(){document.body.classList.remove('pview');const b=document.getElementById('pvbar');if(b)b.remove();const s=document.getElementById('pvSt');if(s)s.remove()}
 
 addEventListener('beforeprint',()=>{if(!PRINT)preparePrint('this')});
