@@ -243,7 +243,8 @@ body.modal{overflow:hidden}
 .jtool select{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:8px 9px;font:inherit;font-size:12.5px;max-width:100%}
 .pbar{display:flex;align-items:center;gap:8px;min-width:120px}.pbar>div{flex:1;height:7px;border-radius:4px;background:var(--grid);min-width:50px}.pbar i{display:block;height:100%;border-radius:4px}.pbar span{font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 .lnk{color:var(--s1);cursor:pointer;text-decoration:underline;white-space:nowrap}
-.jli.clk{cursor:pointer}.jli.clk:hover{background:rgba(127,127,127,.06)}
+.jli.clk{cursor:pointer}
+.jlh .jhint{font-weight:500;text-transform:none;letter-spacing:0;color:var(--acc,#60a5fa)}.jli.clk:hover{background:rgba(127,127,127,.06)}
 .ico.g{background:var(--gbg);color:var(--gtx)}
 .schip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--tx2);border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;cursor:pointer}
 .schip i{width:8px;height:8px;border-radius:50%;background:var(--tx3)}.schip.ok i{background:var(--gtx)}.schip.off{color:#f3c565;border-color:rgba(210,142,5,.5)}.schip.off i{background:var(--s4)}.schip.busy i{background:var(--s1);animation:pulse 1s infinite}.schip.err{color:var(--btx)}.schip.err i{background:var(--s8)}.schip b{color:var(--tx3);font-weight:600}
@@ -542,6 +543,34 @@ body.printing .phead b{font-family:var(--serif);font-size:16px}
 .skr b{color:var(--tx);font-weight:700}
 b.bad,.bad{color:var(--s8)}
 .jvt tr.hl td{background:rgba(59,130,246,.10)}
+.vbsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.vbsum>div{border:1px solid var(--grid);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}
+.vbsum .lb{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.vbsum .vbi{display:block;margin-top:3px}
+.vbsum .vbi>b:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vbsum .vbt{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(59,130,246,.18);color:#93c5fd}
+.vbsum .vbt.h{background:rgba(245,158,11,.18);color:#fcd34d}
+@media(max-width:640px){
+ .vbsum{grid-template-columns:1fr}
+ #xm .jvt{min-width:0!important}
+ #xm .jvt thead{display:none}
+ #xm .jvt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:9px 6px;border-bottom:1px solid var(--grid)}
+ #xm .jvt td{border:0!important;padding:0!important;background:none!important}
+ #xm .jvt tr.hl,#xm .jvt tr.warn{background:rgba(59,130,246,.10);border-radius:8px}
+ #xm .jvt tr.warn{background:rgba(239,68,68,.08)}
+ #xm .jvt tr>td:nth-child(1){grid-column:1;grid-row:1}
+ #xm .jvt tr>td:nth-child(2){grid-column:1;grid-row:2;font-size:12px;color:var(--tx3)}
+ #xm .jvt tr>td:nth-child(3){grid-column:1;grid-row:3;font-size:12.5px;margin-top:2px}
+ #xm .jvt tr>td:nth-child(4),#xm .jvt tr>td:nth-child(5){grid-column:2;grid-row:1/4;align-self:center;text-align:right;white-space:nowrap}
+ #xm .jvt tr>td:empty{display:none}
+ #xm .jvt tr>td:nth-child(4)::before{content:'Debit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
+ #xm .jvt tr>td:nth-child(5)::before{content:'Kredit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
+ #xm .jvt tr.tot{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+ #xm .jvt tr.tot>td{grid-column:auto!important;grid-row:auto!important}
+ #xm .jvt tr.tot>td:nth-child(2)::before{content:'Debit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
+ #xm .jvt tr.tot>td:nth-child(3)::before{content:'Kredit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
+ #xm .jvt tr.tot>td:nth-child(4)::before,#xm .jvt tr.tot>td:nth-child(5)::before{content:none}
+}
 .jvt tr.warn td{background:rgba(239,68,68,.08)}
 .sm{font-size:11.5px}
 .tbl tr.tot.sub td{font-weight:600;color:var(--tx2)}
@@ -1253,7 +1282,7 @@ function pKB(){
 
 /* ============ Modal umum (daftar kwitansi / detail aset) ============ */
 function xOpen(kk,title,sub,body){const el=document.getElementById('xm');el.innerHTML=`<div class="jrb"><div class="jrh"><div class="kk">${kk}</div><h3>${title}</h3><div class="sub">${sub}</div><button class="xb" data-xx>✕ Tutup</button></div><div class="jrc">${body}</div></div>`;el.classList.add('on');el.scrollTop=0;document.body.classList.add('modal');tip.classList.remove('on')}
-function xClose(){const el=document.getElementById('xm');el.classList.remove('on');el.innerHTML='';document.body.classList.remove('modal')}
+function xClose(){const el=document.getElementById('xm');el.classList.remove('on');el.innerHTML='';if(!(typeof jrS!=='undefined'&&jrS))document.body.classList.remove('modal')}
 const xW=()=>Math.min(920,innerWidth-(innerWidth<640?40:120));
 const segB=(attr,opts,cur)=>`<div class="seg">${opts.map(([k,l])=>`<button ${attr}="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div>`;
 const moreB=(attr,n,step)=>n>0?`<div class="morebox"><button class="morebtn" ${attr}="more">Tampilkan ${nf(Math.min(step,n))} lagi (sisa ${nf(n)})</button></div>`:'';
@@ -1430,7 +1459,7 @@ function vbOpen(vb,acc,yr){
   const D=L.reduce((s,x)=>s+Math.max(0,x.v),0),K=L.reduce((s,x)=>s+Math.max(0,-x.v),0),tg=[...new Set(L.map(x=>(x.d?String(x.d).padStart(2,'0')+' ':'')+MNF[x.m-1]+' '+Yv))].join(', ');
   const bad=new Set(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items.filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
   xOpen('Jurnal · No. Bukti',esc(vb),`${tg} · ${nf(L.length)} baris · debit ${rp(D)} · kredit ${rp(K)}${Math.abs(D-K)<1?' · ✓ seimbang':' · selisih '+rp(D-K)}`,
-   `<div class="tw"><table class="tbl jvt"><thead><tr><th>Akun</th><th>No. Seksi</th><th>Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null;return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td><span class="mono">${x.a}</span><div class="mut sm">${esc(jrName(x.a))}</div></td><td>${skName(x.sk)}${w?`<div class="bad sm">⚠ seharusnya ${skName(SKC[e])}</div>`:''}</td><td class="wr sm">${esc(o.k[x.ki]||'')}</td><td class="n">${x.v>0?fr(x.v):''}</td><td class="n">${x.v<0?fr(-x.v):''}</td></tr>`}).join('')}
+   `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="tw"><table class="tbl jvt"><thead><tr><th>Akun</th><th>No. Seksi</th><th>Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null;return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td><span class="mono">${x.a}</span><div class="mut sm">${esc(jrName(x.a))}</div></td><td>${skName(x.sk)}${w?`<div class="bad sm">⚠ seharusnya ${skName(SKC[e])}</div>`:''}</td><td class="wr sm">${esc(o.k[x.ki]||'')}</td><td class="n">${x.v>0?fr(x.v):''}</td><td class="n">${x.v<0?fr(-x.v):''}</td></tr>`}).join('')}
    <tr class="tot"><td colspan="3">Total</td><td class="n">${fr(D)}</td><td class="n">${fr(K)}</td></tr></tbody></table></div>
    ${acc&&'456789'.includes(acc[0])?`<div class="morebox"><button class="morebtn ghost" data-lgacc="${acc}">Lihat semua jurnal akun ${acc} · ${esc(jrName(acc))}</button></div>`:''}
    ${(()=>{const Y2=ymhInfo(Yv,vb);return Y2.length?`<div class="sknote ${Y2.every(z=>z.r)?'good':'bad'}"><b>Cadangan biaya (Biaya YMH Dibayar).</b> ${Y2.map(z=>`${esc(z.nm)} ${fr(-z.c.v)} → ${z.r?`direalisasi No. Bukti <b>${esc(z.r.vb)}</b> tanggal ${z.r.d?String(z.r.d).padStart(2,'0')+' ':''}${MNF[z.r.m-1]} ${z.r.y}, nominal sama ✓`:'<b>belum direalisasi</b> (belum ada pembayaran dengan nominal yang sama)'}`).join('<br>')}</div>`:''})()}
@@ -1652,8 +1681,8 @@ function jrList(){
   const q=s.q.trim().toLowerCase();if(q)rows=rows.filter(r=>K[r[5]].toLowerCase().includes(q)||r[4].toLowerCase().includes(q));
   rows=rows.slice().sort(s.sort==='v'?(a,b)=>b[6]*sg-a[6]*sg:(a,b)=>a[0]-b[0]||a[1]-b[1]);
   const sum=rows.reduce((t,r)=>t+r[6]*sg,0),show=rows.slice(0,s.lim);
-  const h=`<div class="jlh"><span>${nf(rows.length)} jurnal${q?' (hasil pencarian)':''}</span><span>Jumlah Rp ${fr(sum)}</span></div><div class="jl">`+
-   (show.length?show.map(r=>{const v=r[6]*sg;return`<div class="jli"><div class="jd"><b>${String(r[1]).padStart(2,'0')}</b><span>${MN[r[0]-1]}</span></div><div><div class="jk">${esc(K[r[5]]||'(tanpa keterangan)')}</div><div class="js">${esc(r[4])}${s.u==='ALL'||c.kon?' · '+(UNITS[r[2]]?SH[UNITS[r[2]]]:'Kantor Pusat'):''}${multi?' · '+esc(jrName(r[3]))+' ('+r[3]+')':''}</div></div><div class="jv${v<0?' neg':''}">${fr(v)}</div></div>`}).join(''):'<div class="note" style="padding:14px 2px">Tidak ada jurnal yang cocok.</div>')+`</div>`+
+  const h=`<div class="jlh"><span>${nf(rows.length)} jurnal${q?' (hasil pencarian)':''} · <b class="jhint">klik jurnal untuk lihat isi lengkap &amp; lawan kas/bank</b></span><span>Jumlah Rp ${fr(sum)}</span></div><div class="jl">`+
+   (show.length?show.map(r=>{const v=r[6]*sg;return`<div class="jli clk" data-jvb="${esc(r[4])}" data-jva="${r[3]}" data-jvy="${c.y}" title="Klik untuk melihat isi lengkap jurnal ini"><div class="jd"><b>${String(r[1]).padStart(2,'0')}</b><span>${MN[r[0]-1]}</span></div><div><div class="jk">${esc(K[r[5]]||'(tanpa keterangan)')}</div><div class="js">${esc(r[4])}${s.u==='ALL'||c.kon?' · '+(UNITS[r[2]]?SH[UNITS[r[2]]]:'Kantor Pusat'):''}${multi?' · '+esc(jrName(r[3]))+' ('+r[3]+')':''}</div></div><div class="jv${v<0?' neg':''}">${fr(v)}</div></div>`}).join(''):'<div class="note" style="padding:14px 2px">Tidak ada jurnal yang cocok.</div>')+`</div>`+
    (rows.length>show.length?`<button class="jmore" data-jmore>Tampilkan ${nf(Math.min(200,rows.length-show.length))} lagi (sisa ${nf(rows.length-show.length)})</button>`:'');
   document.getElementById('jlist').innerHTML=h}
 document.addEventListener('click',e=>{
@@ -1663,7 +1692,8 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-jper]');if(p){jrS.per=p.dataset.jper;jrS.lim=60;jrRender();return}
   const sb=e.target.closest('[data-jsub]');if(sb){jrS.sub=sb.dataset.jsub||null;jrS.lim=60;jrRender();return}
   const so=e.target.closest('[data-jsort]');if(so){jrS.sort=so.dataset.jsort;document.querySelectorAll('[data-jsort]').forEach(b=>b.classList.toggle('on',b===so));jrList();return}
-  if(e.target.closest('[data-jmore]')){jrS.lim+=200;jrList()}
+  if(e.target.closest('[data-jmore]')){jrS.lim+=200;jrList();return}
+  const jv=e.target.closest('#jrm [data-jvb]');if(jv){vbOpen(jv.dataset.jvb,jv.dataset.jva,jv.dataset.jvy);return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='jq'&&jrS){jrS.q=e.target.value;jrS.lim=60;jrList()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&jrS)jrClose()});
