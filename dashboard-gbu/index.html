@@ -247,7 +247,8 @@ body.modal{overflow:hidden}
 .jlh .jhint{font-weight:500;text-transform:none;letter-spacing:0;color:var(--acc,#60a5fa)}.jli.clk:hover{background:rgba(127,127,127,.06)}
 .ico.g{background:var(--gbg);color:var(--gtx)}
 .schip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--tx2);border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;cursor:pointer}
-.schip i{width:8px;height:8px;border-radius:50%;background:var(--tx3)}.schip.ok i{background:var(--gtx)}.schip.off{color:#f3c565;border-color:rgba(210,142,5,.5)}.schip.off i{background:var(--s4)}.schip.busy i{background:var(--s1);animation:pulse 1s infinite}.schip.err{color:var(--btx)}.schip.err i{background:var(--s8)}.schip b{color:var(--tx3);font-weight:600}
+.schip i{width:8px;height:8px;border-radius:50%;background:var(--tx3)}.schip.ok i{background:var(--gtx)}.schip.off{color:#f3c565;border-color:rgba(210,142,5,.5)}.schip.off i{background:var(--s4)}.schip.busy i{background:var(--s1);animation:pulse 1s infinite}
+.schip.busy{color:var(--tx);border-color:var(--s1)}.schip .spc{font-variant-numeric:tabular-nums}.schip .sbar{display:inline-block;width:64px;height:5px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle}.schip .sbar b{display:block;height:100%;background:var(--s1);transition:width .3s}.schip.err{color:var(--btx)}.schip.err i{background:var(--s8)}.schip b{color:var(--tx3);font-weight:600}
 @keyframes pulse{50%{opacity:.3}}
 .ctoast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:120;background:#12305e;border:1px solid #2b5ca8;color:#e9eef8;border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .25s;max-width:92vw}.ctoast.on{transform:translate(-50%,0)}
 .spin{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -3071,7 +3072,7 @@ function apiJsonp(body,ms){return new Promise((res,rej)=>{
 async function apiChunked(body){
   const str=JSON.stringify(body),SZ=3000,n=Math.ceil(str.length/SZ),id=(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).toLowerCase();
   const M=document.getElementById('cMsg')||document.getElementById('dMsg'),base=M&&/busy/.test(M.className)?M.textContent.replace(/\s*\d+%$/,''):'';let done=0;
-  const prog=()=>{const pc=Math.round(done/n*100)+'%';if(M&&base&&/busy/.test(M.className))M.textContent=base+' '+pc;else setChip('busy','Mengirim ke Google Sheet… '+pc)};
+  const prog=()=>{const pc=Math.round(done/n*100);if(BG.on){bgProg(pc);return}if(M&&base&&/busy/.test(M.className))M.textContent=base+' '+pc+'%';else setChip('busy','Mengirim ke Google Sheet… '+pc+'%')};
   const send=async i=>{for(let t=0;;t++){try{const r=await apiJsonp({a:'up',id,i,n,s:str.slice(i*SZ,(i+1)*SZ)},30000);if(r.ok){done++;prog();return}if(t>=2)throw netErr('potongan '+i+': '+(r.err||'?'))}catch(e){if(t>=2)throw e}}};
   const run=async list=>{let q=list.slice();await Promise.all(Array.from({length:Math.min(4,q.length)},async()=>{while(q.length)await send(q.shift())}))};
   await run([...Array(n).keys()]);
@@ -3098,7 +3099,18 @@ function clInject(){
   document.getElementById('syncChip').onclick=()=>CLOUD.role==='admin'?cloudPanel():viewerPanel();
 }
 function outBtn(){const b=document.getElementById('bOut');if(b)b.style.display=CLOUD.url&&CLOUD.code&&!GBU_BOOT.admLock?'':'none'}
-function setChip(kind,txt){const c=document.getElementById('syncChip');if(!c)return;outBtn();if(!CLOUD.url){c.style.display='none';return}c.style.display='';c.className='schip '+kind;c.innerHTML=`<i></i>${txt}${CLOUD.role==='admin'?' <b>· admin</b>':''}`}
+function setChip(kind,txt){if(BG.on&&!BG.w){BG.last=[kind,txt];return}const c=document.getElementById('syncChip');if(!c)return;outBtn();if(!CLOUD.url){c.style.display='none';return}c.style.display='';c.className='schip '+kind;c.innerHTML=`<i></i>${txt}${CLOUD.role==='admin'?' <b>· admin</b>':''}`}
+/* ---------- proses latar: kirim data / terbitkan tampilan tetap berjalan walau panel ditutup ---------- */
+const BG={on:0,label:'',pc:null,t0:0,iv:0,w:0,last:null};
+function bgStart(label){BG.on=1;BG.label=label;BG.pc=null;BG.t0=Date.now();BG.last=null;clearInterval(BG.iv);BG.iv=setInterval(bgShow,1000);bgShow()}
+function bgProg(pc){BG.pc=pc;bgShow()}
+function bgShow(){if(!BG.on)return;const sec=Math.round((Date.now()-BG.t0)/1000),pc=BG.pc;
+  BG.w=1;setChip('busy',`${esc(BG.label)}… ${pc!=null?'<b class="spc">'+pc+'%</b><span class="sbar"><b style="width:${pc}%"></b></span>':'<span class="mut">'+sec+' dtk</span>'}`);BG.w=0;
+  const M=document.getElementById('cMsg');if(M&&M.dataset.bg){M.className='dmsg busy';M.innerHTML=`⏳ ${esc(BG.label)}… ${pc!=null?pc+'%':sec+' dtk'}<div class="sm mut" style="margin-top:4px">Panel ini boleh ditutup. Proses tetap berjalan, progresnya terlihat di tanda status di bawah judul dashboard.</div>`}}
+function bgEnd(ok,msg){BG.on=0;clearInterval(BG.iv);const M=document.getElementById('cMsg');if(M)delete M.dataset.bg;
+  if(ok)setChip('ok','Terbaru · data per '+fAt(CS.at));else if(BG.last)setChip(...BG.last);else setChip('err',esc(msg));
+  toast((ok?'✓ ':'✗ ')+msg,ok?7000:10000)}
+addEventListener('beforeunload',e=>{if(BG.on){e.preventDefault();e.returnValue='Pengiriman ke Google Sheet belum selesai.';return e.returnValue}});
 let toastT;function toast(html,ms){const t=document.getElementById('ctoast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);if(ms)toastT=setTimeout(()=>t.classList.remove('on'),ms)}
 const toastOff=()=>document.getElementById('ctoast').classList.remove('on');
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -3246,9 +3258,10 @@ function downloadShare(n){
   el.href=url;el.download=`Dashboard Laporan Keuangan GBU ${Y}.html`;document.body.appendChild(el);el.dispatchEvent(new MouseEvent('click',{bubbles:false}));el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return el.download}
 window.cloudAfterUpdate=async files=>{
   if(!CLOUD.url||CLOUD.role!=='admin'||!CLOUD.code)return;
-  const m=document.getElementById('dMsg'),base=m.innerHTML;m.innerHTML=base+'<br>⏳ Mengirim ke Google Sheet…';
-  try{await pushData('Excel: '+files.map(f=>f.name).join(', ')+' · s/d '+MNF[LAST-1]+' '+Y);m.innerHTML=base+'<br>✓ <b>Terkirim ke Google Sheet.</b> Semua perangkat menerima data ini saat dashboard dibuka dengan internet.'}
-  catch(e){m.innerHTML=base+'<br>⚠ Belum terkirim ke Google Sheet: '+esc(e.message)+' Data tetap tersimpan di perangkat ini; kirim ulang lewat menu Google Sheet.'}};
+  if(BG.on)return;const m=document.getElementById('dMsg'),base=m.innerHTML;m.innerHTML=base+'<br>⏳ Mengirim ke Google Sheet di latar belakang. Jendela ini boleh ditutup dan dashboard bisa langsung dipakai; progresnya terlihat di tanda status di bawah judul.';
+  bgStart('Mengirim data');
+  try{const r=await pushData('Excel: '+files.map(f=>f.name).join(', ')+' · s/d '+MNF[LAST-1]+' '+Y);bgEnd(true,`<b>Update data selesai</b> · versi ${esc(r.ver)} sudah di Google Sheet.`);m.innerHTML=base+'<br>✓ <b>Terkirim ke Google Sheet.</b> Semua perangkat menerima data ini saat dashboard dibuka dengan internet.'}
+  catch(e){bgEnd(false,'Kirim data gagal: '+esc(e.message||e));m.innerHTML=base+'<br>⚠ Belum terkirim ke Google Sheet: '+esc(e.message)+' Data tetap tersimpan di perangkat ini; kirim ulang lewat menu Google Sheet.'}};
 
 /* ---------- panel Google Sheet ---------- */
 function cloudPanel(){
@@ -3279,9 +3292,10 @@ function cloudPanel(){
    </div><div class="dmsg" id="cMsg"></div>
    <h4>Daftar akses <span class="mut">(diatur di tab Pengaturan Google Sheet)</span></h4><div id="cPeople"><div class="note">Memuat…</div></div>
    <div class="cfoot"><button class="linkbtn" id="cOut">Putuskan sambungan di perangkat ini</button></div>`);
-  const M=document.getElementById('cMsg'),busy=t=>{M.className='dmsg busy';M.innerHTML='⏳ '+t},ok=t=>{M.className='dmsg ok';M.innerHTML='✓ '+t},er=e=>{M.className='dmsg err';M.innerHTML='✗ '+esc(e.message||String(e))};
-  document.getElementById('cPush').onclick=async()=>{if(NODATA){er(new Error('Belum ada data di dashboard ini.'));return}busy('Mengirim data…');try{const r=await pushData('Kirim ulang · '+Y+' s/d '+MNF[LAST-1]);ok(`Data terkirim (versi ${esc(r.ver)}).`)}catch(e){er(e)}};
-  document.getElementById('cPub').onclick=async()=>{busy('Menerbitkan tampilan…');try{const n=await publishUI(document.getElementById('cNote').value.trim());ok(`Tampilan <b>v${n}</b> diterbitkan. Perangkat lain berganti tampilan saat dashboard dibuka dengan internet.`);document.getElementById('cPub').textContent='Terbitkan tampilan ini sebagai v'+(n+1)}catch(e){er(e)}};
+  const gM=()=>document.getElementById('cMsg')||{dataset:{}},busy=t=>{const M=gM();M.className='dmsg busy';M.innerHTML='⏳ '+t},ok=t=>{const M=gM();M.className='dmsg ok';M.innerHTML='✓ '+t},er=e=>{const M=gM();M.className='dmsg err';M.innerHTML='✗ '+esc(e.message||String(e))},bgBusy=()=>{if(!BG.on)return false;er(new Error('Masih ada proses yang berjalan ('+BG.label+'). Tunggu sampai selesai.'));return true};
+  if(BG.on){gM().dataset.bg='1';bgShow()}
+  document.getElementById('cPush').onclick=async()=>{if(NODATA){er(new Error('Belum ada data di dashboard ini.'));return}if(bgBusy())return;gM().dataset.bg='1';bgStart('Mengirim data');try{const r=await pushData('Kirim ulang · '+Y+' s/d '+MNF[LAST-1]);bgEnd(true,`<b>Update data selesai</b> · versi ${esc(r.ver)} sudah di Google Sheet.`);ok(`Data terkirim (versi ${esc(r.ver)}).`)}catch(e){bgEnd(false,'Kirim data gagal: '+esc(e.message||e));er(e)}};
+  document.getElementById('cPub').onclick=async()=>{if(bgBusy())return;gM().dataset.bg='1';bgStart('Menerbitkan tampilan');try{const n=await publishUI(document.getElementById('cNote').value.trim());bgEnd(true,`<b>Terbitkan tampilan selesai</b> · v${n} sudah dipakai tim.`);ok(`Tampilan <b>v${n}</b> diterbitkan. Perangkat lain berganti tampilan saat dashboard dibuka dengan internet.`);const pb=document.getElementById('cPub');if(pb)pb.textContent='Terbitkan tampilan ini sebagai v'+(n+1)}catch(e){bgEnd(false,'Terbitkan tampilan gagal: '+esc(e.message||e));er(e)}};
   document.getElementById('cShare').onclick=async()=>{busy('Menyiapkan file…');try{let n=CS.ui&&CS.ui.n||0;try{const m=await api({a:'meta',k:CLOUD.code});if(m.ok)n=m.ui&&m.ui.n||0}catch(e){}
     const f=downloadShare(n);ok(`File <b>${esc(f)}</b> diunduh. Kirim file ini ke atasan/tim, lalu beri masing-masing <b>kode lihat</b> dari tab Pengaturan.${n?'':'<br>Saran: terbitkan tampilan dulu agar perubahan tampilan berikutnya ikut otomatis.'}`)}catch(e){er(e)}};
   const rb=kind=>async()=>{if(!confirm(kind==='ui'?'Kembalikan tampilan ke versi sebelumnya untuk semua perangkat?':'Kembalikan data ke versi sebelumnya untuk semua perangkat?'))return;busy('Memulihkan…');try{const r=await api({a:'rollback',k:CLOUD.code,kind,dev:devName()});if(!r.ok)throw new Error(r.err==='cadangan'?'Belum ada versi cadangan.':r.err);ok('Dipulihkan ke versi '+esc(kind==='ui'?'v'+r.ver:r.ver)+'. Perangkat lain ikut saat dibuka.');check('quiet')}catch(e){er(e)}};
