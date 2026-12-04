@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Laporan Keuangan GBU 2026</title>
 <script>
-var GBU_BOOT=(function(){var C=/*CFG-START*/{"url":"https://script.google.com/macros/s/AKfycbyK6uNCgdfWUCqCokbloq0k2_aQyjoHGKHEpXja7lrYbl703Zd9RAkOGJ2PlviphGObpw/exec","ui":0,"shell":1,"web":1}/*CFG-END*/,r={swap:0,cfg:C,bad:0,master:!C.shell&&!!(C.master||!C.url),admLock:0};
+var GBU_BOOT=(function(){var C=/*CFG-START*/{"url":"https://script.google.com/macros/s/AKfycbx3GYJuRSN-ZfIbROHszf2BZgES6IdHyv6T1d_vh0XK2yja9wZfyL9oZ-xcG_2xkTYjCg/exec","ui":0,"shell":1,"web":1}/*CFG-END*/,r={swap:0,cfg:C,bad:0,master:!C.shell&&!!(C.master||!C.url),admLock:0};
 try{var ls=localStorage,want=+(ls.getItem('gbu-ui-n')||0),bad=+(ls.getItem('gbu-ui-bad')||0),pend=+(ls.getItem('gbu-ui-pend')||0),cl={};try{cl=JSON.parse(ls.getItem('gbu-cloud')||'{}')||{}}catch(e){}
  if(r.master){var sk='';try{var ss=JSON.parse(ls.getItem('gbu-adm-s')||'null');if(ss&&ss.k){if(ss.exp>Date.now())sk=ss.k;else r.admExp=1}}catch(e){}if((C.url||cl.url)&&!sk)r.admLock=1;return r}var url=C.url||cl.url||'';if(!url||!want||want===(C.ui||0)||C.web)return r;
  if(pend===want){ls.setItem('gbu-ui-bad',String(want));ls.removeItem('gbu-ui-pend');r.bad=want;return r}
@@ -2151,7 +2151,7 @@ dataUI();
 /* ============ Sinkron Google Sheet (data, tampilan, kode akses) ============ */
 /* file utama & file untuk dibagikan menyimpan sesi masing-masing (bisa dibuka di browser yang sama tanpa saling ganggu) */
 const LSK=GBU_BOOT.master?'gbu-cloud':'gbu-cloud-v',DKEY=GBU_BOOT.master?'cloud-data':'cloud-data-v';
-const CLOUD=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(LSK)||'null');if(!s&&!GBU_BOOT.master){const o=JSON.parse(localStorage.getItem('gbu-cloud')||'null');s=o&&o.code&&o.role==='view'?o:{}}s=s||{}}catch(e){s={}}if(GBU_BOOT.cfg.url&&!s.url)s.url=GBU_BOOT.cfg.url;
+const CLOUD=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(LSK)||'null');if(!s&&!GBU_BOOT.master){const o=JSON.parse(localStorage.getItem('gbu-cloud')||'null');s=o&&o.code&&o.role==='view'?o:{}}s=s||{}}catch(e){s={}}if(GBU_BOOT.cfg.url&&(!s.url||s.cfgUrl!==GBU_BOOT.cfg.url)){s.url=GBU_BOOT.cfg.url;s.cfgUrl=GBU_BOOT.cfg.url}/* alamat Apps Script baru di file menggantikan alamat lama yang tersimpan */
   if(GBU_BOOT.master){s.code='';s.exp=0;try{const a=JSON.parse(localStorage.getItem('gbu-adm-s')||'null');if(a&&a.k){s.code=a.k;s.exp=a.exp}}catch(e){}}return s})();
 /* login berlaku maksimal 1 hari di perangkat ini (admin & pengguna); setelah itu keluar sendiri */
 const DAY=864e5,REMK=GBU_BOOT.master?'gbu-rem-a':'gbu-rem-v';
