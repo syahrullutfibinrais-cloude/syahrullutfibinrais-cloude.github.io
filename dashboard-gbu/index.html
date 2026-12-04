@@ -550,26 +550,25 @@ b.bad,.bad{color:var(--s8)}
 .vbsum .vbi>b:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vbsum .vbt{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(59,130,246,.18);color:#93c5fd}
 .vbsum .vbt.h{background:rgba(245,158,11,.18);color:#fcd34d}
+.lgx th{text-transform:none!important;letter-spacing:0!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.lgx td{font-size:12.5px;vertical-align:top}
+.lgx td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
+.lgx td.pre{white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.lgx td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+#xm .jrb:has(.lgx){width:min(1400px,100%)}
 @media(max-width:640px){
  .vbsum{grid-template-columns:1fr}
- #xm .jvt{min-width:0!important}
- #xm .jvt thead{display:none}
- #xm .jvt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:9px 6px;border-bottom:1px solid var(--grid)}
- #xm .jvt td{border:0!important;padding:0!important;background:none!important}
- #xm .jvt tr.hl,#xm .jvt tr.warn{background:rgba(59,130,246,.10);border-radius:8px}
- #xm .jvt tr.warn{background:rgba(239,68,68,.08)}
- #xm .jvt tr>td:nth-child(1){grid-column:1;grid-row:1}
- #xm .jvt tr>td:nth-child(2){grid-column:1;grid-row:2;font-size:12px;color:var(--tx3)}
- #xm .jvt tr>td:nth-child(3){grid-column:1;grid-row:3;font-size:12.5px;margin-top:2px}
- #xm .jvt tr>td:nth-child(4),#xm .jvt tr>td:nth-child(5){grid-column:2;grid-row:1/4;align-self:center;text-align:right;white-space:nowrap}
- #xm .jvt tr>td:empty{display:none}
- #xm .jvt tr>td:nth-child(4)::before{content:'Debit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
- #xm .jvt tr>td:nth-child(5)::before{content:'Kredit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
- #xm .jvt tr.tot{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
- #xm .jvt tr.tot>td{grid-column:auto!important;grid-row:auto!important}
- #xm .jvt tr.tot>td:nth-child(2)::before{content:'Debit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
- #xm .jvt tr.tot>td:nth-child(3)::before{content:'Kredit';display:block;font-size:10px;color:var(--tx3);font-weight:500}
- #xm .jvt tr.tot>td:nth-child(4)::before,#xm .jvt tr.tot>td:nth-child(5)::before{content:none}
+ #xm .lgx{min-width:0!important}
+ #xm .lgx thead{display:none}
+ #xm .lgx tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 8px;border-bottom:1px solid var(--grid)}
+ #xm .lgx tr.hl{background:rgba(59,130,246,.10);border-radius:10px}
+ #xm .lgx tr.warn{background:rgba(239,68,68,.08);border-radius:10px}
+ #xm .lgx td{border:0!important;padding:0!important;background:none!important;white-space:normal;text-align:left!important}
+ #xm .lgx td::before{content:attr(data-l);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;color:var(--tx3);font-weight:500}
+ #xm .lgx td.pre,#xm .lgx td[data-l=keterangan],#xm .lgx td[data-l=saldo]{grid-column:1/-1}
+ #xm .lgx td.pre{white-space:pre-wrap}
+ #xm .lgx tr.tot{grid-template-columns:1fr 1fr 1fr;align-items:end}
+ #xm .lgx tr.tot td:empty{display:none}
 }
 .jvt tr.warn td{background:rgba(239,68,68,.08)}
 .sm{font-size:11.5px}
@@ -703,7 +702,7 @@ const MNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 const UNITS=['Ascur (Aspal Curah)','LPG Bulk','LPG Tabung Cikarang','LPG Tabung Kebon Jeruk','Jargas (CNG)'];
 const SH={'Ascur (Aspal Curah)':'Ascur','LPG Bulk':'LPG Bulk','LPG Tabung Cikarang':'Tabung Cikarang','LPG Tabung Kebon Jeruk':'Tabung Kb. Jeruk','Jargas (CNG)':'Jargas (CNG)','Pusat & Lainnya':'Pusat & Lainnya'};
 const UCOL={};UNITS.forEach((u,i)=>UCOL[u]=`var(--s${i+1})`);UCOL['Pusat & Lainnya']='var(--py)';
-let D,Y,PY,LAST,A,ACC,META,V,CF,KB,KBL,CASH_OPEN,ARM,ARL,K,DET,DETN,JR={},JRN={},JRK={},KW={},AS=null;let costSel=null;
+let D,Y,PY,LAST,A,ACC,META,V,CF,KB,KBL,CASH_OPEN,ARM,ARL,K,DET,DETN,JR={},JRN={},JRN0={},JRK={},KW={},AS=null;let costSel=null;
 const ACCN={"6111001": "Gaji & Upah", "6111003": "Bantuan Fasilitas", "6111004": "PPh Pasal 21", "6111005": "Tunjangan Hari Raya (THR)", "6111006": "Bonus / Insentif", "6111008": "Pesangon", "6111011": "Kesejahteraan Karyawan", "6211001": "Alat Tulis Kantor & Fotokopi", "6211002": "Cetakan", "6211003": "Pos & Telekomunikasi", "6211004": "Listrik & Air", "6211005": "Asuransi", "6211006": "Perjalanan Dinas", "6211007": "Transportasi & Operasional", "6211008": "Bahan Bantu & Kemasan", "6211009": "Perizinan", "6211012": "Entertainment", "6211013": "Keselamatan Kerja", "6211014": "Iuran & Retribusi", "6211999": "Biaya Umum Lain-lain", "6221001": "Pemeliharaan Bangunan", "6221002": "Pemeliharaan Inventaris", "6221003": "Pemeliharaan Kendaraan", "6221004": "Pemeliharaan Komputer", "6221005": "Pemeliharaan Alat Proyek", "6221006": "Pemeliharaan TAC", "6231001": "Keperluan Rumah Tangga", "6231003": "Keamanan & Kebersihan", "6231004": "PBB", "6231005": "Rapat Kerja", "6411001": "Sewa", "6511001": "Penyusutan Bangunan", "6511002": "Penyusutan Inventaris", "6511003": "Penyusutan Kendaraan", "6611001": "Biaya Lain-lain"};
 const grpOf=k=>k.startsWith('61')?'6100':k.startsWith('62')?k.slice(0,3)+'0':k.slice(0,2)+'00';
 const z=()=>Array(13).fill(0);
@@ -725,7 +724,7 @@ function buildModel(data){
   ARL=Object.values(ARM);
   K={};D.konsol.forEach(r=>K[r[0]]=[0,...r.slice(1)]);
   DET={};DETN={...ACCN,...(D.detNames||{})};(D.det||[]).forEach(([y,u,k,m,v])=>{DET[y]??={};DET[y][u]??={};(DET[y][u][k]??=z())[m]+=v});
-  JR=D.jr||{};JRN=D.jn||{};JRK={};KW=D.kw||{};AS=D.aset||null;
+  JR=D.jr||{};JRN=D.jn||{};JRN0=D.jn0||{};JRK={};KW=D.kw||{};AS=D.aset||null;
 }
 function detAccs(y,u,g){const s=new Set();(u==='ALL'?UNITS:[u]).forEach(x=>Object.keys(DET[y]?.[x]||{}).forEach(k=>{if(grpOf(k)===g)s.add(k)}));return[...s]}
 function detSer(y,u,k){const o=z();(u==='ALL'?UNITS:[u]).forEach(x=>{const a=DET[y]?.[x]?.[k];if(a)for(let m=1;m<=12;m++)o[m]+=a[m]});return o}
@@ -1424,7 +1423,7 @@ const SKS={60601403:'403 · Ascur',60601404:'404 · LPG Bulk',60601407:'407 · T
 const skName=c=>c==null?'Kantor Pusat / konsolidasi':SKS[c]||String(c).padStart(9,'0');
 const SKRULE=[['KK ASCUR',0],['KK LPG · SB KK LPG',1],['TB KK LPG',2],['CNG KK LPG',4],['KBJ KK LPG',3]];
 function kkExp(k){k=String(k||'').toUpperCase().replace(/\s+/g,' ');if(/\bKK ASC(UR)?\b/.test(k))return 0;const i=k.search(/\bKK LPG\b/);if(i<0)return null;const pre=k.slice(0,i);return/\bTB\b/.test(pre)?2:/\bKBJ\b/.test(pre)?3:/\bCNG\b/.test(pre)?4:1}
-function jvLines(o){return[...o.r.map(r=>({m:r[0],d:r[1],sk:r[2]<5?SKC[r[2]]:null,a:r[3],vb:r[4],ki:r[5],v:r[6]})),...(o.x||[]).map(r=>({m:r[0],d:r[1],sk:r[2],a:r[3],vb:r[4],ki:r[5],v:r[6]}))]}
+function jvLines(o){return[...o.r.map(r=>({m:r[0],d:r[1],sk:r[2]<5?SKC[r[2]]:null,a:r[3],vb:r[4],ki:r[5],v:r[6],s:r[7],sr:r[8]??(r[2]<5?SKC[r[2]]:null)})),...(o.x||[]).map(r=>({m:r[0],d:r[1],sk:r[2],a:r[3],vb:r[4],ki:r[5],v:r[6],s:r[7],sr:r[2]}))]}
 function skCheck(J,y){
   const o=J&&J[y];if(!o)return null;const L=jvLines(o),ket=x=>o.k[x.ki]||'',isR=x=>/REKLAS/i.test(ket(x));
   /* label voucher dari baris lawan (kas kecil / bank / Biaya YMH Dibayar), dipakai bila keterangan baris biaya kurang lengkap */
@@ -1454,16 +1453,17 @@ function skCard(){
   return card('c12','Pemeriksaan No. Seksi · Kas Kecil',`Jan–Des ${yy} · semua unit · dicek otomatis dari keterangan jurnal${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
     head+(C.items.length?`<div class="tw"><table class="tbl"><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Akun</th><th>Keterangan</th><th>Tercatat di</th><th>Seharusnya</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
     `<div class="note">Aturan dibaca dari kata di keterangan jurnal. "Sudah dikoreksi" = ada jurnal dengan akun, seksi & nilai yang sama tetapi berlawanan (jurnal balik/reklas). (K) = kredit.</div>`)}
+const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function vbOpen(vb,acc,yr){
-  const Yv=yr&&JR[yr]?+yr:Y,o=JR[Yv];if(!o)return;const L=jvLines(o).filter(x=>x.vb===vb).sort((a,b)=>(b.v>0)-(a.v>0)||a.a.localeCompare(b.a));if(!L.length)return;
+  const Yv=yr&&JR[yr]?+yr:Y,o=JR[Yv];if(!o)return;const L=jvLines(o).filter(x=>x.vb===vb).sort((a,b)=>a.a.localeCompare(b.a)||a.m-b.m||a.d-b.d);if(!L.length)return;
   const D=L.reduce((s,x)=>s+Math.max(0,x.v),0),K=L.reduce((s,x)=>s+Math.max(0,-x.v),0),tg=[...new Set(L.map(x=>(x.d?String(x.d).padStart(2,'0')+' ':'')+MNF[x.m-1]+' '+Yv))].join(', ');
   const bad=new Set(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items.filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
   xOpen('Jurnal · No. Bukti',esc(vb),`${tg} · ${nf(L.length)} baris · debit ${rp(D)} · kredit ${rp(K)}${Math.abs(D-K)<1?' · ✓ seimbang':' · selisih '+rp(D-K)}`,
-   `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="tw"><table class="tbl jvt"><thead><tr><th>Akun</th><th>No. Seksi</th><th>Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null;return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td><span class="mono">${x.a}</span><div class="mut sm">${esc(jrName(x.a))}</div></td><td>${skName(x.sk)}${w?`<div class="bad sm">⚠ seharusnya ${skName(SKC[e])}</div>`:''}</td><td class="wr sm">${esc(o.k[x.ki]||'')}</td><td class="n">${x.v>0?fr(x.v):''}</td><td class="n">${x.v<0?fr(-x.v):''}</td></tr>`}).join('')}
-   <tr class="tot"><td colspan="3">Total</td><td class="n">${fr(D)}</td><td class="n">${fr(K)}</td></tr></tbody></table></div>
+   `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="tw"><table class="tbl jvt lgx"><thead><tr><th>no_bukti</th><th>tgl_trans</th><th>no_perk</th><th>seksi</th><th>nama_perk</th><th>keterangan</th><th class="n">trans_deb</th><th class="n">trans_kre</th><th class="n">saldo</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null,sg=v=>(v<0?'-':'')+fr(Math.abs(v));return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td data-l="no_bukti" class="mono">${esc(vb)}</td><td data-l="tgl_trans" class="mono">${x.d?String(x.d).padStart(2,'0'):'  '}-${MEN[x.m-1]}-${String(Yv).slice(2)}</td><td data-l="no_perk" class="mono">${x.a}</td><td data-l="seksi" class="mono">${x.sr!=null?String(x.sr).padStart(9,'0'):''}${w?`<div class="bad sm">⚠ seharusnya ${String(SKC[e]).padStart(9,'0')} (${skName(SKC[e])})</div>`:''}</td><td data-l="nama_perk" class="pre">${esc(JRN0[Yv]?.[x.a]??jrName(x.a).toUpperCase())}</td><td data-l="keterangan" class="wr">${esc(o.k[x.ki]||'')}</td><td data-l="trans_deb" class="n">${fr(Math.max(0,x.v))}</td><td data-l="trans_kre" class="n">${fr(Math.max(0,-x.v))}</td><td data-l="saldo" class="n">${x.s!=null?sg(x.s):'<span class="mut">–</span>'}</td></tr>`}).join('')}
+   <tr class="tot"><td colspan="6">Total</td><td data-l="trans_deb" class="n">${fr(D)}</td><td data-l="trans_kre" class="n">${fr(K)}</td><td></td></tr></tbody></table></div>
    ${acc&&'456789'.includes(acc[0])?`<div class="morebox"><button class="morebtn ghost" data-lgacc="${acc}">Lihat semua jurnal akun ${acc} · ${esc(jrName(acc))}</button></div>`:''}
    ${(()=>{const Y2=ymhInfo(Yv,vb);return Y2.length?`<div class="sknote ${Y2.every(z=>z.r)?'good':'bad'}"><b>Cadangan biaya (Biaya YMH Dibayar).</b> ${Y2.map(z=>`${esc(z.nm)} ${fr(-z.c.v)} → ${z.r?`direalisasi No. Bukti <b>${esc(z.r.vb)}</b> tanggal ${z.r.d?String(z.r.d).padStart(2,'0')+' ':''}${MNF[z.r.m-1]} ${z.r.y}, nominal sama ✓`:'<b>belum direalisasi</b> (belum ada pembayaran dengan nominal yang sama)'}`).join('<br>')}</div>`:''})()}
-   <div class="jok">Sumber: sheet Ledger, Rp penuh. Baris yang disorot = akun yang Anda klik.${bad.size?' Baris bertanda ⚠ diduga salah masuk No. Seksi.':''}</div>`)}
+   <div class="jok">Sumber: sheet Ledger, kolom & urutan sama dengan Excel (urut no_perk). Rp penuh. Baris yang disorot = akun yang Anda klik.${L.some(x=>x.s==null)?' Kolom saldo kosong (–) karena data ini diupload sebelum saldo ikut disimpan; upload ulang Excel ledger untuk melengkapinya.':''}${bad.size?' Baris bertanda ⚠ diduga salah masuk No. Seksi.':''}</div>`)}
 
 /* ---- Ledger Biaya: buku besar akun biaya dari ledger ---- */
 let LG={per:'m',cat:'',q:'',lim:50,sort:'d'};
@@ -2037,13 +2037,13 @@ const isKasAcc=a=>a.startsWith('1111')||(a.startsWith('1217')&&a!=='1217008')||a
 function isRawBook(names){return names.some(n=>/^lr\s*konsol/i.test(n.trim()))&&names.some(n=>/ledger/i.test(n))}
 function rawYMD(v){if(typeof v==='number'&&v>20000){const dd=new Date(Math.round((v-25569)*864e5));return[dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate()]}
   const m=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/.exec(String(v??'').trim());if(!m)return[0,0,0];let y=+m[3];if(y<100)y+=2000;return[y,RAW.MON[m[2].toLowerCase()]||0,+m[1]]}
-function jrPush(J,jn,y,m,d,ui,a,vb,ket,v,nm){const o=J[y]??={k:[],r:[],_i:new Map()};let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}o.r.push([m,d,ui,a,vb,ki,v]);if(nm&&!jn[a])jn[a]=tcase(nm)}
+function jrPush(J,jn,y,m,d,ui,a,vb,ket,v,nm,sal,skr,jn0,nm0){const o=J[y]??={k:[],r:[],_i:new Map()};let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}const row=[m,d,ui,a,vb,ki,v];if(sal!=null||skr!=null)row.push(sal??null,skr??null);o.r.push(row);if(nm&&!jn[a])jn[a]=tcase(nm);if(jn0&&nm0){const q=jn0[y]??={};if(!(a in q))q[a]=nm0}}
 const jrDone=J=>{Object.values(J).forEach(o=>delete o._i);return J};
 function rawYM(v){if(typeof v==='number'&&v>20000){const dd=new Date(Math.round((v-25569)*864e5));return[dd.getUTCFullYear(),dd.getUTCMonth()+1]}
   const m=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/.exec(String(v??'').trim());if(!m)return[0,0];let y=+m[3];if(y<100)y+=2000;return[y,RAW.MON[m[2].toLowerCase()]||0]}
 function rawUnitSheet(n){const s=n.trim().toLowerCase();if(!/^lr/.test(s)||/kons/.test(s))return null;if(/ascur|aspal/.test(s))return'Ascur (Aspal Curah)';if(/bulk/.test(s))return'LPG Bulk';if(/kebon|kjr/.test(s))return'LPG Tabung Kebon Jeruk';if(/jargas|cng/.test(s))return'Jargas (CNG)';if(/tabung/.test(s))return'LPG Tabung Cikarang';return null}
 async function rawExtract(wb){
-  const out={pl:[],det:[],detNames:{},vol:[],cf:[],kb:[],arap:[],konsol:[],reported:[],year:0,checks:[],info:{},jr:{},jn:{}};
+  const out={pl:[],det:[],detNames:{},vol:[],cf:[],kb:[],arap:[],konsol:[],reported:[],year:0,checks:[],info:{},jr:{},jn:{},jn0:{}};
   /* --- ledger --- */
   const lgN=wb.names.find(n=>/ledger/i.test(n));const lg=await wb.sheetFast(lgN);
   const hr=lg.findIndex(r=>r&&r.some(v=>String(v??'').trim().toLowerCase()==='no_perk'));if(hr<0)throw new Error('Kolom no_perk tidak ditemukan di sheet '+lgN+'.');
@@ -2051,13 +2051,13 @@ async function rawExtract(wb){
   for(const k of['no_bukti','tgl_trans','no_perk','seksi','keterangan','trans_deb','trans_kre','saldo'])if(H[k]==null)throw new Error('Kolom "'+k+'" tidak ditemukan di sheet '+lgN+'.');
   const L=[],yc={},REST=[];
   for(let i=hr+1;i<lg.length;i++){const r=lg[i];if(!r)continue;const a=String(r[H.no_perk]??'').trim();if(!a)continue;const[y,m]=rawYM(r[H.tgl_trans]);const skn=parseInt(String(r[H.seksi]??'').trim(),10)||0;
-    const x={vb:String(r[H.no_bukti]??'').trim(),a,y,m,u:RAW.SEK[skn]||RAW.ACCU[a]||'Pusat & Lainnya',d:rnz(r[H.trans_deb]),c:rnz(r[H.trans_kre]),s:rnz(r[H.saldo]),sa:/^saldo awal/i.test(String(r[H.keterangan]??'').trim()),k:isKasAcc(a),nm:String(r[H.nama_perk]??'').trim()};
+    const x={vb:String(r[H.no_bukti]??'').trim(),a,y,m,u:RAW.SEK[skn]||RAW.ACCU[a]||'Pusat & Lainnya',d:rnz(r[H.trans_deb]),c:rnz(r[H.trans_kre]),s:rnz(r[H.saldo]),sa:/^saldo awal/i.test(String(r[H.keterangan]??'').trim()),k:isKasAcc(a),nm:String(r[H.nama_perk]??'').trim(),nm0:String(r[H.nama_perk]??'').replace(/\s+$/,'')};
     L.push(x);if(y&&x.vb)yc[y]=(yc[y]||0)+1;
-    if(x.vb&&(('456'.includes(a[0])&&RAW.SEK[skn])||isKon(a))){const[y2,m2,d2]=rawYMD(r[H.tgl_trans]),v=x.d-x.c;if(y2&&m2&&v)jrPush(out.jr,out.jn,y2,m2,d2,RAW.SEK[skn]?UNITS.indexOf(RAW.SEK[skn]):5,a,x.vb,String(r[H.keterangan]??'').trim(),v,x.nm)}
+    if(x.vb&&(('456'.includes(a[0])&&RAW.SEK[skn])||isKon(a))){const[y2,m2,d2]=rawYMD(r[H.tgl_trans]),v=x.d-x.c;if(y2&&m2&&v)jrPush(out.jr,out.jn,y2,m2,d2,RAW.SEK[skn]?UNITS.indexOf(RAW.SEK[skn]):5,a,x.vb,String(r[H.keterangan]??'').trim(),v,x.nm,x.s,skn,out.jn0,x.nm0)}
     else if(x.vb&&x.d-x.c)REST.push([r,x,skn])}
   /* baris lain dari voucher yang sama (kas/bank, neraca, seksi lain) agar jurnal bisa ditampilkan lengkap */
   const VS=new Set();Object.entries(out.jr).forEach(([y,o])=>o.r.forEach(q=>VS.add(y+'|'+q[4])));
-  REST.forEach(([r,x,skn])=>{const[y2,m2,d2]=rawYMD(r[H.tgl_trans]);if(!y2||!m2||!out.jr[y2]||(!VS.has(y2+'|'+x.vb)&&!x.a.startsWith('3131')))return;const o=out.jr[y2],ket=String(r[H.keterangan]??'').trim();let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}(o.x??=[]).push([m2,d2,skn,x.a,x.vb,ki,x.d-x.c]);if(x.nm&&!out.jn[x.a])out.jn[x.a]=tcase(x.nm)});
+  REST.forEach(([r,x,skn])=>{const[y2,m2,d2]=rawYMD(r[H.tgl_trans]);if(!y2||!m2||!out.jr[y2]||(!VS.has(y2+'|'+x.vb)&&!x.a.startsWith('3131')))return;const o=out.jr[y2],ket=String(r[H.keterangan]??'').trim();let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}(o.x??=[]).push([m2,d2,skn,x.a,x.vb,ki,x.d-x.c,x.s]);if(x.nm&&!out.jn[x.a])out.jn[x.a]=tcase(x.nm);if(x.nm0){const q=out.jn0[y2]??={};if(!(x.a in q))q[x.a]=x.nm0}});
   jrDone(out.jr);
   const yrs=Object.entries(yc).sort((a,b)=>b[1]-a[1]);if(!yrs.length)throw new Error('Tanggal transaksi di ledger tidak terbaca.');
   const YR=+yrs[0][0];out.year=YR;out.info.ledgerRows=L.length;
@@ -2122,7 +2122,7 @@ async function rawExtract(wb){
   return out;
 }
 function rawMerge(base,raw){const y=raw.year,maxY=Math.max(...base.pl.map(r=>r[0])),cur=y>=maxY;
-  const nd={...base,pl:base.pl.filter(r=>r[0]!==y).concat(raw.pl),vol:base.vol.filter(r=>r[0]!==y).concat(raw.vol),det:(base.det||[]).filter(r=>r[0]!==y).concat(raw.det),detNames:{...(base.detNames||{}),...raw.detNames},jr:{...(base.jr||{}),...raw.jr},jn:{...(base.jn||{}),...raw.jn}};
+  const nd={...base,pl:base.pl.filter(r=>r[0]!==y).concat(raw.pl),vol:base.vol.filter(r=>r[0]!==y).concat(raw.vol),det:(base.det||[]).filter(r=>r[0]!==y).concat(raw.det),detNames:{...(base.detNames||{}),...raw.detNames},jr:{...(base.jr||{}),...raw.jr},jn:{...(base.jn||{}),...raw.jn},jn0:{...(base.jn0||{}),...(raw.jn0||{})}};
   if(cur){nd.cf=raw.cf;nd.kb=raw.kb;nd.arap=raw.arap;nd.konsol=raw.konsol;nd.reported=raw.reported}
   const keep=Math.max(y,maxY)-1,dropped=[...new Set(nd.pl.map(r=>r[0]).filter(v=>v<keep))].sort();
   if(dropped.length){nd.pl=nd.pl.filter(r=>r[0]>=keep);nd.vol=nd.vol.filter(r=>r[0]>=keep);nd.det=(nd.det||[]).filter(r=>r[0]>=keep);nd.jr=Object.fromEntries(Object.entries(nd.jr||{}).filter(([k])=>+k>=keep))}
