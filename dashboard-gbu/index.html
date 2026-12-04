@@ -558,12 +558,17 @@ b.bad,.bad{color:var(--s8)}
 #xm .jrb:has(.lgx){width:min(1400px,100%)}
 .lgxhint{display:none}
 .hptabs{margin:0 0 12px;overflow-x:auto}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.tw.ymw{max-height:calc(100vh - 90px);overflow:auto;overscroll-behavior:contain}
+.ymd thead{position:sticky;top:0;z-index:4;background:var(--card)}.ymd thead tr{background:var(--card)}.ymd{border-collapse:separate!important;border-spacing:0}.ymd thead th{border-width:0 1px 1px 0!important}.ymd thead tr:first-child th{border-top-width:1px!important}.ymd thead tr:first-child th:first-child{border-left-width:1px!important}.ymd thead th:not(.c0):not(.c1){position:static}.ymd thead th.c0,.ymd thead th.c1{top:0}.ymd thead th{background-clip:padding-box}.ymd thead th{background:var(--card);box-shadow:inset 0 -1px 0 var(--grid)}
+.ymd thead th.c0,.ymd thead th.c1{z-index:5}
+body.printing .tw.ymw{max-height:none;overflow:visible}body.printing .ymd thead{position:static}.pbtns .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
 .ymsum{min-width:0;width:100%}.ymsum th{font-size:10.5px;vertical-align:bottom;white-space:normal;letter-spacing:.02em}.ymsum td{font-size:12.5px;font-variant-numeric:tabular-nums}.ymsum td.b2{font-weight:700}
 .ymsum{border-collapse:collapse}.ymsum th,.ymsum td{border:1px solid rgba(148,163,184,.32)!important;padding:7px 9px!important}.ymsum thead th{text-align:center}.ymsum thead th:first-child{text-align:left}.ymsum tr.ymgl td{font-weight:600}
 [data-theme="light"] .ymsum th,[data-theme="light"] .ymsum td{border-color:rgba(71,85,105,.35)!important}
-body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}.ymsum tr.okr td,.ymd tr.okr td{color:#4ade80}.ymsum tr.badr td,.ymd tr.badr td{color:#f87171}
+body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}.ymsum tr.okr td,.ymd tr.okr td{color:var(--gtx)}.ymsum tr.badr td,.ymd tr.badr td{color:var(--btx)}
 .ymhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;line-height:1.5}
-.ymtop{width:auto!important;min-width:0}.ymtop td{font-size:11.5px;padding:3px 8px!important;font-variant-numeric:tabular-nums;white-space:nowrap}.ymtop tr.lab td{color:var(--tx3);font-size:10.5px}.ymtop td.okc{color:#4ade80;font-weight:700}.ymtop td.badc{color:#f87171;font-weight:700}
+.ymtop{width:auto!important;min-width:0}.ymtop td{font-size:11.5px;padding:3px 8px!important;font-variant-numeric:tabular-nums;white-space:nowrap}.ymtop tr.lab td{color:var(--tx3);font-size:10.5px}.ymtop td.okc{color:var(--gtx);font-weight:700}.ymtop td.badc{color:var(--btx);font-weight:700}
 .ymd{font-variant-numeric:tabular-nums;width:auto;min-width:100%}
 .ymd th{font-size:10.5px;text-align:center;white-space:nowrap;border:1px solid var(--grid)!important;padding:5px 7px!important}
 .ymd td{font-size:11.5px;padding:5px 7px!important;border-right:1px solid rgba(255,255,255,.05);white-space:nowrap}
@@ -571,12 +576,17 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 .ymd td.sal{font-weight:600;background:rgba(255,255,255,.025)}
 .ymd th.c0,.ymd td.c0{position:sticky;left:0;z-index:2;background:var(--card);width:30px;min-width:30px;text-align:center}
 .ymd th.c1,.ymd td.c1{position:sticky;left:30px;z-index:2;background:var(--card);box-shadow:6px 0 8px -6px rgba(0,0,0,.55)}
-.ymd tr.ymb td{font-weight:700;background:rgba(59,130,246,.10)}.ymd tr.ymb td.c0,.ymd tr.ymb td.c1{background:#16233f}
+.ymd tr.ymb td{font-weight:700;background:rgba(59,130,246,.10)}.ymd tr.ymb td.c0,.ymd tr.ymb td.c1{background:color-mix(in srgb,var(--card) 82%,#3b82f6)}
 .ymd tr.ymt td{font-weight:700;border-top:1px dashed var(--grid)}
 .ymd .ymj{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.ymd .ymj:hover{color:var(--acc,#60a5fa)}
 .yms td.c1{max-width:none}
-.hld td.c1{white-space:normal;min-width:200px;max-width:300px}.hld td.hlu{font-size:10.5px;color:var(--tx3);white-space:nowrap}.hld tr.hln td{color:#fca5a5}.hld tr.hln td.c0,.hld tr.hln td.c1{color:#fca5a5}
+.hld td.c1{white-space:normal;min-width:200px;max-width:300px}.hld td.hlu{font-size:10.5px;color:var(--tx3);white-space:nowrap}.hld tr.hln td{color:var(--btx)}.hld tr.hln td.c0,.hld tr.hln td.c1{color:var(--btx)}
 .hld th.c1,.hld td.c1{position:static;box-shadow:none}
+[data-theme="light"] .ymd tr.ymb td{background:#e3ecfa}[data-theme="light"] .ymd tr.ymb td.c0,[data-theme="light"] .ymd tr.ymb td.c1{background:#e3ecfa;color:var(--tx)}
+[data-theme="light"] .ymd td{border-right-color:rgba(15,23,42,.06)}[data-theme="light"] .ymd td.sal{background:rgba(15,23,42,.035)}
+[data-theme="light"] .ymd th.c0,[data-theme="light"] .ymd td.c0,[data-theme="light"] .ymd th.c1,[data-theme="light"] .ymd td.c1{box-shadow:6px 0 8px -6px rgba(15,23,42,.18)}
+[data-theme="light"] .ymsum tr.okr td,[data-theme="light"] .ymd tr.okr td,[data-theme="light"] .ymtop td.okc{color:#15803d}
+[data-theme="light"] .ymsum tr.badr td,[data-theme="light"] .ymd tr.badr td,[data-theme="light"] .ymtop td.badc,[data-theme="light"] .hld tr.hln td{color:#b91c1c}
 @media(max-width:640px){.ymd td.c1{min-width:140px;max-width:160px;font-size:11px}.ymd th.c0,.ymd td.c0{width:24px;min-width:24px}.ymd th.c1,.ymd td.c1{left:24px}.ymsum{min-width:900px}.ymsum td:first-child,.ymsum th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:130px}}
 body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2px 3px!important}body.printing .ymd td.c1{min-width:110px}
 .hpt{min-width:960px;table-layout:fixed;width:100%}
@@ -592,9 +602,9 @@ body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2p
 .hpt tr.hpb td{background:rgba(59,130,246,.10);font-weight:700;font-size:12.5px;border-top:1px solid var(--grid)}
 .hpt tr.hpsub td{font-weight:600;border-top:1px dashed var(--grid);color:var(--tx2)}
 .hps{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.hps.ok{background:rgba(34,197,94,.14);color:#4ade80}.hps.o{background:rgba(245,158,11,.16);color:#fcd34d}.hps.w{background:rgba(239,68,68,.14);color:#f87171}
+.hps.ok{background:rgba(34,197,94,.14);color:var(--gtx)}.hps.o{background:rgba(245,158,11,.16);color:#fcd34d}[data-theme="light"] .hps.o{color:#92400e}.hps.w{background:rgba(239,68,68,.14);color:var(--btx)}
 .hprec{max-width:720px;margin:14px 0 0 auto}
-.hprec td{font-size:13px}.hprec tr.tb td{font-weight:700;color:var(--tx)}.hprec tr.okr td{color:#4ade80;font-weight:700}.hprec tr.badr td{color:#f87171;font-weight:700}
+.hprec td{font-size:13px}.hprec tr.tb td{font-weight:700;color:var(--tx)}.hprec tr.okr td{color:var(--gtx);font-weight:700}.hprec tr.badr td{color:var(--btx);font-weight:700}
 @media(max-width:640px){
  .hpt{min-width:0!important;table-layout:auto}
  .hpt,.hpt tbody{display:block;width:100%}
@@ -632,8 +642,8 @@ body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2p
 .rkres .lb{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
 .rkres b{font-size:18px;font-variant-numeric:tabular-nums}
 .rkres.main b{font-size:22px}
-.rkres.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}.rkres.ok b{color:#4ade80}
-.rkres.bad{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08)}.rkres.bad b{color:#f87171}
+.rkres.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}.rkres.ok b{color:var(--gtx)}
+.rkres.bad{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08)}.rkres.bad b{color:var(--btx)}
 .rkres.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.07)}.rkres.warn .sm{color:#fcd34d}
 .rkh{font-size:12.5px;font-weight:600;margin:4px 2px 6px}
 .rktb td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
@@ -651,9 +661,9 @@ body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2p
  .rktb tr:not(.sub):not(.tot)>td:nth-child(2){grid-column:2;grid-row:1;font-size:11px;color:var(--tx3)}
  .rktb tr:not(.sub):not(.tot)>td:nth-child(3){grid-column:1/3;grid-row:2;font-size:12px;white-space:normal}
  .rktb tr:not(.sub):not(.tot)>td:nth-child(4),.rktb tr:not(.sub):not(.tot)>td:nth-child(5){grid-column:3;grid-row:1;font-weight:600}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(5){color:#f87171}
+ .rktb tr:not(.sub):not(.tot)>td:nth-child(5){color:var(--btx)}
  .rktb tr:not(.sub):not(.tot)>td:nth-child(5):not(:empty)::before{content:'−'}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty){color:#4ade80}
+ .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty){color:var(--gtx)}
  .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty)::before{content:'+'}
  .rktb tr:not(.sub):not(.tot)>td:empty{display:none}
  .rktb tr:not(.sub):not(.tot)>td:nth-child(6){grid-column:3;grid-row:2;font-size:11px;color:var(--tx3);font-weight:400}
@@ -1430,33 +1440,36 @@ function hpCalc(t,end){
   const A=unpaid.reduce((s,c)=>s+c.amt,0),B=noCadAll.reduce((s,d)=>s+d.amt,0),Bold=B-noCad.reduce((s,d)=>s+d.amt,0);
   return{C,D:Dall.filter(cls),unpaid,noCad,A,B,Bold,Z,sal:A+Z-B}}
 function hpGL(acc,end){const o=-((HPO[Y]||{})[acc]||0);let v=o;((HPD[Y]||{r:[]}).r).forEach(r=>{if(r[2]===acc&&hpDn(Y,r[0],r[1])<=end)v-=r[5]});return v}
-function pHut(){
-  if(!HPD[Y])return`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Belum ada data hutang pajak untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
-  const t=HPA.find(x=>x.id===HP.t)||HPA[0],m=st.m,end=hpDn(Y,m+1,1)-1,mS=hpDn(Y,m,1),y0=hpDn(Y,1,1),R=hpCalc(t,end),{C,D}=R;
-  const tg=x=>`${String(x.d||1).padStart(2,'0')}-${MEN[x.m-1]}-${String(x.y).slice(2)}`,am=v=>PRINT?fr(v):fmo(v);
-  const cadM=C.filter(c=>c.dn>=mS&&c.dn<=end).reduce((s,c)=>s+c.amt,0),payM=D.filter(d=>d.dn>=mS&&d.dn<=end).reduce((s,d)=>s+d.amt,0),gl=hpGL(t.a,end);
-  /* baris per masa */
-  const blocks=[];const bk=(key,lab)=>{let b=blocks.find(x=>x.key===key);if(!b){b={key,lab,rows:[],k:0,dd:0};blocks.push(b)}return b};
+function hpBlocks(t,end,R){
+  const C=R.C,y0=hpDn(Y,1,1),blocks=[];const bk=(key,lab)=>{let b=blocks.find(x=>x.key===key);if(!b){b={key,lab,rows:[],k:0,dd:0};blocks.push(b)}return b};
   C.filter(c=>c.dn<=end&&(c.dn>=y0||!c.pay.some(d=>d.dn<y0))).forEach(c=>{const prev=c.dn<y0,b=prev?bk('0','Sisa cadangan s/d Desember '+(Y-1)):bk(String(c.m).padStart(2,'0'),MNF[c.m-1]+' '+Y);
     const ps=c.pay.filter(d=>d.dn<=end);b.k+=c.amt;
     if(!ps.length)b.rows.push({c,d:null,st:'open'});
     else ps.forEach((d,i)=>{const al=d.cad.length>1?c.amt:d.amt;b.dd+=al;b.rows.push({c:i?null:c,cc:c,d,al,st:Math.abs(c.amt-c.pay.reduce((s,x)=>s+x.amt,0))>0.5&&d.cad.length<2?'dif':'ok',gab:d.cad.length>1})})});
   R.noCad.forEach(d=>{const b=bk(String(d.m).padStart(2,'0'),MNF[d.m-1]+' '+Y);b.dd+=d.amt;b.rows.push({c:null,d,al:d.amt,st:'nocad'})});
-  blocks.sort((a,b)=>a.key.localeCompare(b.key));
-  const stt=r=>r.st==='open'?'<span class="hps o">Belum dibayar</span>':r.st==='nocad'?'<span class="hps w">Tanpa cadangan</span>':r.st==='dif'?`<span class="hps w">Selisih Rp ${fr(Math.abs(r.cc.amt-r.cc.pay.reduce((s,x)=>s+x.amt,0)))}</span>`:`<span class="hps ok">✓ Lunas${r.gab?' (gabungan)':''}</span>`;
-  const cell=(x,amt,cls)=>x?`<td class="mono hpj" data-lgv="${esc(x.vb)}" data-lga2="${t.a}" data-lgy="${x.y}">${esc(x.vb)}</td><td class="mono">${tg(x)}</td><td class="wr">${esc(x.k)}</td><td class="n ${cls}">${am(amt)}</td>`:`<td></td><td></td><td></td><td></td>`;
-  const body=blocks.map(b=>`<tr class="hpb"><td colspan="9">${esc(b.lab)}</td></tr>`+b.rows.map(r=>`<tr>${cell(r.c,r.c&&r.c.amt,'k')}${cell(r.d,r.al,'d')}<td>${stt(r)}</td></tr>`).join('')+`<tr class="hpsub"><td colspan="3">Jumlah ${esc(b.lab)}</td><td class="n">${am(b.k)}</td><td colspan="3"></td><td class="n">${am(b.dd)}</td><td class="n">Saldo ${am(b.k-b.dd)}</td></tr>`).join('');
-  /* rekonsiliasi: saldo G/L = saldo awal data pertama + cadangan belum dibayar + selisih bayar − bayar tanpa cadangan */
-  const y1=Math.min(...Object.keys(HPD).map(Number)),O=-((HPO[y1]||{})[t.a]||0),endTg=tg({y:Y,m,d:new Date(Date.UTC(Y,m,0)).getUTCDate()});
-  let rec=[];const part=(x,lab)=>{rec.push([`Cadangan belum dibayar${lab}`,x.A]);if(Math.round(x.Z))rec.push([`Selisih pembulatan cadangan vs bayar${lab}`,x.Z]);if(x.B)rec.push([`Dibayar tanpa cadangan${lab} (termasuk pelunasan saldo awal ${y1})`,-x.B])};
+  return blocks.sort((a,b)=>a.key.localeCompare(b.key))}
+/* rekonsiliasi: saldo G/L = saldo awal data pertama + cadangan belum dibayar + selisih bayar − bayar tanpa cadangan */
+function hpRec(t,end,R,gl){
+  const y1=Math.min(...Object.keys(HPD).map(Number)),O=-((HPO[y1]||{})[t.a]||0),dd=new Date(end*864e5),endTg=`${String(dd.getUTCDate()).padStart(2,'0')}-${MEN[dd.getUTCMonth()]}-${String(dd.getUTCFullYear()).slice(2)}`;
+  const rec=[];const part=(x,lab)=>{rec.push([`Cadangan belum dibayar${lab}`,x.A]);if(Math.round(x.Z))rec.push([`Selisih pembulatan cadangan vs bayar${lab}`,x.Z]);if(x.B)rec.push([`Dibayar tanpa cadangan${lab} (termasuk pelunasan saldo awal ${y1})`,-x.B])};
   let tot;
   if(t.pair){const o=HPA.find(x=>x.id===t.pair),R2=hpCalc(o,end);part(R,' — '+t.n);part(R2,' — '+o.n);tot=R.sal+R2.sal+O}
   else{part(R,'');tot=R.sal+O}
   rec.push([`Saldo awal 1 Jan ${y1} (sebelum data ledger yang diupload)`,O]);
-  const dif=Math.round(gl-tot);
-  rec.push([`Saldo akhir menurut rincian${t.pair?' (PPh 21 karyawan + non karyawan)':''}`,tot,1],[`Saldo G/L ${t.a} per ${endTg}`,gl,1],['Selisih',dif,2]);
+  rec.push([`Saldo akhir menurut rincian${t.pair?' (PPh 21 karyawan + non karyawan)':''}`,tot,1],[`Saldo G/L ${t.a} per ${endTg}`,gl,1],['Selisih',Math.round(gl-tot),2]);
+  return rec}
+function pHut(){
+  if(!HPD[Y])return`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Belum ada data hutang pajak untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
+  const t=HPA.find(x=>x.id===HP.t)||HPA[0],m=st.m,end=hpDn(Y,m+1,1)-1,mS=hpDn(Y,m,1),y0=hpDn(Y,1,1),R=hpCalc(t,end),{C,D}=R;
+  const tg=x=>`${String(x.d||1).padStart(2,'0')}-${MEN[x.m-1]}-${String(x.y).slice(2)}`,am=v=>PRINT?fr(v):fmo(v);
+  const cadM=C.filter(c=>c.dn>=mS&&c.dn<=end).reduce((s,c)=>s+c.amt,0),payM=D.filter(d=>d.dn>=mS&&d.dn<=end).reduce((s,d)=>s+d.amt,0),gl=hpGL(t.a,end);
+  const blocks=hpBlocks(t,end,R);
+  const stt=r=>r.st==='open'?'<span class="hps o">Belum dibayar</span>':r.st==='nocad'?'<span class="hps w">Tanpa cadangan</span>':r.st==='dif'?`<span class="hps w">Selisih Rp ${fr(Math.abs(r.cc.amt-r.cc.pay.reduce((s,x)=>s+x.amt,0)))}</span>`:`<span class="hps ok">✓ Lunas${r.gab?' (gabungan)':''}</span>`;
+  const cell=(x,amt,cls)=>x?`<td class="mono hpj" data-lgv="${esc(x.vb)}" data-lga2="${t.a}" data-lgy="${x.y}">${esc(x.vb)}</td><td class="mono">${tg(x)}</td><td class="wr">${esc(x.k)}</td><td class="n ${cls}">${am(amt)}</td>`:`<td></td><td></td><td></td><td></td>`;
+  const body=blocks.map(b=>`<tr class="hpb"><td colspan="9">${esc(b.lab)}</td></tr>`+b.rows.map(r=>`<tr>${cell(r.c,r.c&&r.c.amt,'k')}${cell(r.d,r.al,'d')}<td>${stt(r)}</td></tr>`).join('')+`<tr class="hpsub"><td colspan="3">Jumlah ${esc(b.lab)}</td><td class="n">${am(b.k)}</td><td colspan="3"></td><td class="n">${am(b.dd)}</td><td class="n">Saldo ${am(b.k-b.dd)}</td></tr>`).join('');
+  const rec=hpRec(t,end,R,gl),dif=rec[rec.length-1][1];
   const recH=`<table class="tbl hprec"><tbody>${rec.map(([l,v,b])=>`<tr class="${b===1?'tb':b===2?(Math.abs(v)<1?'okr':'badr'):''}"><td>${esc(l)}</td><td class="n">${b===2&&Math.abs(v)<1?'✓ 0 (cocok)':(v<0?'-':'')+fr(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`;
-  let h=`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Kertas kerja hutang pajak · cadangan (K) dipasangkan dengan realisasi pembayaran (D) · s/d ${MNF[m-1]} ${Y} · sumber: ledger akun 3151xxx</p></div></div>`;
+  let h=`<div class="ptitle fade"><div><h2>Hutang PPh</h2><p>Kertas kerja hutang pajak · cadangan (K) dipasangkan dengan realisasi pembayaran (D) · s/d ${MNF[m-1]} ${Y} · sumber: ledger akun 3151xxx</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hut" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-hpt',HPA.map(x=>[x.id,x.n]),t.id)}</div>`;
   h+=`<div class="grid kpis fade">`+kpi({cls:'c3',hero:1,label:'Saldo Hutang '+t.n.replace(' Karyawan','').replace(' Non',''),per:'G/L '+t.a+' · akhir '+MN[m-1]+' '+Y,exact:gl,value:rp(gl),sub:t.pair?'Gabungan karyawan + non karyawan':'Sesuai ledger'})+
     kpi({cls:'c3',label:'Cadangan (K) '+MN[m-1],per:t.n,exact:cadM,value:rp(cadM),sub:C.filter(c=>c.dn>=mS&&c.dn<=end).length+' jurnal',acc:'var(--s1)'})+
@@ -1495,7 +1508,7 @@ function ymAging(acc,end){
 function pYmh(){
   if(!HPD[Y]||!HPD[Y].r.some(r=>r[2].startsWith('3131')))return`<div class="ptitle fade"><div><h2>BYMHD</h2><p>Belum ada data Biaya YMH Dibayar untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
   const m=st.m,end=ymEnd(m),f=v=>v==null?'':(Math.round(v)<0?'-':'')+fr(Math.abs(Math.round(v))),tg=x=>`${String(x.d||1).padStart(2,'0')}-${MEN[x.m-1]}-${String(x.y).slice(2)}`;
-  let h=`<div class="ptitle fade"><div><h2>BYMHD · Biaya Yang Masih Harus Dibayar</h2><p>Aging & rincian cadangan vs realisasi per akun 3131xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger</p></div></div>`;
+  let h=`<div class="ptitle fade"><div><h2>BYMHD · Biaya Yang Masih Harus Dibayar</h2><p>Aging & rincian cadangan vs realisasi per akun 3131xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="ymhd" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-ymt',[['sum','Ringkasan Aging'],...YMA.map(a=>[a.id,a.s.replace('By Ymhd ','')])],YM.t)}</div>`;
   if(YM.t==='sum'){
     const rows=YMA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;((HPD[Y]||{r:[]}).r).forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,ag:ymAging(a.id,end)}});
@@ -1525,7 +1538,7 @@ function pYmh(){
     const allRows=[residRow,...pre,...cur],rek=k=>allRows.reduce((s,r)=>s+(r===residRow?resid:(sal(r,k)||0)),0);
     const top=`<table class="tbl ymtop"><tbody>${['Saldo rekapan','G/L','Selisih'].map((lab,i)=>`<tr class="${i===2?'sel':''}"><td>${lab}</td>${ks.map(k=>{const v=i===0?rek(k):i===1?glK(k):Math.round(rek(k)-glK(k));return`<td class="n ${i===2?(Math.round(v)===0?'okc':'badc'):''}">${i===2&&Math.round(v)===0?'✓ 0':f(v)}</td>`}).join('')}</tr>`).join('')}<tr class="lab"><td></td>${ks.map(k=>`<td class="n">${ymLab(Y,k)}</td>`).join('')}</tr></tbody></table>`;
     const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>${Y}</div></div>${top}</div>
-      <div class="tw"><table class="tbl ymd"><thead><tr><th class="c0" rowspan="3">NO</th><th class="c1" rowspan="3">KETERANGAN</th><th colspan="2" rowspan="2">CADANGAN</th>${ks.map(k=>`<th colspan="2">REALISASI</th><th rowspan="2" class="n">SALDO<br>${MNF[k-1]}</th>`).join('')}</tr>
+      <div class="tw ymw"><table class="tbl ymd"><thead><tr><th class="c0" rowspan="3">NO</th><th class="c1" rowspan="3">KETERANGAN</th><th colspan="2" rowspan="2">CADANGAN</th>${ks.map(k=>`<th colspan="2">REALISASI</th><th rowspan="2" class="n">SALDO<br>${MNF[k-1]}</th>`).join('')}</tr>
       <tr>${ks.map(k=>`<th colspan="2">${MNF[k-1]}</th>`).join('')}</tr>
       <tr><th>NO. JURNAL</th><th class="n">NILAI</th>${ks.map(()=>`<th>NO. JURNAL</th><th class="n">JUMLAH</th><th></th>`).join('')}</tr></thead><tbody>${body}
       <tr class="tot"><td class="c0"></td><td class="c1">SALDO REKAPAN</td><td></td><td></td>${ks.map(k=>`<td></td><td></td><td class="n">${f(rek(k))}</td>`).join('')}</tr></tbody></table></div>`;
@@ -1538,7 +1551,7 @@ function pYmh(){
   body+=`<tr class="ymb"><td class="c0"></td><td class="c1">${Y}</td><td colspan="5"></td></tr>`+rowsY.map(r=>srow(r,++no)).join('');
   const tot=resid+pre.reduce((s,r)=>s+(sal(r,m)||0),0)+rowsY.reduce((s,r)=>s+(sal(r,m)||0),0),gl=glK(m),dif=Math.round(tot-gl);
   const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>TAHUN ${Y}</div></div></div>
-    <div class="tw"><table class="tbl ymd yms"><thead><tr><th class="c0" rowspan="2">No</th><th class="c1" rowspan="2">Keterangan</th><th colspan="2">Cadangan</th><th colspan="2">Realisasi</th><th class="n" rowspan="2">Saldo</th></tr><tr><th>No Jurnal</th><th class="n">Jumlah</th><th>No Jurnal</th><th class="n">Jumlah</th></tr></thead><tbody>${body}
+    <div class="tw ymw"><table class="tbl ymd yms"><thead><tr><th class="c0" rowspan="2">No</th><th class="c1" rowspan="2">Keterangan</th><th colspan="2">Cadangan</th><th colspan="2">Realisasi</th><th class="n" rowspan="2">Saldo</th></tr><tr><th>No Jurnal</th><th class="n">Jumlah</th><th>No Jurnal</th><th class="n">Jumlah</th></tr></thead><tbody>${body}
     <tr class="tot"><td class="c0"></td><td class="c1" colspan="5">Jumlah saldo</td><td class="n">${f(tot)}</td></tr>
     <tr class="ymgl"><td class="c0"></td><td class="c1" colspan="5">G/L ${ymLab(Y,m)}</td><td class="n">${f(gl)}</td></tr>
     <tr class="ymgl ${dif===0?'okr':'badr'}"><td class="c0"></td><td class="c1" colspan="5">Selisih</td><td class="n">${dif===0?'✓ 0 (cocok)':f(dif)}</td></tr></tbody></table></div>`;
@@ -1575,7 +1588,7 @@ function pHl(){
   if(!HPD[Y]||!HPD[Y].r.some(r=>r[2].startsWith('3241')))return`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Belum ada data hutang lain-lain untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
   const m=st.m,end=ymEnd(m),f=v=>v==null?'':(Math.round(v)<0?'-':'')+fr(Math.abs(Math.round(v))),tg=x=>`${String(x.d||1).padStart(2,'0')}/${String(x.m).padStart(2,'0')}/${String(x.y).slice(2)}`;
   const BK=['&lt; 1 bln','&gt;1 bln sd &lt;3 bln','&gt;3 bln sd &lt;6 bln','&gt;6 bln sd &lt;12 bln','&gt; 12 bln'];
-  let h=`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Uang masuk yang belum dialokasikan per akun 3241xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger · dipasangkan menurut nominal & tanggal</p></div></div>`;
+  let h=`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Uang masuk yang belum dialokasikan per akun 3241xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger · dipasangkan menurut nominal & tanggal</p></div>${PRINT?'':`<div class="pbtns"><button class="btn" data-xprint title="Cetak halaman ini">🖨 Print</button><button class="btn primary" data-xls="hl" title="Unduh Excel sesuai format kertas kerja">⬇ Download Excel</button></div>`}</div>`;
   h+=`<div class="hptabs fade">${segB('data-hlt',[['sum','Ringkasan Aging'],...HLA.map(a=>[a.id,a.s.replace('Hutang Lain-lain ','')])],HL.t)}</div>`;
   if(HL.t==='sum'){
     const rows=HLA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;HPD[Y].r.forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,P:hlPos(a.id,end)}});
@@ -1594,11 +1607,288 @@ function pHl(){
   P.rows.forEach(r=>{const x=r.c||r.d;if(x.y!==yr){yr=x.y;body+=`<tr class="ymb"><td class="c0"></td><td colspan="2"></td><td class="c1">${yr}</td><td colspan="5"></td></tr>`}
     body+=`<tr${r.c?'':' class="hln"'}><td class="c0">${++no}</td><td>${tg(x)}</td><td class="mono">${jur(x)}</td><td class="c1">${esc(x.k)}${r.c?'':'<div class="sm mut">alokasi tanpa pasangan uang masuk</div>'}</td><td class="n">${r.c?f(r.c.amt):''}</td><td class="mono">${r.p.map(([d])=>jur(d)).join('<br>')}</td><td class="n">${r.p.length?f(r.p.reduce((s,q)=>s+q[1],0)):(r.c?'':f(r.d.amt))}</td><td class="n sal">${f(r.v)}</td><td class="hlu">${BKs[P.bk(r.dn)]}</td></tr>`});
   const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>Periode ${MNF[m-1]} ${Y}</div></div></div>
-    <div class="tw"><table class="tbl ymd hld"><thead><tr><th class="c0" rowspan="2">NO</th><th rowspan="2">TANGGAL</th><th rowspan="2">NO. BUKTI</th><th class="c1" rowspan="2">KETERANGAN</th><th class="n" rowspan="2">NILAI</th><th colspan="2">ALOKASI s/d ${MNF[m-1].toUpperCase()}</th><th class="n" rowspan="2">SALDO AKHIR</th><th rowspan="2">UMUR</th></tr><tr><th>NO. JURNAL</th><th class="n">JUMLAH</th></tr></thead><tbody>${body}
+    <div class="tw ymw"><table class="tbl ymd hld"><thead><tr><th class="c0" rowspan="2">NO</th><th rowspan="2">TANGGAL</th><th rowspan="2">NO. BUKTI</th><th class="c1" rowspan="2">KETERANGAN</th><th class="n" rowspan="2">NILAI</th><th colspan="2">ALOKASI s/d ${MNF[m-1].toUpperCase()}</th><th class="n" rowspan="2">SALDO AKHIR</th><th rowspan="2">UMUR</th></tr><tr><th>NO. JURNAL</th><th class="n">JUMLAH</th></tr></thead><tbody>${body}
     <tr class="tot"><td class="c0"></td><td colspan="2"></td><td class="c1">Total hutang lain-lain</td><td colspan="3"></td><td class="n">${f(P.tot)}</td><td></td></tr>
     <tr class="ymgl"><td class="c0"></td><td colspan="2"></td><td class="c1">GL ${ymLab(Y,m)}</td><td colspan="3"></td><td class="n">${f(gl)}</td><td></td></tr>
     <tr class="ymgl ${dif===0?'okr':'badr'}"><td class="c0"></td><td colspan="2"></td><td class="c1">Selisih</td><td colspan="3"></td><td class="n">${dif===0?'✓ 0 (cocok)':f(dif)}</td><td></td></tr></tbody></table></div>`;
   return h+`<div class="grid fade">`+card('c12',a.s+' · '+a.id,'Rp penuh · hanya yang masih bersisa · '+P.rows.length+' baris · klik no. jurnal untuk isi lengkap',tb)+`</div>`}
+/* ===== Penulis file Excel (.xlsx) tanpa library: dipakai tombol "Download Excel" di Hutang PPh, BYMHD, Hutang Lain-lain =====
+   Format meniru file Excel kertas kerja GBU (font, garis, format angka, gabungan sel, rumus). */
+const XL=(()=>{
+  const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const enc=new TextEncoder();
+  function zip(files){const parts=[],cen=[];let off=0;
+    files.forEach(([name,str])=>{const nb=enc.encode(name),db=enc.encode(str),c=crc(db),h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+      h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+      parts.push(new Uint8Array(h.buffer),nb,db);
+      const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(10,0,true);ce.setUint16(12,0,true);ce.setUint16(14,0x21,true);
+      ce.setUint32(16,c,true);ce.setUint32(20,db.length,true);ce.setUint32(24,db.length,true);ce.setUint16(28,nb.length,true);ce.setUint32(42,off,true);
+      cen.push(new Uint8Array(ce.buffer),nb);off+=30+nb.length+db.length});
+    const cs=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+    return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=c=>{let s='';c++;while(c){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=(c-m-1)/26}return s};
+  const ref=(r,c)=>col(c)+(r+1);
+  function book(){
+    const sheets=[],fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],nfs=[],xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],xmap={};
+    const idx=(arr,x)=>{let i=arr.indexOf(x);if(i<0){arr.push(x);i=arr.length-1}return i};
+    const BI={General:0,'0':1,'0.00':2,'#,##0':3,'#,##0.00':4};
+    function sid(s){if(!s)return 0;const k=JSON.stringify(s);if(xmap[k]!=null)return xmap[k];
+      const f=`<font>${s.b?'<b/>':''}${s.i?'<i/>':''}${s.u?'<u/>':''}<sz val="${s.sz||10}"/>${s.color?`<color rgb="${s.color}"/>`:''}<name val="${X(s.font||'Calibri')}"/><family val="2"/></font>`;
+      const fi=s.fill?idx(fills,`<fill><patternFill patternType="solid"><fgColor rgb="${s.fill}"/><bgColor indexed="64"/></patternFill></fill>`):0;
+      const bd=s.bd||{},side=n=>bd[n]?`<${n==='l'?'left':n==='r'?'right':n==='t'?'top':'bottom'} style="${bd[n]}"><color indexed="64"/></${n==='l'?'left':n==='r'?'right':n==='t'?'top':'bottom'}>`:`<${n==='l'?'left':n==='r'?'right':n==='t'?'top':'bottom'}/>`;
+      const bi=idx(borders,`<border>${side('l')}${side('r')}${side('t')}${side('b')}<diagonal/></border>`);
+      let ni=0;if(s.nf&&s.nf!=='General'){if(BI[s.nf]!=null)ni=BI[s.nf];else ni=164+idx(nfs,s.nf)}
+      const al=s.h||s.v||s.wrap?`<alignment${s.h?` horizontal="${s.h}"`:''}${s.v?` vertical="${s.v}"`:''}${s.wrap?' wrapText="1"':''}/>`:'';
+      xfs.push(`<xf numFmtId="${ni}" fontId="${idx(fonts,f)}" fillId="${fi}" borderId="${bi}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?' applyAlignment="1">'+al+'</xf>':'/>'}`);
+      return xmap[k]=xfs.length-1}
+    function sheet(name,o={}){const sh={name:String(name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),rows:new Map(),cols:o.cols||[],merges:[],freeze:o.freeze||null,tab:o.tab||null,zoom:o.zoom||null,rh:o.rh||null,def:o.def||null};
+      sh.set=(r,c,v,s)=>{let R=sh.rows.get(r);if(!R){R={c:new Map()};sh.rows.set(r,R)}R.c.set(c,{v,s});return sh};
+      sh.f=(r,c,f,v,s)=>sh.set(r,c,{f,v},s);
+      sh.style=(r,c,s)=>{const R=sh.rows.get(r),o=R&&R.c.get(c);if(o)o.s=s;else sh.set(r,c,null,s)};
+      sh.merge=(r1,c1,r2,c2)=>sh.merges.push(ref(r1,c1)+':'+ref(r2,c2));
+      sh.h=(r,h)=>{let R=sh.rows.get(r);if(!R){R={c:new Map()};sh.rows.set(r,R)}R.h=h};
+      sheets.push(sh);return sh}
+    function sheetXML(sh){
+      const df=sh.def?sid(sh.def):0;
+      const rows=[...sh.rows.keys()].sort((a,b)=>a-b).map(r=>{const R=sh.rows.get(r),cs=[...R.c.keys()].sort((a,b)=>a-b).map(c=>{const{v,s}=R.c.get(c),st=s?sid(s):df,a=` r="${ref(r,c)}"${st?` s="${st}"`:''}`;
+          if(v==null||v==='')return`<c${a}/>`;
+          if(typeof v==='object'&&v.f!=null){const cv=v.v;return typeof cv==='string'?`<c${a} t="str"><f>${X(v.f)}</f><v>${X(cv)}</v></c>`:`<c${a}><f>${X(v.f)}</f>${cv==null||!isFinite(cv)?'':`<v>${+cv}</v>`}</c>`}
+          if(typeof v==='number')return isFinite(v)?`<c${a}><v>${v}</v></c>`:`<c${a}/>`;
+          return`<c${a} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('');
+        const h=R.h||sh.rh;return`<row r="${r+1}"${h?` ht="${h}" customHeight="1"`:''}>${cs}</row>`}).join('');
+      const fz=sh.freeze;const pane=fz?`<pane${fz.c?` xSplit="${fz.c}"`:''}${fz.r?` ySplit="${fz.r}"`:''} topLeftCell="${ref(fz.r||0,fz.c||0)}" activePane="${fz.r&&fz.c?'bottomRight':fz.r?'bottomLeft':'topRight'}" state="frozen"/>`:'';
+      const cols=sh.cols.length?`<cols>${sh.cols.map((w,i)=>w==null?'':`<col min="${i+1}" max="${i+1}" width="${typeof w==='object'?w.w:w}" customWidth="1"${typeof w==='object'&&w.hidden?' hidden="1"':''}/>`).join('')}</cols>`:'';
+      return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab?`<tabColor rgb="${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sh.zoom?` zoomScale="${sh.zoom}" zoomScaleNormal="${sh.zoom}"`:''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
+    function blob(){
+      const sx=sheets.map(sheetXML);/* style dibuat saat sheet ditulis */
+      fonts.length||fonts.push('<font><sz val="10"/><name val="Calibri"/><family val="2"/></font>');
+      const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${nfs.length?`<numFmts count="${nfs.length}">${nfs.map((f,i)=>`<numFmt numFmtId="${164+i}" formatCode="${X(f)}"/>`).join('')}</numFmts>`:''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+      const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+      const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+      const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+      const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+      return zip([['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',styles],...sx.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])])}
+    return{sheet,blob,sheets}}
+  function save(b,name){const url=URL.createObjectURL(b.blob()),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.dispatchEvent(new MouseEvent('click',{bubbles:false}));a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);return name}
+  /* tanggal Excel (serial) dari y/m/d */
+  const ser=(y,m,d)=>Date.UTC(y,m-1,d||1)/864e5+25569;
+  return{book,save,ref,col,ser}})();
+/* ===== Download Excel: Hutang PPh, BYMHD, Hutang Lain-lain — tata letak mengikuti file kertas kerja contoh ===== */
+const XLNF={th:'#,##0',hut:'#,##0_ ;[Red]\\-#,##0\\ ',par:'#,##0\\ ;\\(#,##0\\);0\\ ',acc:'#,##0\\ ;" ("#,##0\\);" -"#\\ ;@\\ '};
+const xlD=x=>XL.ser(x.y,x.m,x.d||1);
+const xlEndD=m=>{const d=new Date(Date.UTC(Y,m,0));return XL.ser(Y,m,d.getUTCDate())};
+const xlLab=(y,k)=>MNF[k-1].slice(0,3)+" '"+String(y).slice(2);
+const xlMon=k=>['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][k-1];
+function xlFile(kind){
+  try{
+    const m=st.m,nm=kind==='hut'?`Hutang_Pajak_GBU_${xlMon(m)}_${Y}.xlsx`:kind==='ymhd'?`Aging_GBU_By_YMHD_${xlMon(m)}_${String(Y).slice(2)}.xlsx`:`Hutang_lain_lain_GBU_${xlMon(m)}_${String(Y).slice(2)}.xlsx`;
+    const b=kind==='hut'?xlHut(m):kind==='ymhd'?xlYmh(m):xlHl(m);XL.save(b,nm);toast('Excel diunduh: '+esc(nm),4000)}
+  catch(e){console.error(e);toast('Gagal membuat Excel: '+esc(e.message),6000)}}
+
+/* ---------- Hutang PPh (format sheet "hut pph 23") ---------- */
+function xlHut(m){
+  const B=XL.book(),end=hpDn(Y,m+1,1)-1,F='Calibri';
+  const S=(o={})=>Object.assign({font:F,sz:10},o),bLR={l:'thin',r:'thin'},hd=(bd)=>S({b:1,h:'center',v:'center',bd});
+  const NM={k21:'PPh 21 Karyawan',n21:'PPh 21 Non Karyawan','23':'hut pph 23','25':'hut pph 25','42':'hut pph 4(2)','29':'hut pph 29'};
+  HPA.forEach(t=>{
+    const R=hpCalc(t,end),blocks=hpBlocks(t,end,R),gl=hpGL(t.a,end),rec=hpRec(t,end,R,gl);
+    const sh=B.sheet(NM[t.id]||t.n,{cols:[1.43,9.71,16.43,10.29,34.86,{w:30.71,hidden:1},14.14,17.43,13,32.57,13,13.57,4.29,13.86],freeze:{r:6},rh:15.6});
+    sh.set(0,1,'PT GLOBAL BITUMEN UTAMA',S());sh.set(1,1,'Hutang '+t.n,S({b:1}));
+    sh.set(2,1,'Periode :',S());sh.set(2,2,xlEndD(m),S({h:'left',nf:'[$-421]dd\\ mmmm\\ yyyy;@'}));
+    sh.set(3,1,'No Perk',S({h:'center'}));sh.set(3,2,+(t.a+'000'),S({h:'right',nf:XLNF.acc}));
+    const all={l:'thin',r:'thin',t:'thin',b:'thin'},top={l:'thin',r:'thin',t:'thin'},bot={l:'thin',r:'thin',b:'double'};
+    sh.set(4,1,'NO ARSIP',hd(top));[2,3,4,5,6].forEach(c=>sh.set(4,c,c===2?'CADANGAN':'',hd(all)));[7,8,9,10].forEach(c=>sh.set(4,c,c===7?'REALISASI':'',hd(all)));
+    sh.set(4,11,'Saldo Akhir',hd(top));sh.set(4,12,'Adj',hd(top));sh.set(4,13,'Saldo GL',hd(top));sh.merge(4,2,4,6);sh.merge(4,7,4,10);
+    ['PAJAK','No Jurnal','Tanggal','Keterangan','','Hutang (K)','No.Jurnal','Tanggal','Keterangan','Bayar (D)','','',''].forEach((v,i)=>sh.set(5,i+1,v,hd(i===0||i>9?bot:{l:'thin',r:'thin',t:'thin',b:'double'})));
+    let r=6;const body=(c,v,o={})=>sh.set(r,c,v,S(Object.assign({bd:bLR},o)));
+    const blank=()=>{for(let c=1;c<=13;c++)body(c,null);};
+    blank();r++;
+    blocks.forEach(bk=>{
+      blank();body(1,bk.lab,{b:1});r++;const r0=r;
+      bk.rows.forEach(x=>{blank();
+        if(x.c){body(2,x.c.vb,{h:'center'});body(3,xlD(x.c),{h:'center',nf:'[$-409]d\\-mmm\\-yy;@'});body(4,x.c.k);body(6,x.c.amt,{nf:XLNF.hut})}
+        if(x.d){body(7,x.d.vb,{h:'center'});body(8,xlD(x.d),{h:'center',nf:'[$-409]d\\-mmm\\-yy;@'});body(9,x.d.k);body(10,x.al,{nf:XLNF.hut})}
+        sh.f(r,11,`G${r+1}-K${r+1}`,(x.c?x.c.amt:0)-(x.d?x.al:0),S({bd:bLR,nf:XLNF.par}));r++});
+      const tb={l:'thin',r:'thin',t:'thin',b:'thin'};for(let c=1;c<=13;c++)body(c,null,{bd:tb});
+      body(4,'Jumlah '+bk.lab,{b:1,bd:tb});
+      sh.f(r,6,`SUM(G${r0+1}:G${r})`,bk.k,S({b:1,bd:tb,nf:XLNF.hut}));sh.f(r,10,`SUM(K${r0+1}:K${r})`,bk.dd,S({b:1,bd:tb,nf:XLNF.hut}));sh.f(r,11,`SUM(L${r0+1}:L${r})`,bk.k-bk.dd,S({b:1,bd:tb,nf:XLNF.par}));r++});
+    r++;
+    rec.forEach(([l,v,bb])=>{sh.set(r,4,l,S({b:bb?1:0}));sh.set(r,11,v,S({b:bb?1:0,nf:XLNF.par,bd:bb===2?{t:'thin',b:'double'}:null}));r++});
+  });
+  return B}
+
+/* ---------- BYMHD (format "Aging_GBU_By_YMHD") ---------- */
+function ymSumRows(m){const end=ymEnd(m);return YMA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;((HPD[Y]||{r:[]}).r).forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,ag:ymAging(a.id,end)}})}
+function xlYmh(m){
+  const B=XL.book(),G='Century Gothic',T='Trebuchet MS';
+  /* ringkasan */
+  {const S=(o={})=>Object.assign({font:G,sz:10},o),lr={l:'thin',r:'thin'},all={l:'thin',r:'thin',t:'thin',b:'thin'};
+   const sh=B.sheet(String(Y),{cols:[2.43,28.29,13.14,13.43,13.43,13.43,13.43,12.71,15.43,16,17,13.57],rh:15.95});
+   sh.set(0,1,`Januari - ${MNF[m-1].slice(0,3)} ${Y}`,S({b:1}));
+   ['PT GLOBAL BITUMEN UTAMA',null,'Saldo Awal','Debet','Kredit','Saldo Akhir',' < 1 bln','>1 bln sd <3 bln','>3 bln sd < 6 bln',' >6 bln sd <12 bln','> 12 bln'].forEach((v,i)=>sh.set(1,i+1,v,S({b:i<6?1:0,h:i?'center':null,bd:all})));
+   const blankRow=r=>{for(let c=1;c<=11;c++)sh.set(r,c,null,S({bd:lr,h:c===2?'center':null}))};
+   [2,3,4].forEach(blankRow);
+   const rows=ymSumRows(m),LB={'3131008':' By Ymhd Pegawai','3131003':' By Ymhd LPG Cikarang','3131013':' By Ymhd LPG Surabaya','3131007':' By Ymhd Ascur Cirebon','3131004':' By Ymhd Lain-Lain','3131014':' By Ymhd Ascur Tabung','3131002':' Fee Audit'};
+   rows.forEach((x,i)=>{const r=5+i;blankRow(r);sh.set(r,1,LB[x.a.id],S({bd:lr}));sh.set(r,3,Math.round(x.glS),S({bd:lr,nf:'#,##0'}));if(x.D)sh.set(r,4,Math.round(x.D),S({bd:lr,nf:'#,##0'}));if(x.K)sh.set(r,5,Math.round(x.K),S({bd:lr,nf:'#,##0'}));
+     sh.f(r,6,`D${r+1}-E${r+1}+F${r+1}`,Math.round(x.glE),S({bd:lr,nf:'#,##0'}));x.ag.forEach((v,j)=>{if(Math.round(v))sh.set(r,7+j,Math.round(v),S({bd:lr,nf:'#,##0'}))})});
+   blankRow(12);blankRow(13);
+   const T15=14,sum=c=>rows.reduce((s,x)=>s+c(x),0);
+   for(let c=1;c<=11;c++)sh.set(T15,c,null,S({b:1,bd:all,h:c===2?'center':null}));sh.set(T15,1,' Total Ascur & Bulk',S({b:1,bd:all}));
+   [['D',3,x=>x.glS],['E',4,x=>x.D],['F',5,x=>x.K],['G',6,x=>x.glE],...[0,1,2,3,4].map(j=>['HIJKL'[j],7+j,x=>x.ag[j]])].forEach(([L,c,fn])=>sh.f(T15,c,`SUM(${L}6:${L}12)`,Math.round(sum(fn)),S({b:1,bd:all,nf:'#,##0'})));
+   const agT=Math.round(rows.reduce((s,x)=>s+x.ag.reduce((q,v)=>q+v,0),0)),glS=Math.round(sum(x=>x.glS)),glE=Math.round(sum(x=>x.glE));
+   sh.f(16,3,'D15',glS,S({nf:'#,##0'}));sh.f(16,6,'G15',glE,S({nf:'#,##0'}));sh.f(16,11,'SUM(H15:L15)',agT,S({b:1,nf:'#,##0'}));
+   sh.set(17,2,'GL ',S({h:'center'}));sh.set(17,3,glS,S({nf:'#,##0'}));sh.set(17,6,glE,S({nf:'#,##0'}));sh.f(17,11,'L17-G18',agT-glE,S({nf:'#,##0'}));
+   sh.f(18,3,'D17-D18',0,S({nf:'#,##0',bd:{t:'thin',b:'medium'}}));sh.f(18,6,'G17-G18',0,S({nf:'#,##0',bd:{t:'thin',b:'medium'}}));
+   sh.set(19,3,xlLab(m>1?Y:Y-1,m>1?m-1:12),S({h:'center',fill:'FFFFFF00'}));sh.set(19,6,xlLab(Y,m),S({h:'center',fill:'FFFFFF00'}))}
+  const NM={'3131007':'by ymh dbyr asc ops','3131014':'By Ymh dbyr tbng','3131013':'By Ymh dbyr sby','3131003':'by ymh dbyr LPG (Bulk)','3131008':'by ymh dibyr_pegawai','3131004':'by ymhd lain lain','3131002':'fee akuntan'};
+  ['3131007','3131014','3131013','3131003','3131008','3131004','3131002'].forEach(id=>{const a=YMA.find(x=>x.id===id);if(a.f==='m')xlYmM(B,a,NM[id],m);else xlYmS(B,a,NM[id],m)});
+  return B}
+/* rincian format bulanan (Ascur, Tabung, Surabaya, LPG) */
+function xlYmM(B,a,name,m){
+  const T='Trebuchet MS',S=(o={})=>Object.assign({font:T,sz:10},o),lr={l:'thin',r:'thin'},all={l:'thin',r:'thin',t:'thin',b:'thin'};
+  const{pre,cur,resid,sal}=ymRows(a.id),ks=[...Array(m).keys()].map(i=>i+1),SC=k=>5+3*(k-1),L=XL.col;
+  const cols=[1.57,4.29,40.43,17.71,16.14];ks.forEach(()=>cols.push(15.86,14.29,14.71));
+  const sh=B.sheet(name,{cols,freeze:{r:8,c:3},tab:'FF92D050',rh:15.95});
+  sh.set(1,2,' PT GLOBAL BITUMEN UTAMA',S({b:1}));sh.set(2,2,' '+a.t,S({b:1}));sh.set(3,2,Y,S({b:1,h:'left'}));
+  /* judul kolom */
+  const hd=(o={})=>S(Object.assign({b:1,h:'center',v:'center',bd:all},o));
+  sh.set(5,1,'NO',hd());sh.set(6,1,null,hd());sh.set(7,1,null,hd());sh.merge(5,1,7,1);
+  sh.set(5,2,'KETERANGAN',hd());sh.set(6,2,null,hd());sh.set(7,2,null,hd());sh.merge(5,2,7,2);
+  sh.set(5,3,'CADANGAN',hd());sh.set(5,4,null,hd());sh.set(6,3,null,hd());sh.set(6,4,null,hd());sh.merge(5,3,6,4);sh.set(7,3,'NO. JURNAL',hd());sh.set(7,4,'NILAI',hd());
+  ks.forEach(k=>{const c=SC(k);sh.set(5,c,'REALISASI',hd());sh.set(5,c+1,null,hd());sh.set(5,c+2,null,hd());sh.merge(5,c,5,c+2);
+    sh.set(6,c,MNF[k-1],hd());sh.set(6,c+1,null,hd());sh.merge(6,c,6,c+1);sh.set(6,c+2,'SALDO\n'+MNF[k-1],hd({wrap:1}));sh.set(7,c+2,null,hd());sh.merge(6,c+2,7,c+2);
+    sh.set(7,c,'NO. JURNAL',hd());sh.set(7,c+1,'JUMLAH',hd())});
+  sh.h(6,30);
+  const last=4+3*m;let r=8;
+  const blank=(o={})=>{for(let c=1;c<=last;c++)sh.set(r,c,null,S(Object.assign({bd:lr},o)))};
+  blank({bd:{l:'thin',r:'thin',t:'thin'}});r++;
+  const totRows=[];
+  const item=(x,no)=>{blank();if(no)sh.set(r,1,no,S({bd:lr,h:'center'}));
+    const c0=x.c,dd=x.dd;sh.set(r,2,' '+(x.lab||(c0?c0.k:dd?dd.k:'')),S({bd:lr}));
+    if(c0){sh.set(r,3,c0.vb,S({bd:lr,h:'center'}));sh.set(r,4,Math.round(x.nil),S({bd:lr,nf:'#,##0'}))}else if(x.lab)sh.set(r,4,Math.round(x.nil),S({bd:lr,nf:'#,##0'}));
+    let prevRef=null,started=false;
+    ks.forEach(k=>{const c=SC(k),ps=x.pays.filter(p=>p.d.y===Y&&p.d.m===k),jm=ps.reduce((s,p)=>s+p.v,0);
+      if(ps.length){sh.set(r,c,ps.map(p=>p.d.vb).join(', '),S({bd:lr,h:'center'}));sh.set(r,c+1,Math.round(jm),S({bd:lr,nf:'#,##0'}))}
+      const v=x.lab?x.nil:sal(x,k);
+      if(v==null){return}
+      const fv=(started?x.__prev:(x.lab||c0?Math.round(x.nil):0))-Math.round(jm),cR=`${L(c+1)}${r+1}`;
+      const ok=Math.round(fv)===Math.round(v);
+      if(ok)sh.f(r,c+2,`${started?prevRef:'E'+(r+1)}-${cR}`,Math.round(v),S({bd:lr,nf:'#,##0'}));else sh.set(r,c+2,Math.round(v),S({bd:lr,nf:'#,##0'}));
+      x.__prev=Math.round(v);prevRef=`${L(c+2)}${r+1}`;started=true});
+    r++};
+  const total=(lab,r0,rs)=>{for(let c=1;c<=last;c++)sh.set(r,c,null,S({b:1,bd:{l:'thin',r:'thin',t:'thin'}}));sh.set(r,2,' '+lab,S({b:1,bd:{l:'thin',r:'thin',t:'thin'}}));
+    sh.f(r,4,`SUM(E${r0+1}:E${r})`,Math.round(rs.reduce((s,x)=>s+(x.lab||x.c?x.nil:0),0)),S({b:1,nf:'#,##0',bd:{l:'thin',r:'thin',t:'thin'}}));
+    const sv={};ks.forEach(k=>{const c=SC(k),j=rs.reduce((s,x)=>s+x.pays.filter(p=>p.d.y===Y&&p.d.m===k).reduce((q,p)=>q+p.v,0),0),v=rs.reduce((s,x)=>s+((x.lab?x.nil:sal(x,k))||0),0);
+      if(Math.round(j))sh.f(r,c+1,`SUM(${L(c+1)}${r0+1}:${L(c+1)}${r})`,Math.round(j),S({b:1,nf:'#,##0',bd:{l:'thin',r:'thin',t:'thin'}}));
+      sh.f(r,c+2,`SUM(${L(c+2)}${r0+1}:${L(c+2)}${r})`,Math.round(v),S({b:1,nf:'#,##0',bd:{l:'thin',r:'thin',t:'thin'}}));sv[k]=Math.round(v)});
+    totRows.push({r,sv});r++};
+  blank();sh.set(r,2,` Saldo awal ${Y}:`,S({b:1,bd:lr}));r++;
+  let r0=r,no=0;const rr={lab:`Sisa saldo sebelum ${Y} (tidak berpasangan)`,nil:resid,pays:[]};item(rr,null);pre.forEach(x=>item(x,++no));total(`Total saldo awal ${Y}`,r0,[rr,...pre]);
+  ks.forEach(k=>{const rs=cur.filter(x=>{const z=x.c||x.dd;return z.y===Y&&z.m===k});if(!rs.length)return;blank();r++;blank();sh.set(r,2,' '+MNF[k-1],S({b:1,bd:lr}));r++;r0=r;no=0;rs.forEach(x=>item(x,++no));total('TOTAL '+MNF[k-1].toUpperCase(),r0,rs)});
+  for(let c=1;c<=last;c++)sh.set(r,c,null,S({bd:{t:'thin'}}));
+  /* saldo rekapan / G/L / selisih per bulan */
+  ks.forEach(k=>{const c=SC(k)+2,rek=totRows.reduce((s,t)=>s+t.sv[k],0),gl=Math.round(hpGL(a.id,ymEnd(k)));
+    sh.set(1,c-1,' Saldo rekapan',S({nf:'#,##0'}));sh.f(1,c,totRows.map(t=>`${L(c)}${t.r+1}`).join('+'),rek,S({b:1,nf:'#,##0'}));
+    sh.set(2,c-1,' G/L',S({nf:'#,##0'}));sh.set(2,c,gl,S({b:1,nf:'#,##0'}));
+    sh.set(3,c-1,' Selisih',S({nf:'#,##0'}));sh.f(3,c,`${L(c)}2-${L(c)}3`,rek-gl,S({nf:'#,##0'}));
+    sh.set(4,c,xlLab(Y,k),S({h:'center'}))})}
+/* rincian format sederhana (Pegawai, Lain-lain, Fee Akuntan) */
+function xlYmS(B,a,name,m){
+  const T='Trebuchet MS',S=(o={})=>Object.assign({font:T,sz:10},o),lr={l:'thin',r:'thin'},all={l:'thin',r:'thin',t:'thin',b:'thin'},NP=XLNF.par;
+  const{pre,cur,resid,sal}=ymRows(a.id),end=ymEnd(m),rowsY=cur.filter(x=>(x.c||x.dd).dn<=end);
+  const sh=B.sheet(name,{cols:[3,3.57,40.29,17.71,18.29,17,14,15.29],freeze:{r:7},rh:15.95});
+  sh.set(1,1,' PT GLOBAL BITUMEN UTAMA',S({b:1,h:'left'}));sh.set(2,1,' '+a.t,S({b:1,h:'left'}));sh.set(3,1,' TAHUN '+Y,S({b:1,h:'left'}));
+  const hd=(o={})=>S(Object.assign({b:1,h:'center',v:'center',bd:all},o));
+  sh.set(5,1,'No',hd());sh.set(6,1,null,hd());sh.merge(5,1,6,1);sh.set(5,2,'Keterangan',hd());sh.set(6,2,null,hd());sh.merge(5,2,6,2);
+  sh.set(5,3,'Cadangan',hd());sh.set(5,4,null,hd());sh.merge(5,3,5,4);sh.set(5,5,'Realisasi',hd());sh.set(5,6,null,hd());sh.merge(5,5,5,6);
+  sh.set(5,7,'Saldo',hd({nf:NP}));sh.set(6,7,null,hd());sh.merge(5,7,6,7);sh.set(6,3,'No Jurnal',hd());sh.set(6,4,'Jumlah',hd({nf:NP}));sh.set(6,5,'No Jurnal',hd());sh.set(6,6,'Jumlah',hd({nf:NP}));
+  let r=7;const blank=(o)=>{for(let c=1;c<=7;c++)sh.set(r,c,null,S({bd:o||lr}))};
+  blank({l:'thin',r:'thin',t:'thin'});sh.set(r,2,` Saldo ${Y-1}:`,S({b:1,h:'left',bd:{l:'thin',r:'thin',t:'thin'}}));r++;const r0=r;
+  blank();sh.set(r,1,1,S({bd:lr,h:'center',nf:'#,##0'}));sh.set(r,2,' Sisa saldo',S({bd:lr}));sh.set(r,7,Math.round(resid),S({bd:lr,h:'right',nf:NP}));r++;
+  let no=1;
+  const item=x=>{blank();sh.set(r,1,++no,S({bd:lr,h:'center',nf:'#,##0'}));sh.set(r,2,' '+(x.c?x.c.k:x.dd.k),S({bd:lr}));
+    if(x.c){sh.set(r,3,x.c.vb,S({bd:lr,h:'center'}));sh.set(r,4,Math.round(x.nil),S({bd:lr,nf:NP}))}
+    const ps=x.pays.filter(p=>p.d.dn<=end),j=Math.round(ps.reduce((s,p)=>s+p.v,0));
+    if(ps.length){sh.set(r,5,ps.map(p=>p.d.vb).join(', '),S({bd:lr,h:'center'}));sh.set(r,6,j,S({bd:lr,h:'right',nf:NP}))}
+    const v=Math.round(sal(x,m)||0),fv=(x.c?Math.round(x.nil):0)-j;
+    if(fv===v)sh.f(r,7,`E${r+1}-G${r+1}`,v,S({bd:lr,h:'right',nf:NP}));else sh.set(r,7,v,S({bd:lr,h:'right',nf:NP}));r++};
+  pre.forEach(item);
+  blank();r++;blank();sh.set(r,2,' '+Y,S({b:1,bd:lr}));r++;rowsY.forEach(item);
+  blank();r++;for(let c=1;c<=7;c++)sh.set(r,c,null,S({bd:{t:'thin'}}));
+  const tot=Math.round(resid+pre.reduce((s,x)=>s+(sal(x,m)||0),0)+rowsY.reduce((s,x)=>s+(sal(x,m)||0),0)),gl=Math.round(hpGL(a.id,end)),sr=r;
+  sh.f(sr,7,`SUM(H${r0+1}:H${sr})`,tot,S({nf:NP}));sh.f(3,7,`H${sr+1}`,tot,S({h:'right',nf:NP}));
+  sh.set(sr+2,6,' G/L',S());sh.set(sr+2,7,gl,S({nf:NP}));sh.f(sr+3,7,`H${sr+3}-H${sr+1}`,gl-tot,S({nf:NP}));sh.set(sr+4,7,xlLab(Y,m),S({h:'center'}))}
+
+/* ---------- Hutang Lain-lain (format "Hutang_lain_lain_GBU") ---------- */
+function hlMonth(acc,m){
+  const M=hlAll(acc),mS=hpDn(Y,m,1),end=ymEnd(m),P0=hlPos(acc,ymEnd(m-1)),P1=hlPos(acc,end),rows=new Map();
+  const get=x=>{let o=rows.get(x);if(!o){o={x,E:0,I:0,J:0,dn:x.dn};rows.set(x,o)}return o};
+  P0.rows.forEach(r=>get(r.c||r.d).E+=r.v);P1.rows.forEach(r=>get(r.c||r.d).J+=r.v);
+  M.C.forEach(c=>{if(c.dn>=mS&&c.dn<=end)get(c).I+=c.amt});
+  const out=[...rows.values()].map(o=>{o.H=o.E+o.I-o.J;o.cr=M.C.includes(o.x);o.pays=o.cr?M.D.filter(d=>d.dn>=mS&&d.dn<=end&&d.por.some(([c])=>c===o.x)):(o.x.dn>=mS&&o.x.dn<=end?[o.x]:[]);o.ag=Math.abs(o.J)>0.5?P1.bk(o.dn):-1;return o}).filter(o=>Math.abs(o.E)>0.5||Math.abs(o.J)>0.5||Math.abs(o.I)>0.5||Math.abs(o.H)>0.5).sort((a,b)=>a.dn-b.dn);
+  return{rows:out,O0:P0.O,O1:P1.O,y1:P1.y1,gl0:hpGL(acc,ymEnd(m-1)),gl1:hpGL(acc,end)}}
+function xlHl(m){
+  const B=XL.book();
+  xlHlAsc(B,m);
+  [['3241005','Hutang Lain LPG','Total LPG'],['3241006','Hutang Lain Tabung ','Total Tabung']].forEach(([id,nm,tl])=>xlHlSimple(B,id,nm,tl,m));
+  return B}
+function xlHlSimple(B,acc,name,tl,m){
+  const G='Century Gothic',S=(o={})=>Object.assign({font:G,sz:10,nf:'#,##0'},o),lr={l:'thin',r:'thin'},all={l:'thin',r:'thin',t:'thin',b:'thin'};
+  const H=hlMonth(acc,m),sh=B.sheet(name,{cols:[2.43,32.43,13.14,13.43,13.43,13.43,13.43,13.43,12.57,16,17,13.43],freeze:{r:2,c:2},rh:13.5});
+  sh.set(0,1,`${MNF[m-1]} ${Y}`,S({b:1}));
+  ['PT GLOBAL BITUMEN UTAMA',null,'Saldo Awal','Debet','Kredit','Saldo Akhir',' < 1 bln','>1 bln sd <3 bln','>3 bln sd < 6 bln',' >6 bln sd <12 bln','> 12 bln'].forEach((v,i)=>sh.set(1,i+1,v,S({b:i<6?1:0,h:i?'center':null,bd:all,nf:i===1?'dd/mm/yyyy;@':'#,##0'})));
+  let r=2;const blank=()=>{for(let c=1;c<=11;c++)sh.set(r,c,null,S({bd:lr,h:c===2?'center':null}))};
+  blank();r++;blank();r++;blank();sh.set(r,1,' Hutang Lain-lain',S({u:1,bd:lr}));r++;const r0=r;
+  const line=(lab,dt,E,Hd,I,J,agi)=>{blank();sh.set(r,1,' '+lab,S({bd:lr}));if(dt!=null)sh.set(r,2,dt,S({bd:lr,h:'center',nf:'dd/mm/yyyy;@'}));
+    if(Math.round(E))sh.set(r,3,Math.round(E),S({bd:lr}));if(Math.round(Hd))sh.set(r,4,Math.round(Hd),S({bd:lr}));if(Math.round(I))sh.set(r,5,Math.round(I),S({bd:lr}));
+    sh.f(r,6,`D${r+1}-E${r+1}+F${r+1}`,Math.round(E)-Math.round(Hd)+Math.round(I),S({bd:lr}));if(agi>=0&&Math.round(J))sh.set(r,7+agi,Math.round(J),S({bd:lr}));r++};
+  line(`Saldo sebelum ${H.y1}`,null,H.O0,H.O0-H.O1,0,H.O1,4);
+  let yr=0;H.rows.forEach(o=>{const x=o.x;if(x.y!==yr){yr=x.y;blank();r++;blank();sh.set(r,1,' '+yr,S({b:1,bd:lr}));r++}
+    line(x.k,xlD(x),o.E,o.H,o.I,o.J,o.ag)});
+  blank();r++;
+  const tr=r,sum=f=>Math.round(f);
+  for(let c=1;c<=11;c++)sh.set(tr,c,null,S({b:1,bd:all,h:c===2?'center':null}));sh.set(tr,1,' '+tl,S({b:1,bd:all}));
+  const tot=k=>Math.round([...H.rows.map(o=>o[k])].reduce((s,v)=>s+Math.round(v),0)+(k==='E'?Math.round(H.O0):k==='H'?Math.round(H.O0)-Math.round(H.O1):k==='J'?Math.round(H.O1):0));
+  const agT=[0,1,2,3,4].map(j=>H.rows.filter(o=>o.ag===j).reduce((s,o)=>s+Math.round(o.J),0)+(j===4?Math.round(H.O1):0));
+  const L=XL.col;[[3,tot('E')],[4,tot('H')],[5,tot('I')],[6,tot('E')-tot('H')+tot('I')],...agT.map((v,j)=>[7+j,v])].forEach(([c,v])=>sh.f(tr,c,`SUM(${L(c)}${r0+1}:${L(c)}${tr})`,v,S({b:1,bd:all})));
+  const gT=tot('E')-tot('H')+tot('I'),aT=agT.reduce((s,v)=>s+v,0),gl0=sum(H.gl0),gl1=sum(H.gl1);
+  r=tr+2;sh.f(r,3,`D${tr+1}`,tot('E'),S());sh.f(r,6,`G${tr+1}`,gT,S());sh.f(r,11,`SUM(H${tr+1}:L${tr+1})`,aT,S({b:1}));
+  r++;sh.set(r,2,'GL',S({h:'center'}));sh.set(r,3,gl0,S());sh.set(r,6,gl1,S());sh.f(r,11,`L${r}-G${r+1}`,aT-gl1,S());
+  r++;sh.f(r,3,`D${r-1}-D${r}`,tot('E')-gl0,S({bd:{t:'thin',b:'double'}}));sh.f(r,6,`G${r-1}-G${r}`,gT-gl1,S({bd:{t:'thin',b:'double'}}));
+  r++;sh.set(r,3,m>1?`${MNF[m-2]} ${Y}`:`Desember ${Y-1}`,S({h:'center'}));sh.set(r,6,`${MNF[m-1]} ${Y}`,S({h:'center'}))}
+function xlHlAsc(B,m){
+  const A='Arial',NA=XLNF.acc,S=(o={})=>Object.assign({font:A,sz:10,nf:NA},o),lr={l:'thin',r:'thin'};
+  const a=HLA[0],H=hlMonth(a.id,m),sh=B.sheet('Hutang Lain Ascur',{cols:[1.29,11.43,35,46.29,20.14,22,21.14,15,16.29,20.29,22,20.86,19.86,19.86,19.86,20,10],freeze:{r:6,c:4},zoom:80,rh:15.6});
+  sh.set(0,1,'PT GLOBAL BITUMEN UTAMA',S());sh.set(1,1,a.t,S({nf:'General'}));sh.set(2,1,'Periode',S({font:'Tahoma',sz:8,b:1}));sh.set(2,2,xlEndD(m),S({b:1,u:1,h:'center',nf:'[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy'}));
+  [['30-90',11],['90-180',12],['180-365',13],['> 365',14]].forEach(([v,c])=>sh.set(3,c,v,S({h:'center'})));
+  const t3={l:'thin',r:'thin',t:'thin'},al={l:'thin',r:'thin',t:'thin',b:'thin'},bd2={l:'thin',r:'thin',b:'double'};
+  ['NO','','NAMA CUSTOMER','','ALOKASI','','','','SALDO AKHIR','Umur Hutang ','','','',''].forEach((v,i)=>sh.set(4,i+1,v,S({h:'center',bd:i>=4&&i<=7||i>=9?al:t3})));sh.merge(4,5,4,8);sh.merge(4,10,4,14);
+  ['TANGGAL','No. Register','','SALDO','TANGGAL TRANSAKSI','Keterangan (No.BTU)','DEBET','KREDIT','GL','0 – 1 bulan','>1 bln sd <3 bln','>3 bln sd <6 bln','>6 bln sd <12 bln','>12 bln'].forEach((v,i)=>sh.set(5,i+1,v,S({h:'center',bd:bd2})));
+  let r=6;const blank=()=>{for(let c=1;c<=14;c++)sh.set(r,c,null,S({bd:lr}))};const r0=r;
+  const line=(dt,vb,lab,E,pays,Hd,I,J,agi)=>{blank();if(dt!=null)sh.set(r,1,dt,S({bd:lr,h:'center',nf:'dd/mm/yy;@'}));if(vb)sh.set(r,2,vb,S({bd:lr,h:'center'}));sh.set(r,3,lab,S({bd:lr,nf:'General'}));
+    if(Math.round(E))sh.set(r,4,Math.round(E),S({bd:lr}));
+    if(pays&&pays.length){if(pays.length===1)sh.set(r,5,xlD(pays[0]),S({bd:lr,h:'center',nf:'d-mmm-yy'}));else sh.set(r,5,pays.map(d=>`${String(d.d||1).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${String(d.y).slice(2)}`).join(', '),S({bd:lr,h:'center'}));sh.set(r,6,pays.map(d=>d.vb).join(', '),S({bd:lr,h:'center'}))}
+    if(Math.round(Hd))sh.set(r,7,Math.round(Hd),S({bd:lr,nf:'#,##0'}));if(Math.round(I))sh.set(r,8,Math.round(I),S({bd:lr,nf:'#,##0'}));
+    sh.f(r,9,`E${r+1}-H${r+1}+I${r+1}`,Math.round(E)-Math.round(Hd)+Math.round(I),S({bd:lr,nf:'#,##0'}));
+    for(let j=0;j<5;j++)sh.set(r,10+j,j===agi?Math.round(J):0,S({bd:lr,nf:'#,##0'}));r++};
+  line(null,null,`Saldo sebelum ${H.y1} (per ledger, setelah pelunasan ${H.y1})`,H.O0,null,H.O0-H.O1,0,H.O1,4);
+  let yr=0;H.rows.forEach(o=>{const x=o.x;if(x.y!==yr){yr=x.y;blank();sh.set(r,2,' '+yr,S({u:1,bd:lr,nf:'General'}));r++}
+    line(xlD(x),x.vb,x.k,o.E,o.pays,o.H,o.I,o.J,o.ag)});
+  blank();r++;
+  const L=XL.col,tr=r,tb={l:'thin',r:'thin',t:'thin',b:'thin'};
+  const vals={4:Math.round(H.O0)+H.rows.reduce((s,o)=>s+Math.round(o.E),0),7:Math.round(H.O0)-Math.round(H.O1)+H.rows.reduce((s,o)=>s+Math.round(o.H),0),8:H.rows.reduce((s,o)=>s+Math.round(o.I),0)};
+  vals[9]=vals[4]-vals[7]+vals[8];for(let j=0;j<5;j++)vals[10+j]=H.rows.filter(o=>o.ag===j).reduce((s,o)=>s+Math.round(o.J),0)+(j===4?Math.round(H.O1):0);
+  for(let c=1;c<=14;c++)sh.set(tr,c,null,S({b:1,bd:tb}));sh.set(tr,2,'SUB TOTAL',S({b:1,bd:tb,nf:'General'}));
+  [4,7,8,9,10,11,12,13,14].forEach(c=>sh.f(tr,c,`SUM(${L(c)}${r0+1}:${L(c)}${tr})`,vals[c],S({b:1,bd:tb})));
+  r=tr+2;const d6={l:'thin',r:'thin',t:'double',b:'double'};for(let c=1;c<=14;c++)sh.set(r,c,null,S({b:1,bd:d6}));sh.set(r,2,'TOTAL HUTANG LAIN-LAIN ASCUR',S({b:1,bd:d6}));
+  [9,10,11,12,13,14].forEach(c=>sh.f(r,c,`${L(c)}${tr+1}`,vals[c],S({b:1,bd:d6})));const aT=[10,11,12,13,14].reduce((s,c)=>s+vals[c],0);
+  sh.f(r,15,`SUM(K${r+1}:O${r+1})`,aT,S({b:1}));sh.f(r,16,`P${r+1}-J${r+1}`,aT-vals[9],S());
+  const gr=r+1,gl0=Math.round(H.gl0),gl1=Math.round(H.gl1);for(let c=1;c<=14;c++)sh.set(gr,c,null,S({bd:{l:'thin',r:'thin',b:'thin'}}));sh.set(gr,2,'GL ',S({b:1,bd:{l:'thin',r:'thin',b:'thin'}}));
+  sh.set(gr,4,gl0,S({b:1,nf:'_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)',bd:{r:'thin',b:'thin'}}));sh.set(gr,9,gl1,S({b:1,nf:'_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)',bd:{r:'thin',b:'thin'}}));
+  sh.set(gr+1,2,'SELISIH ',S());sh.f(gr+1,4,`E${tr+1}-E${gr+1}`,vals[4]-gl0,S());sh.f(gr+1,9,`J${tr+1}-J${gr+1}`,vals[9]-gl1,S())}
 /* ===== Cocokkan saldo kas kecil dengan rekap kasir (per tanggal, dari baris kas/bank di ledger) ===== */
 let RK={a:'',dt:'',v:''};
 const rkDn=(m,d)=>m*40+d;
@@ -1751,7 +2041,7 @@ function mvOpen(kind){
 
 /* ============ Kertas Kerja: kerangka split view (sidebar kiri + isi kanan) ============ */
 function kkShell(cur,body){
-  const it=WORK.map(k=>{const p=PAGES.find(x=>x[0]===k);const nb=k==='ledger'?((skNow()||{}).open||0):0;return`<button class="kki${k===cur?' on':''}" data-page="${k}" title="${p[1]}${nb?' · '+nb+' jurnal perlu dicek':''}" ${k===cur?'aria-current="page"':''}><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p[2]}</svg><span>${p[1]}</span>${nb?`<i class="kbadge">${nb}</i>`:''}</button>`}).join('');
+  const it=WORK.map(k=>{const p=PAGES.find(x=>x[0]===k);const nb=k==='ledger'?((skNow()||{}).open||0)+((skNow('b')||{}).open||0):0;return`<button class="kki${k===cur?' on':''}" data-page="${k}" title="${p[1]}${nb?' · '+nb+' jurnal perlu dicek':''}" ${k===cur?'aria-current="page"':''}><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p[2]}</svg><span>${p[1]}</span>${nb?`<i class="kbadge">${nb}</i>`:''}</button>`}).join('');
   return`<div class="kk${st.kkc?' col':''}"><aside class="kks" aria-label="Menu kertas kerja">
     <div class="kkt"><button class="kkb" data-page="back" title="Kembali ke ${(PAGES.find(p=>p[0]===(st.main||'sum'))||PAGES[0])[1].replace('{Y}',Y).replace('{PY}',PY)}"><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Kembali</span></button>
     <button class="kkc" data-kkc="1" aria-expanded="${!st.kkc}" title="Kecilkan / lebarkan menu"><svg class="kic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
@@ -1792,13 +2082,22 @@ const SKS={60601403:'403 · Ascur',60601404:'404 · LPG Bulk',60601407:'407 · T
 const skName=c=>c==null?'Kantor Pusat / konsolidasi':SKS[c]||String(c).padStart(9,'0');
 const SKRULE=[['KK ASCUR',0],['KK LPG · SB KK LPG',1],['TB KK LPG',2],['CNG KK LPG',4],['KBJ KK LPG',3]];
 function kkExp(k){k=String(k||'').toUpperCase().replace(/\s+/g,' ');if(/\bKK ASC(UR)?\b/.test(k))return 0;const i=k.search(/\bKK LPG\b/);if(i<0)return null;const pre=k.slice(0,i);return/\bTB\b/.test(pre)?2:/\bKBJ\b/.test(pre)?3:/\bCNG\b/.test(pre)?4:1}
+/* jurnal bank: seksi seharusnya dibaca dari kata penanda unit di keterangan */
+const SKRULEB=[['KBJ · KB JERUK',3],['CNG',4],['TB · TABUNG',2],['ASCUR · CRB · CIREBON',0],['LPG · BULK',1]];
+function bkExp(k){k=' '+String(k||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';if(/ (KBJ|KEBON JERUK|KB JERUK|KB JERU|KBN JERUK) /.test(k))return 3;if(/ CNG /.test(k))return 4;if(/ (TB|TABUNG|TBG) /.test(k))return 2;if(/ (ASCUR|ASC|CRB|CIREBON) /.test(k))return 0;if(/ (LPG|BULK) /.test(k))return 1;return null}
+const isBankAc=a=>a.startsWith('1217')||a==='3121002';
 function jvLines(o){return[...o.r.map(r=>({m:r[0],d:r[1],sk:r[2]<5?SKC[r[2]]:null,a:r[3],vb:r[4],ki:r[5],v:r[6],s:r[7],sr:r[8]??(r[2]<5?SKC[r[2]]:null)})),...(o.x||[]).map(r=>({m:r[0],d:r[1],sk:r[2],a:r[3],vb:r[4],ki:r[5],v:r[6],s:r[7],sr:r[2]}))]}
-function skCheck(J,y){
+function skCheck(J,y,md){
   const o=J&&J[y];if(!o)return null;const L=jvLines(o),ket=x=>o.k[x.ki]||'',isR=x=>/REKLAS/i.test(ket(x));
+  if(md==='b'){const BV=new Set();(KLD[y]?KLD[y].r:[]).forEach(r=>{if(isBankAc(r[2]))BV.add(r[3])});L.forEach(x=>{if(isBankAc(x.a))BV.add(x.vb)});
+    const F=[];L.forEach((x,i)=>{if(x.sk==null||!'56'.includes(x.a[0])||isR(x)||!BV.has(x.vb))return;const k=ket(x);if(kkExp(k)!=null)return;const e=bkExp(k);if(e==null)return;if(x.sk!==SKC[e])F.push(Object.assign({},x,{i,e:SKC[e],ket:k}))});
+    return skFix(L,F,isR)}
   /* label voucher dari baris lawan (kas kecil / bank / Biaya YMH Dibayar), dipakai bila keterangan baris biaya kurang lengkap */
   const VL={};L.forEach(x=>{if(x.v>=0||!/^(1111|1217|3131)/.test(x.a))return;const e=kkExp(ket(x));if(e==null)return;VL[x.vb]=VL[x.vb]==null||VL[x.vb]===e?e:-1});
   /* dianggap benar bila seksi cocok dengan label baris itu ATAU label sumber dananya (kas kecil / YMH yang dikredit) */
   const F=[];L.forEach((x,i)=>{if(x.sk==null||!'56'.includes(x.a[0])||isR(x))return;const e=kkExp(ket(x));if(e==null)return;const ev=VL[x.vb]!=null&&VL[x.vb]>=0?VL[x.vb]:e;if(x.sk!==SKC[e]&&x.sk!==SKC[ev])F.push(Object.assign(x,{i,e:SKC[ev===e?e:ev],ket:ket(x)}))});
+  return skFix(L,F,isR)}
+function skFix(L,F,isR){
   F.sort((a,b)=>a.m-b.m||a.d-b.d);const used=new Set(),out=[];
   F.forEach(f=>{if(used.has(f.i))return;used.add(f.i);
     let p=L.findIndex((q,j)=>!used.has(j)&&q.a===f.a&&q.sk===f.sk&&Math.abs(q.v+f.v)<1);
@@ -1812,21 +2111,21 @@ function skCheck(J,y){
 function ymhInfo(Yv,vb){const out=[];[Yv,Yv+1].forEach(()=>{});const o=JR[Yv];if(!o)return out;
   const all=[...[Yv,Yv+1].flatMap(y=>JR[y]?jvLines(JR[y]).filter(x=>x.a.startsWith('3131')).map(x=>({...x,y})):[])];
   all.filter(x=>x.vb===vb&&x.y===Yv&&x.v<0).forEach(c=>{const r=all.find(d=>d.a===c.a&&d.v>0&&Math.abs(d.v+c.v)<1&&(d.y>c.y||d.m>c.m||(d.m===c.m&&d.d>=c.d)));out.push({c,r,nm:jrName(c.a)})});return out}
-let SKCACHE=null;const skNow=()=>{const k=Y+'|'+(JR[Y]?JR[Y].r.length+'|'+(JR[Y].x||[]).length:0);if(!SKCACHE||SKCACHE.k!==k)SKCACHE={k,v:skCheck(JR,Y)};return SKCACHE.v};
+const SKCACHE={};const skNow=md=>{md=md||'k';const k=Y+'|'+(JR[Y]?JR[Y].r.length+'|'+(JR[Y].x||[]).length:0);if(!SKCACHE[md]||SKCACHE[md].k!==k)SKCACHE[md]={k,v:skCheck(JR,Y,md)};return SKCACHE[md].v};
 let SKY=0;
-function skCard(){
-  const yy=SKY&&JR[SKY]?SKY:Y,C=yy===Y?skNow():skCheck(JR,yy);if(!C)return'';const CP=JR[PY]&&yy===Y?skCheck(JR,PY):null;const T={open:'<span class="stt no">Perlu dicek</span>',acct:'<span class="stt part">Reklas perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
-  const rules=`<div class="skr">${SKRULE.map(([k,u])=>`<span><b>${k}</b> → ${String(SKC[u]).slice(-3)}</span>`).join('')}</div>`;
-  const head=(JR[PY]&&!PRINT?`<div class="skyr">${segB('data-sky',[[String(Y),String(Y)],[String(PY),String(PY)]],String(yy))}${CP&&CP.open?`<span class="bad sm">${PY}: ${nf(CP.open)} jurnal perlu dicek</span>`:''}</div>`:'')+(C.open?`<div class="sknote bad"><b>⚠ Ada ${nf(C.open)} jurnal kas kecil yang diduga salah masuk No. Seksi.</b> Mohon dicek kembali apakah jurnal tersebut sudah benar, lalu buat jurnal reklas bila memang salah.</div>`:`<div class="sknote good"><b>✓ Semua jurnal kas kecil ${yy} sudah masuk No. Seksi yang sesuai</b>${C.ok?` (${nf(C.ok)} jurnal yang sempat salah sudah dikoreksi dengan jurnal balik/reklas)`:''}.</div>`);
+function skCard(md){
+  const B=md==='b',W=B?'bank':'kas kecil',yy=SKY&&JR[SKY]?SKY:Y,C=yy===Y?skNow(md):skCheck(JR,yy,md);if(!C)return'';const CP=JR[PY]&&yy===Y?skCheck(JR,PY,md):null;const T={open:'<span class="stt no">Perlu dicek</span>',acct:'<span class="stt part">Reklas perlu dicek</span>',ok:'<span class="stt ok">Sudah dikoreksi</span>'};
+  const rules=`<div class="skr">${(B?SKRULEB:SKRULE).map(([k,u])=>`<span><b>${k}</b> → ${String(SKC[u]).slice(-3)}</span>`).join('')}</div>`;
+  const head=(JR[PY]&&!PRINT?`<div class="skyr">${segB('data-sky',[[String(Y),String(Y)],[String(PY),String(PY)]],String(yy))}${CP&&CP.open?`<span class="bad sm">${PY}: ${nf(CP.open)} jurnal perlu dicek</span>`:''}</div>`:'')+(C.open?`<div class="sknote bad"><b>⚠ Ada ${nf(C.open)} jurnal ${W} yang diduga salah masuk No. Seksi.</b> Mohon dicek kembali apakah jurnal tersebut sudah benar, lalu buat jurnal reklas bila memang salah.</div>`:`<div class="sknote good"><b>✓ Semua jurnal ${W} ${yy} ${B?'yang keterangannya menyebut unit ':''}sudah masuk No. Seksi yang sesuai</b>${C.ok?` (${nf(C.ok)} jurnal yang sempat salah sudah dikoreksi dengan jurnal balik/reklas)`:''}.</div>`);
   const rows=C.items.map(x=>`<tr class="clk" data-lgv="${esc(x.vb)}" data-lga2="${x.a}" data-lgy="${yy}"><td class="mut">${x.d?String(x.d).padStart(2,'0'):'–'} ${MN[x.m-1]} ${String(yy).slice(2)}</td><td class="mono">${esc(x.vb)}</td><td><span class="mono">${x.a}</span><div class="mut sm">${esc(jrName(x.a))}</div></td><td class="wr sm">${esc(x.ket)}</td><td><b class="bad">${skName(x.sk)}</b></td><td>${skName(x.e)}</td><td class="n">${fmo(Math.abs(x.v))}${x.v<0?' (K)':''}</td><td>${T[x.st]}<div class="mut sm">${x.st==='ok'?'dibalik: '+esc(x.by):x.st==='acct'?'reklas '+esc(x.by)+' memakai akun '+x.pa+' (bukan '+x.a+')':'belum ada koreksi'}${(()=>{const Y2=ymhInfo(yy,x.vb);return Y2.length?'<br>dicadangkan '+fr(-Y2[0].c.v)+' · '+(Y2[0].r?'realisasi '+esc(Y2[0].r.vb)+' ('+(Y2[0].r.d?String(Y2[0].r.d).padStart(2,'0')+' ':'')+MN[Y2[0].r.m-1]+')':'belum direalisasi'):''})()}</div></td></tr>`).join('');
-  return card('c12','Pemeriksaan No. Seksi · Kas Kecil',`Jan–Des ${yy} · semua unit · dicek otomatis dari keterangan jurnal${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
+  return card('c12','Pemeriksaan No. Seksi · '+(B?'Bank':'Kas Kecil'),`Jan–Des ${yy} · ${B?'jurnal yang dibayar lewat rekening bank (1217xxx & BCA 689 PRK)':'semua unit'} · dicek otomatis dari keterangan jurnal${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
     head+(C.items.length?`<div class="tw"><table class="tbl"><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Akun</th><th>Keterangan</th><th>Tercatat di</th><th>Seharusnya</th><th class="n">Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+
-    `<div class="note">Aturan dibaca dari kata di keterangan jurnal. "Sudah dikoreksi" = ada jurnal dengan akun, seksi & nilai yang sama tetapi berlawanan (jurnal balik/reklas). (K) = kredit.</div>`)}
+    `<div class="note">${B?'Aturan: kata di keterangan → seksi: '+SKRULEB.map(([k,u])=>k+' → '+String(SKC[u]).slice(-3)).join(' · ')+'. Jurnal bank yang keterangannya tidak menyebut unit tidak diperiksa; jurnal berlabel KK sudah dicek di kartu Kas Kecil. ':'Aturan dibaca dari kata di keterangan jurnal. '}"Sudah dikoreksi" = ada jurnal dengan akun, seksi & nilai yang sama tetapi berlawanan (jurnal balik/reklas). (K) = kredit.</div>`)}
 const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function vbOpen(vb,acc,yr){
   const Yv=yr&&JR[yr]?+yr:Y,o=JR[Yv];if(!o)return;const L0=jvLines(o).filter(x=>x.vb===vb);[KLD[Yv],HPD[Yv]].forEach(kq=>{if(kq)kq.r.forEach(r=>{if(r[3]===vb&&!L0.some(x=>x.a===r[2]&&Math.abs(x.v-r[5])<0.5))L0.push({m:r[0],d:r[1],sk:60000000,sr:60000000,a:r[2],vb,ki:-1,kt:kq.k[r[4]],v:r[5],s:r[6]})})});const L=L0.sort((a,b)=>a.a.localeCompare(b.a)||a.m-b.m||a.d-b.d);if(!L.length)return;
   const D=L.reduce((s,x)=>s+Math.max(0,x.v),0),K=L.reduce((s,x)=>s+Math.max(0,-x.v),0),tg=[...new Set(L.map(x=>(x.d?String(x.d).padStart(2,'0')+' ':'')+MNF[x.m-1]+' '+Yv))].join(', ');
-  const bad=new Set(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items.filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
+  const bad=new Set([...(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items),...(((Yv===Y?skNow('b'):skCheck(JR,Yv,'b'))||{items:[]}).items)].filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
   xOpen('Jurnal · No. Bukti',esc(vb),`${tg} · ${nf(L.length)} baris · debit ${rp(D)} · kredit ${rp(K)}${Math.abs(D-K)<1?' · ✓ seimbang':' · selisih '+rp(D-K)}`,
    `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="lgxhint">← Geser tabel ke kanan untuk melihat trans_deb, trans_kre &amp; saldo. Kolom no_perk tetap terlihat.</div><div class="tw"><table class="tbl jvt lgx"><thead><tr><th>no_bukti</th><th>tgl_trans</th><th>no_perk</th><th>seksi</th><th>nama_perk</th><th>keterangan</th><th class="n">trans_deb</th><th class="n">trans_kre</th><th class="n">saldo</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp((x.kt??o.k[x.ki])):null,sg=v=>(v<0?'-':'')+fr(Math.abs(v));return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td data-l="no_bukti" class="mono">${esc(vb)}</td><td data-l="tgl_trans" class="mono">${x.d?String(x.d).padStart(2,'0'):'  '}-${MEN[x.m-1]}-${String(Yv).slice(2)}</td><td data-l="no_perk" class="mono">${x.a}</td><td data-l="seksi" class="mono">${x.sr!=null?String(x.sr).padStart(9,'0'):''}${w?`<div class="bad sm">⚠ seharusnya ${String(SKC[e]).padStart(9,'0')} (${skName(SKC[e])})</div>`:''}</td><td data-l="nama_perk" class="pre">${esc(JRN0[Yv]?.[x.a]??jrName(x.a).toUpperCase())}</td><td data-l="keterangan" class="wr">${esc((x.kt??o.k[x.ki])||'')}</td><td data-l="trans_deb" class="n">${fr(Math.max(0,x.v))}</td><td data-l="trans_kre" class="n">${fr(Math.max(0,-x.v))}</td><td data-l="saldo" class="n">${x.s!=null?sg(x.s):'<span class="mut">–</span>'}</td></tr>`}).join('')}
    <tr class="tot"><td colspan="6">Total</td><td data-l="trans_deb" class="n">${fr(D)}</td><td data-l="trans_kre" class="n">${fr(K)}</td><td></td></tr></tbody></table></div>
@@ -1858,7 +2157,7 @@ function pLedger(){
    kpi({cls:'c3',label:'Total Debit',per,value:rp(deb),sub:'pembebanan biaya',acc:'var(--s1)',exact:deb})+
    kpi({cls:'c3',label:'Total Kredit',per,value:rp(kre),sub:'koreksi / pengurang biaya',acc:'var(--s4)',exact:kre})+
    kpi({cls:'c3',label:'Biaya Terbesar',per,value:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?b.l:'–'})(),sub:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?rp(b.v)+' · '+pc(div(b.v,net))+' dari total':''})(),acc:'var(--s3)'})+`</div>`;
-  h+=`<div class="grid fade">`+skCard()+`</div>`;
+  h+=`<div class="grid fade">`+skCard()+skCard('b')+`</div>`;
   h+=`<div class="grid fade">`+card('c12','Buku Besar Biaya',`Rp${PRINT?' penuh':''} · ${per} · ${UL()}${PRINT?'':' · klik baris untuk melihat jurnal lengkapnya'}`,
     (PRINT?'':`<div class="jtool"><input id="lgq" type="search" placeholder="Cari kode akun, nama akun, no. bukti, keterangan…" value="${esc(LG.q)}"><select id="lgc"><option value="">Semua kategori</option>${LGC.map(([k,l])=>`<option value="${k}" ${LG.cat===k?'selected':''}>${l}</option>`).join('')}</select>${segB('data-lgw',[['g','Per akun & seksi'],['f','Semua baris']],LG.view)}${segB('data-lgs',[['d',LG.view==='g'?'Urut akun':'Tanggal'],['v','Terbesar']],LG.sort)}${LG.view==='g'?`<span class="lgxb"><button type="button" class="btn sm" data-lgx="all">Buka semua</button><button type="button" class="btn sm" data-lgx="none">Tutup semua</button></span>`:''}</div>`)+`<div id="lgt">${lgTable()}</div>`)+`</div>`;
   return h}
@@ -1969,7 +2268,9 @@ document.addEventListener('click',e=>{const t=e.target;
   const sky=t.closest('[data-sky]');if(sky){SKY=+sky.dataset.sky;render();return}
   const lgacc=t.closest('[data-lgacc]');if(lgacc){xClose();jrOpen(jrKey(lgacc.dataset.lgacc),{per:LG.per});return}
   const af=t.closest('[data-afilter]');if(af){AV.f=af.dataset.afilter;AV.lim=20;const el=document.getElementById('avt');if(el){el.innerHTML=avTable();el.scrollIntoView({behavior:'smooth',block:'start'})}return}
-  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl],[data-lgw],[data-lgx],[data-hpt],[data-ymt],[data-hlt]');if(!b)return;
+  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl],[data-lgw],[data-lgx],[data-hpt],[data-ymt],[data-hlt],[data-xls],[data-xprint]');if(!b)return;
+  if(b.dataset.xls){xlFile(b.dataset.xls);return}
+  if(b.hasAttribute('data-xprint')){doPrint('this');return}
   if(b.dataset.hlt){HL.t=b.dataset.hlt;render();scrollTo(0,0);return}
   if(b.dataset.ymt){YM.t=b.dataset.ymt;render();scrollTo(0,0);return}
   if(b.dataset.hpt){HP.t=b.dataset.hpt;render();return}
@@ -2697,7 +2998,7 @@ function logoutAsk(){
   xOpen('Akun','Keluar dari dashboard?',CLOUD.email?'Masuk sebagai '+esc(CLOUD.email):'',
    `<p class="note">${master?'Dashboard akan dikunci. Untuk membukanya lagi, masukkan ID dan kode update.':'Data di perangkat ini akan dihapus. Untuk membuka dashboard lagi, Anda perlu memasukkan ID dan kode akses.'}</p>
     <div class="oact"><button class="btn primary" id="oYes">Keluar</button><button class="btn" data-xx>Batal</button></div>`);
-  document.getElementById('oYes').onclick=async()=>{xClose();remForget();
+  document.getElementById('oYes').onclick=async()=>{xClose();
     if(master){CLOUD.code='';clSave();GBU_BOOT.admLock=1;render();showLock('admin');setChip('err','Terkunci · masuk sebagai pengelola');return}
     CLOUD.code='';clSave();await wipeLocal();showLock('out');setChip('err','Sudah keluar')}}
 function hideLock(){const el=document.getElementById('lock');if(el&&el.classList.contains('on')){el.classList.remove('on');el.innerHTML='';document.body.classList.remove('modal')}}
