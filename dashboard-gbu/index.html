@@ -557,6 +557,41 @@ b.bad,.bad{color:var(--s8)}
 .lgx td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 #xm .jrb:has(.lgx){width:min(1400px,100%)}
 .lgxhint{display:none}
+.lggt{min-width:900px}
+.lggt th.c0{width:26px}.lggt th.c1{width:150px}.lggt th.c3{width:150px}.lggt th.c4{width:90px}.lggt th.c5{width:120px}.lggt th.c7{width:130px}
+.lggt .lgm{display:none}
+.lggt .lgr{display:block}
+.lggt tr.lgg td{background:rgba(255,255,255,.025);border-top:1px solid var(--grid);vertical-align:middle}
+.lggt tr.lgg:hover td{background:rgba(59,130,246,.08)}
+.lggt tr.lgg.on td{background:rgba(59,130,246,.10)}
+.lggt tr:not(.tot)>:first-child{width:26px!important;min-width:26px;max-width:26px;padding-left:4px!important;padding-right:0!important}
+.lggt td.chev{color:var(--tx3);font-size:13px;text-align:center}
+.lggt .lgn{font-weight:600;font-size:12.5px;letter-spacing:.01em}
+.lggt tr.lgc td{border-top:0;padding-top:6px;padding-bottom:6px}
+.lggt tr.lgc:hover td{background:rgba(255,255,255,.03)}
+.lggt tr.lgc td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.lggt td.sal{font-weight:700;color:var(--tx)}
+.lggt .lgh{display:flex;align-items:center;gap:0}.lggt .lgk{flex:0 0 141px;width:141px}
+.lgxb{display:inline-flex;gap:6px;margin-left:auto}
+@media(max-width:640px){
+ .lgt.lggt th:first-child,.lgt.lggt td:first-child{position:static!important}
+ .lggt{min-width:0!important;width:100%}
+ .lggt .mh{display:none!important}
+ .lggt .lgm{display:inline}
+ .lggt td .lgm.mut,.lggt th .lgm{display:block}
+ .lggt th.c0,.lggt td.chev{width:18px}.lggt th.c1{width:auto}.lggt th.c7{width:auto}
+ .lggt th,.lggt td{padding:8px 5px!important;font-size:12px}
+ .lggt td.mono,.lggt td .mono{font-size:11px}
+ .lggt .lgn{font-size:12px}
+ .lggt .lgh{display:block}.lggt .lgk{display:block;width:auto;font-size:10.5px;color:var(--tx3);margin-bottom:1px}
+ .lggt tr.lgc td.n .lgv{display:block;font-weight:600;font-size:12px}
+ .lggt tr.lgc td.n .lgr{font-size:10.5px;color:var(--tx3)}
+ .lggt tr.lgc td.wr{font-size:11.5px}
+ .lggt td{white-space:normal!important;word-break:break-word}
+ .lggt td.n,.lggt td.mono{white-space:nowrap!important;word-break:normal}
+ .lggt tr.lgc td.mono{white-space:normal!important}
+ .lggt .tw,.tw:has(>.lggt){overflow-x:hidden}
+}
 @media(max-width:640px){
  .vbsum{grid-template-columns:1fr;gap:8px}
  .vbsum>div{padding:8px 10px;font-size:12px}
@@ -1469,7 +1504,7 @@ function vbOpen(vb,acc,yr){
    <div class="jok">Sumber: sheet Ledger, kolom & urutan sama dengan Excel (urut no_perk). Rp penuh. Baris yang disorot = akun yang Anda klik.${L.some(x=>x.s==null)?' Kolom saldo kosong (–) karena data ini diupload sebelum saldo ikut disimpan; upload ulang Excel ledger untuk melengkapinya.':''}${bad.size?' Baris bertanda ⚠ diduga salah masuk No. Seksi.':''}</div>`)}
 
 /* ---- Ledger Biaya: buku besar akun biaya dari ledger ---- */
-let LG={per:'m',cat:'',q:'',lim:50,sort:'d'};
+let LG={per:'m',cat:'',q:'',lim:50,sort:'d',view:'g',open:{},glim:40};
 const LGC=[['hpp','HPP (5)'],['ops','Biaya Operasi Unit (6)'],['kp','Biaya Kantor Pusat (7)'],['oth','Biaya Lain-lain & Keuangan (8)'],['tax','Pajak & OCI (9)']];
 const lgCat=a=>a[0]==='5'?'hpp':a[0]==='6'?'ops':a[0]==='7'?'kp':a[0]==='8'?'oth':'tax';
 const lgSub=a=>a[0]==='6'?(RAW.GRPN[grpOf(a)]||'Biaya Operasi'):a[0]==='5'?'HPP':a[0]==='7'?'Biaya Kantor Pusat':a[0]==='9'?(a.startsWith('93')?'OCI':'Pajak'):'Lain-lain & Keuangan';
@@ -1494,9 +1529,24 @@ function pLedger(){
    kpi({cls:'c3',label:'Biaya Terbesar',per,value:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?b.l:'–'})(),sub:(()=>{const b=byC.slice().sort((a,b)=>b.v-a.v)[0];return b?rp(b.v)+' · '+pc(div(b.v,net))+' dari total':''})(),acc:'var(--s3)'})+`</div>`;
   h+=`<div class="grid fade">`+skCard()+`</div>`;
   h+=`<div class="grid fade">`+card('c12','Buku Besar Biaya',`Rp${PRINT?' penuh':''} · ${per} · ${UL()}${PRINT?'':' · klik baris untuk melihat jurnal lengkapnya'}`,
-    (PRINT?'':`<div class="jtool"><input id="lgq" type="search" placeholder="Cari kode akun, nama akun, no. bukti, keterangan…" value="${esc(LG.q)}"><select id="lgc"><option value="">Semua kategori</option>${LGC.map(([k,l])=>`<option value="${k}" ${LG.cat===k?'selected':''}>${l}</option>`).join('')}</select>${segB('data-lgs',[['d','Tanggal'],['v','Terbesar']],LG.sort)}</div>`)+`<div id="lgt">${lgTable()}</div>`)+`</div>`;
+    (PRINT?'':`<div class="jtool"><input id="lgq" type="search" placeholder="Cari kode akun, nama akun, no. bukti, keterangan…" value="${esc(LG.q)}"><select id="lgc"><option value="">Semua kategori</option>${LGC.map(([k,l])=>`<option value="${k}" ${LG.cat===k?'selected':''}>${l}</option>`).join('')}</select>${segB('data-lgw',[['g','Per akun & seksi'],['f','Semua baris']],LG.view)}${segB('data-lgs',[['d',LG.view==='g'?'Urut akun':'Tanggal'],['v','Terbesar']],LG.sort)}${LG.view==='g'?`<span class="lgxb"><button type="button" class="btn sm" data-lgx="all">Buka semua</button><button type="button" class="btn sm" data-lgx="none">Tutup semua</button></span>`:''}</div>`)+`<div id="lgt">${lgTable()}</div>`)+`</div>`;
   return h}
+function lgGroups(){
+  const G=lgRows();if(!G)return'';const {o,R}=G,mp=new Map(),q=PRINT?'':LG.q.trim();
+  for(const r of R){const sk=r[8]??(r[2]<5?SKC[r[2]]:null),k=r[3]+'|'+(sk??'');let g=mp.get(k);if(!g)mp.set(k,g={k,a:r[3],sk,ui:r[2],rs:[],d:0,c:0});g.rs.push(r);if(r[6]>0)g.d+=r[6];else g.c-=r[6]}
+  const gs=[...mp.values()].sort(LG.sort==='v'?(a,b)=>Math.abs(b.d-b.c)-Math.abs(a.d-a.c):(a,b)=>a.a.localeCompare(b.a)||String(a.sk).localeCompare(String(b.sk)));
+  const sh=PRINT?gs:gs.slice(0,LG.glim),D=gs.reduce((s,g)=>s+g.d,0),K=gs.reduce((s,g)=>s+g.c,0);
+  const nm=a=>(JRN0[Y]?.[a]||jrName(a).toUpperCase()).trim(),skS=sk=>sk!=null?String(sk).padStart(9,'0'):'–',unN=ui=>esc(SH[UNL[ui]]||UNL[ui]||'Umum');
+  const body=sh.map(g=>{const op=PRINT||!!q||!!LG.open[g.k];let run=0;
+    const hd=`<tr class="lgg clk${op?' on':''}" data-lgg="${esc(g.k)}">${PRINT?'<td></td>':`<td class="chev">${op?'▾':'▸'}</td>`}${PRINT?`<td class="mono">${g.a}</td><td><div class="lgn">${esc(nm(g.a))}</div><div class="mut sm">${esc(lgSub(g.a))}</div></td>`:`<td colspan="2"><div class="lgh"><span class="mono lgk">${g.a}</span><div><div class="lgn">${esc(nm(g.a))}</div><div class="mut sm">${esc(lgSub(g.a))}<span class="lgm"> · ${skS(g.sk)} ${unN(g.ui)} · ${nf(g.rs.length)} jurnal</span></div></div></div></td>`}<td class="mh"><span class="mono">${skS(g.sk)}</span><div class="mut sm">${unN(g.ui)}</div></td><td class="n mut sm mh">${nf(g.rs.length)} jurnal</td><td class="n mh">${g.d?fmo(g.d):''}</td><td class="n mh">${g.c?fmo(g.c):''}</td><td class="n sal">${fmo(g.d-g.c)}</td></tr>`;
+    if(!op)return hd;
+    const ch=g.rs.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]||String(a[4]).localeCompare(String(b[4]))).map(r=>{run+=r[6];const tg=`${r[1]?String(r[1]).padStart(2,'0'):'  '}-${MEN[r[0]-1]}-${String(Y).slice(2)}`;return`<tr class="lgc clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td></td><td class="mono sm">${esc(r[4])}<div class="mut lgm">${tg}</div></td><td class="wr sm">${esc(o.k[r[5]]||'')}</td><td class="mono sm mh">${tg}</td><td class="mh"></td><td class="n sm mh">${r[6]>0?fmo(r[6]):'0'}</td><td class="n sm mh">${r[6]<0?fmo(-r[6]):'0'}</td><td class="n sm"><span class="lgm lgv">${r[6]<0?'(':''}${fmo(Math.abs(r[6]))}${r[6]<0?')':''}</span><span class="lgr">${(run<0?'-':'')+fmo(Math.abs(run))}</span></td></tr>`}).join('');
+    return hd+ch}).join('');
+  return`<div class="tw"><table class="tbl lgt lggt"><thead><tr><th class="c0"></th><th class="c1">no_perk<div class="sm mut">no_bukti</div></th><th>nama_perk<div class="sm mut">keterangan</div></th><th class="c3 mh">seksi<div class="sm mut">tgl_trans</div></th><th class="n c4 mh">jurnal</th><th class="n c5 mh">trans_deb</th><th class="n c5 mh">trans_kre</th><th class="n c7">saldo<div class="sm mut lgm">nilai · saldo</div></th></tr></thead><tbody>${body||'<tr><td colspan="8" class="mut">Tidak ada jurnal yang cocok.</td></tr>'}
+    <tr class="tot"><td colspan="3">Total (${nf(gs.length)} akun·seksi, ${nf(R.length)} baris)</td><td class="mh"></td><td class="mh"></td><td class="n mh">${fmo(D)}</td><td class="n mh">${fmo(K)}</td><td class="n">${fmo(D-K)}</td></tr></tbody></table></div>
+    <div class="note">Dikelompokkan per <b>no_perk + seksi</b> seperti ledger Excel. Klik baris akun untuk membuka/menutup jurnalnya; klik jurnal untuk melihat isi lengkap (lawan kas/bank). Saldo = saldo berjalan dalam periode ini.${PRINT?' Rupiah penuh.':' jt = juta, M = miliar.'}</div>`+(PRINT?'':moreB('data-lgl',gs.length-sh.length,40)+lessB('data-lgl',LG.glim>40&&gs.length<=LG.glim))}
 function lgTable(){
+  if(LG.view==='g')return lgGroups();
   const G=lgRows();if(!G)return'';const {o,R}=G,sh=PRINT?R:R.slice(0,LG.lim),D=R.reduce((s,r)=>s+Math.max(0,r[6]),0),K=R.reduce((s,r)=>s+Math.max(0,-r[6]),0);
   return`<div class="tw"><table class="tbl lgt"><thead><tr><th>Kode Akun</th><th>Kategori Biaya</th><th>Tanggal</th><th>Unit Usaha</th><th>No. Bukti · Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${sh.map(r=>`<tr class="clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td><span class="mono">${r[3]}</span><div class="mut sm">${esc(jrName(r[3]))}</div></td><td>${esc(lgSub(r[3]))}</td><td class="mut">${r[1]?String(r[1]).padStart(2,'0'):'–'} ${MN[r[0]-1]}</td><td>${esc(SH[UNL[r[2]]]||UNL[r[2]]||'–')}</td><td class="wr"><span class="mono mut sm">${esc(r[4])}</span><div class="sm">${esc(o.k[r[5]]||'')}</div></td><td class="n">${r[6]>0?fmo(r[6]):''}</td><td class="n">${r[6]<0?fmo(-r[6]):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Tidak ada jurnal yang cocok.</td></tr>'}
     <tr class="tot"><td colspan="5">Total (${nf(R.length)} baris)</td><td class="n">${fmo(D)}</td><td class="n">${fmo(K)}</td></tr><tr class="tot sub"><td colspan="5">Biaya netto (debit − kredit)</td><td class="n" colspan="2">${fmo(D-K)}</td></tr></tbody></table></div>
@@ -1583,16 +1633,19 @@ document.addEventListener('click',e=>{const t=e.target;
   const au=t.closest('[data-au]');if(au){agOpen('u',au.dataset.au);return}
   const kwo=t.closest('[data-kwo]');if(kwo){const c=+kwo.dataset.kwo;if(KT.open[c])delete KT.open[c];else KT.open[c]=1;document.getElementById('kwt').innerHTML=kwtTable();return}
   if(t.closest('[data-kwx]')){const K=kwtData();if(Object.keys(KT.open).length)KT.open={};else (K?K.L:[]).slice(0,KT.lim).forEach(c=>KT.open[c.ci]=1);render();return}
+  const lgg=t.closest('[data-lgg]');if(lgg){const k=lgg.dataset.lgg;LG.open[k]=!LG.open[k];document.getElementById('lgt').innerHTML=lgTable();return}
   const lgv=t.closest('[data-lgv]');if(lgv){vbOpen(lgv.dataset.lgv,lgv.dataset.lga2,lgv.dataset.lgy);return}
   const sky=t.closest('[data-sky]');if(sky){SKY=+sky.dataset.sky;render();return}
   const lgacc=t.closest('[data-lgacc]');if(lgacc){xClose();jrOpen(jrKey(lgacc.dataset.lgacc),{per:LG.per});return}
   const af=t.closest('[data-afilter]');if(af){AV.f=af.dataset.afilter;AV.lim=20;const el=document.getElementById('avt');if(el){el.innerHTML=avTable();el.scrollIntoView({behavior:'smooth',block:'start'})}return}
-  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl]');if(!b)return;
+  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl],[data-lgw],[data-lgx]');if(!b)return;
   if(b.dataset.kwf){KT.f=b.dataset.kwf;KT.lim=25;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('kwt').innerHTML=kwtTable();return}
   if(b.dataset.kwl){KT.lim=b.dataset.kwl==='more'?KT.lim+25:25;document.getElementById('kwt').innerHTML=kwtTable();return}
   if(b.dataset.lgp){LG.per=b.dataset.lgp;LG.lim=50;render();return}
   if(b.dataset.lgs){LG.sort=b.dataset.lgs;LG.lim=50;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('lgt').innerHTML=lgTable();return}
-  if(b.dataset.lgl){LG.lim=b.dataset.lgl==='more'?LG.lim+50:50;document.getElementById('lgt').innerHTML=lgTable();return}
+  if(b.dataset.lgl){if(LG.view==='g')LG.glim=b.dataset.lgl==='more'?LG.glim+40:40;else LG.lim=b.dataset.lgl==='more'?LG.lim+50:50;document.getElementById('lgt').innerHTML=lgTable();return}
+  if(b.dataset.lgw){LG.view=b.dataset.lgw;render();return}
+  if(b.dataset.lgx){const G=lgRows();LG.open={};if(b.dataset.lgx==='all'&&G)G.R.forEach(r=>{LG.open[r[3]+'|'+((r[8]??(r[2]<5?SKC[r[2]]:null))??'')]=1});document.getElementById('lgt').innerHTML=lgTable();return}
   if(b.dataset.jvp){JV.per=b.dataset.jvp;JV.lim=10;JV.tlim=15;render();return}
   if(b.dataset.jvl){JV.lim=b.dataset.jvl==='more'?JV.lim+10:10;render();return}
   if(b.dataset.jvt){JV.tlim=b.dataset.jvt==='more'?JV.tlim+20:15;document.getElementById('jvt').innerHTML=jvTable();return}
