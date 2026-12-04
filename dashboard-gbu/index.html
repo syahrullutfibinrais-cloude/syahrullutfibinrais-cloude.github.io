@@ -556,19 +556,22 @@ b.bad,.bad{color:var(--s8)}
 .lgx td.pre{white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 .lgx td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 #xm .jrb:has(.lgx){width:min(1400px,100%)}
+.lgxhint{display:none}
 @media(max-width:640px){
- .vbsum{grid-template-columns:1fr}
- #xm .lgx{min-width:0!important}
- #xm .lgx thead{display:none}
- #xm .lgx tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 8px;border-bottom:1px solid var(--grid)}
- #xm .lgx tr.hl{background:rgba(59,130,246,.10);border-radius:10px}
- #xm .lgx tr.warn{background:rgba(239,68,68,.08);border-radius:10px}
- #xm .lgx td{border:0!important;padding:0!important;background:none!important;white-space:normal;text-align:left!important}
- #xm .lgx td::before{content:attr(data-l);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;color:var(--tx3);font-weight:500}
- #xm .lgx td.pre,#xm .lgx td[data-l=keterangan],#xm .lgx td[data-l=saldo]{grid-column:1/-1}
- #xm .lgx td.pre{white-space:pre-wrap}
- #xm .lgx tr.tot{grid-template-columns:1fr 1fr 1fr;align-items:end}
- #xm .lgx tr.tot td:empty{display:none}
+ .vbsum{grid-template-columns:1fr;gap:8px}
+ .vbsum>div{padding:8px 10px;font-size:12px}
+ .lgxhint{display:block;font-size:11px;color:var(--tx3);margin:2px 2px 6px}
+ #xm .lgx{min-width:1010px!important;width:1010px}
+ #xm .lgx th{font-size:10.5px;padding:7px 8px}
+ #xm .lgx td{font-size:11.5px;padding:8px 8px}
+ #xm .lgx td.mono,#xm .lgx td.pre{font-size:11px}
+ #xm .lgx td.wr{min-width:235px;white-space:normal;line-height:1.35}
+ #xm .lgx tr:not(.tot)>:nth-child(3){position:sticky;left:0;z-index:2;background:var(--card);box-shadow:6px 0 8px -6px rgba(0,0,0,.6);border-right:1px solid var(--grid)}
+ #xm .lgx tr.hl>td{background:#15233f!important}
+ #xm .lgx tr.warn>td{background:#2a1a24!important}
+ #xm .lgx th:first-child,#xm .lgx td:first-child{position:static!important;background:transparent}
+ #xm .lgx tr.tot>td:first-child{text-align:left}
+ #xm .lgx td.pre{white-space:pre}
 }
 .jvt tr.warn td{background:rgba(239,68,68,.08)}
 .sm{font-size:11.5px}
@@ -1459,7 +1462,7 @@ function vbOpen(vb,acc,yr){
   const D=L.reduce((s,x)=>s+Math.max(0,x.v),0),K=L.reduce((s,x)=>s+Math.max(0,-x.v),0),tg=[...new Set(L.map(x=>(x.d?String(x.d).padStart(2,'0')+' ':'')+MNF[x.m-1]+' '+Yv))].join(', ');
   const bad=new Set(((Yv===Y?skNow():skCheck(JR,Yv))||{items:[]}).items.filter(x=>x.vb===vb&&x.st!=='ok').map(x=>x.a+'|'+x.sk));
   xOpen('Jurnal · No. Bukti',esc(vb),`${tg} · ${nf(L.length)} baris · debit ${rp(D)} · kredit ${rp(K)}${Math.abs(D-K)<1?' · ✓ seimbang':' · selisih '+rp(D-K)}`,
-   `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="tw"><table class="tbl jvt lgx"><thead><tr><th>no_bukti</th><th>tgl_trans</th><th>no_perk</th><th>seksi</th><th>nama_perk</th><th>keterangan</th><th class="n">trans_deb</th><th class="n">trans_kre</th><th class="n">saldo</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null,sg=v=>(v<0?'-':'')+fr(Math.abs(v));return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td data-l="no_bukti" class="mono">${esc(vb)}</td><td data-l="tgl_trans" class="mono">${x.d?String(x.d).padStart(2,'0'):'  '}-${MEN[x.m-1]}-${String(Yv).slice(2)}</td><td data-l="no_perk" class="mono">${x.a}</td><td data-l="seksi" class="mono">${x.sr!=null?String(x.sr).padStart(9,'0'):''}${w?`<div class="bad sm">⚠ seharusnya ${String(SKC[e]).padStart(9,'0')} (${skName(SKC[e])})</div>`:''}</td><td data-l="nama_perk" class="pre">${esc(JRN0[Yv]?.[x.a]??jrName(x.a).toUpperCase())}</td><td data-l="keterangan" class="wr">${esc(o.k[x.ki]||'')}</td><td data-l="trans_deb" class="n">${fr(Math.max(0,x.v))}</td><td data-l="trans_kre" class="n">${fr(Math.max(0,-x.v))}</td><td data-l="saldo" class="n">${x.s!=null?sg(x.s):'<span class="mut">–</span>'}</td></tr>`}).join('')}
+   `${(()=>{const g=(f)=>{const m={};L.filter(f).forEach(x=>{(m[x.a]??={a:x.a,v:0}).v+=Math.abs(x.v)});return Object.values(m).sort((p,q)=>q.v-p.v)},ty=a=>{const n=jrName(a);return /^\s*(hutang|utang)/i.test(n)?'Hutang':/\bkas\b/i.test(n)?'Kas':/bank|bca|bri|bni|mandiri/i.test(n)?'Bank':''},it=z=>`<span class="vbi">${ty(z.a)?`<b class="vbt${ty(z.a)==='Hutang'?' h':''}">${ty(z.a)}</b> `:''}${esc(jrName(z.a))} <span class="mut">(${z.a})</span> <b>${fr(z.v)}</b></span>`;return`<div class="vbsum"><div><span class="lb">Debit (biaya/dibebankan)</span>${g(x=>x.v>0).map(it).join('')}</div><div><span class="lb">Kredit (lawan: kas/bank/hutang)</span>${g(x=>x.v<0).map(it).join('')}</div></div>`})()}<div class="lgxhint">← Geser tabel ke kanan untuk melihat trans_deb, trans_kre &amp; saldo. Kolom no_perk tetap terlihat.</div><div class="tw"><table class="tbl jvt lgx"><thead><tr><th>no_bukti</th><th>tgl_trans</th><th>no_perk</th><th>seksi</th><th>nama_perk</th><th>keterangan</th><th class="n">trans_deb</th><th class="n">trans_kre</th><th class="n">saldo</th></tr></thead><tbody>${L.map(x=>{const w=bad.has(x.a+'|'+x.sk),e=w?kkExp(o.k[x.ki]):null,sg=v=>(v<0?'-':'')+fr(Math.abs(v));return`<tr class="${x.a===acc?'hl':''}${w?' warn':''}"><td data-l="no_bukti" class="mono">${esc(vb)}</td><td data-l="tgl_trans" class="mono">${x.d?String(x.d).padStart(2,'0'):'  '}-${MEN[x.m-1]}-${String(Yv).slice(2)}</td><td data-l="no_perk" class="mono">${x.a}</td><td data-l="seksi" class="mono">${x.sr!=null?String(x.sr).padStart(9,'0'):''}${w?`<div class="bad sm">⚠ seharusnya ${String(SKC[e]).padStart(9,'0')} (${skName(SKC[e])})</div>`:''}</td><td data-l="nama_perk" class="pre">${esc(JRN0[Yv]?.[x.a]??jrName(x.a).toUpperCase())}</td><td data-l="keterangan" class="wr">${esc(o.k[x.ki]||'')}</td><td data-l="trans_deb" class="n">${fr(Math.max(0,x.v))}</td><td data-l="trans_kre" class="n">${fr(Math.max(0,-x.v))}</td><td data-l="saldo" class="n">${x.s!=null?sg(x.s):'<span class="mut">–</span>'}</td></tr>`}).join('')}
    <tr class="tot"><td colspan="6">Total</td><td data-l="trans_deb" class="n">${fr(D)}</td><td data-l="trans_kre" class="n">${fr(K)}</td><td></td></tr></tbody></table></div>
    ${acc&&'456789'.includes(acc[0])?`<div class="morebox"><button class="morebtn ghost" data-lgacc="${acc}">Lihat semua jurnal akun ${acc} · ${esc(jrName(acc))}</button></div>`:''}
    ${(()=>{const Y2=ymhInfo(Yv,vb);return Y2.length?`<div class="sknote ${Y2.every(z=>z.r)?'good':'bad'}"><b>Cadangan biaya (Biaya YMH Dibayar).</b> ${Y2.map(z=>`${esc(z.nm)} ${fr(-z.c.v)} → ${z.r?`direalisasi No. Bukti <b>${esc(z.r.vb)}</b> tanggal ${z.r.d?String(z.r.d).padStart(2,'0')+' ':''}${MNF[z.r.m-1]} ${z.r.y}, nominal sama ✓`:'<b>belum direalisasi</b> (belum ada pembayaran dengan nominal yang sama)'}`).join('<br>')}</div>`:''})()}
