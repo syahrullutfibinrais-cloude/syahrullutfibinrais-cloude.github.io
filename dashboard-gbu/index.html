@@ -575,6 +575,8 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 .ymd tr.ymt td{font-weight:700;border-top:1px dashed var(--grid)}
 .ymd .ymj{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.ymd .ymj:hover{color:var(--acc,#60a5fa)}
 .yms td.c1{max-width:none}
+.hld td.c1{white-space:normal;min-width:200px;max-width:300px}.hld td.hlu{font-size:10.5px;color:var(--tx3);white-space:nowrap}.hld tr.hln td{color:#fca5a5}.hld tr.hln td.c0,.hld tr.hln td.c1{color:#fca5a5}
+.hld th.c1,.hld td.c1{position:static;box-shadow:none}
 @media(max-width:640px){.ymd td.c1{min-width:140px;max-width:160px;font-size:11px}.ymd th.c0,.ymd td.c0{width:24px;min-width:24px}.ymd th.c1,.ymd td.c1{left:24px}.ymsum{min-width:900px}.ymsum td:first-child,.ymsum th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:130px}}
 body.printing .ymd td,body.printing .ymd th{font-size:6.5px!important;padding:2px 3px!important}body.printing .ymd td.c1{min-width:110px}
 .hpt{min-width:960px;table-layout:fixed;width:100%}
@@ -1070,10 +1072,11 @@ const PAGES=[
  ['jual','Penjualan & Piutang','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 11l2 2 4-4"/>',true],
  ['aset','Aset Tetap','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>',false],
  ['ledger','Ledger Biaya','<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/>',true],
+ ['hutlain','Hutang Lain-lain','<path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.5"/>',true],
  ['ymhd','BYMHD','<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',true],
  ['hutpph','Hutang PPh','<path d="M9 14l6-6"/><circle cx="9.5" cy="8.5" r="1.5"/><circle cx="14.5" cy="13.5" r="1.5"/><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/>',true]];
 /* Kertas Kerja: halaman detail yang dibuka lewat sidebar, bukan lewat menu utama */
-const WORK=['jual','aset','ledger','hutpph','ymhd'],KK_IC='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>';
+const WORK=['jual','aset','ledger','hutpph','ymhd','hutlain'],KK_IC='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>';
 
 /* ============ PAGE: Ringkasan ============ */
 function pSum(){
@@ -1541,6 +1544,61 @@ function pYmh(){
     <tr class="ymgl ${dif===0?'okr':'badr'}"><td class="c0"></td><td class="c1" colspan="5">Selisih</td><td class="n">${dif===0?'✓ 0 (cocok)':f(dif)}</td></tr></tbody></table></div>`;
   h+=`<div class="grid fade">`+card('c12',a.s+' · '+a.id,'Rp penuh · s/d '+MNF[m-1]+' '+Y+' · klik no. jurnal untuk isi lengkap',tb)+`</div>`;
   return h}
+/* ===== Hutang Lain-lain (akun 3241xxx): uang masuk (K) dipasangkan dengan alokasi (D) menurut nominal & tanggal ===== */
+const HLA=[{id:'3241001',s:'Hutang Lain-lain Ascur',t:'HUTANG LAIN-LAIN ATAS PIUTANG DAGANG ASPAL CURAH (NO REK : 3.241.001)'},
+ {id:'3241005',s:'Hutang Lain-lain LPG',t:'HUTANG LAIN-LAIN LPG (NO REK : 3.241.005)'},
+ {id:'3241006',s:'Hutang Lain-lain Tabung',t:'HUTANG LAIN-LAIN TABUNG 50 KG (NO REK : 3.241.006)'}];
+let HL={t:'sum'};const HLM={};
+function hlCombo(items,t,tol,max){items=items.slice(0,24);let best=null;for(let k=1;k<=max;k++){const idx=[];const rec=(st,sum)=>{if(idx.length===k){const df=Math.abs(sum-t);if(df<=tol&&(!best||df<best.df))best={df,it:idx.map(i=>items[i])};return}for(let i=st;i<items.length;i++){if(sum+items[i].amt>t+tol)continue;idx.push(i);rec(i+1,sum+items[i].amt);idx.pop()}};rec(0,0);if(best)return best.it}return null}
+function hlAll(acc){
+  const key=acc+'|'+Object.keys(HPD).map(y=>HPD[y].r.length).join();if(HLM[acc]&&HLM[acc].key===key)return HLM[acc];
+  const L=hpLines(acc),M=hpMatch(L),C=M.C,Dd=M.D,tol=v=>Math.max(1000,v*0.02),ln=(c,d)=>{c.pay.push(d);d.cad.push(c)},near=(a,b,w)=>Math.abs(a.dn-b.dn)<=w;
+  /* alokasi sebagian: selisih kecil tetap jadi sisa (mis. uang masuk 1.186.416.000, dialokasikan 1.181.087.000) */
+  [...Dd].sort((a,b)=>b.amt-a.amt).forEach(d=>{if(d.cad.length)return;const s=hlCombo(C.filter(c=>!c.pay.length&&near(c,d,200)).sort((a,b)=>b.amt-a.amt),d.amt,tol(d.amt),3);if(s)s.forEach(c=>ln(c,d))});
+  [...C].sort((a,b)=>b.amt-a.amt).forEach(c=>{if(c.pay.length)return;const s=hlCombo(Dd.filter(d=>!d.cad.length&&near(c,d,200)).sort((a,b)=>b.amt-a.amt),c.amt,tol(c.amt),3);if(s)s.forEach(d=>ln(c,d))});
+  /* porsi tiap alokasi ke tiap uang masuk; jumlah porsi = nilai alokasi */
+  Dd.forEach(d=>{d.por=[];if(!d.cad.length)return;const cs=[...d.cad].sort((a,b)=>a.dn-b.dn);if(cs.length===1){d.por=[[cs[0],d.amt]];return}
+    const one=cs.every(c=>c.pay.length===1);let left=d.amt;cs.forEach((c,i)=>{const v=i===cs.length-1?left:(one?c.amt:Math.min(c.amt,left));d.por.push([c,v]);left-=v})});
+  const y1=Math.min(...Object.keys(HPD).map(Number));
+  return HLM[acc]={key,C,D:Dd,y1,O:-(((HPO[y1]||{})[acc])||0)}}
+/* posisi per tanggal: baris uang masuk yang masih bersisa + alokasi tanpa pasangan; alokasi tanpa pasangan di tahun data pertama mengurangi saldo awal */
+function hlPos(acc,end){
+  const M=hlAll(acc),rem=new Map(),pays=new Map(),neg=[];let O=M.O;const y1e=hpDn(M.y1+1,1,1);
+  M.C.forEach(c=>{if(c.dn<=end){rem.set(c,c.amt);pays.set(c,[])}});
+  M.D.forEach(d=>{if(d.dn>end)return;let left=d.amt;d.por.forEach(([c,v])=>{if(rem.has(c)){rem.set(c,rem.get(c)-v);pays.get(c).push([d,v]);left-=v}});
+    if(Math.abs(left)>0.5){if(!d.cad.length&&d.dn<y1e)O-=left;else neg.push({d,v:left})}});
+  const rows=[];rem.forEach((v,c)=>{if(Math.abs(v)>0.5)rows.push({c,v,p:pays.get(c),dn:c.dn})});
+  neg.forEach(x=>rows.push({d:x.d,v:-x.v,p:[],dn:x.d.dn}));rows.sort((a,b)=>a.dn-b.dn);
+  const bk=dn=>{const a=end-dn;return a<31?0:a<92?1:a<183?2:a<366?3:4},ag=[0,0,0,0,0];ag[4]+=O;rows.forEach(r=>ag[bk(r.dn)]+=r.v);
+  return{O,rows,ag,y1:M.y1,bk,tot:O+rows.reduce((s,r)=>s+r.v,0)}}
+function pHl(){
+  if(!HPD[Y]||!HPD[Y].r.some(r=>r[2].startsWith('3241')))return`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Belum ada data hutang lain-lain untuk ${Y}. Upload Excel ledger ${Y} lewat Update Data.</p></div></div>`;
+  const m=st.m,end=ymEnd(m),f=v=>v==null?'':(Math.round(v)<0?'-':'')+fr(Math.abs(Math.round(v))),tg=x=>`${String(x.d||1).padStart(2,'0')}/${String(x.m).padStart(2,'0')}/${String(x.y).slice(2)}`;
+  const BK=['&lt; 1 bln','&gt;1 bln sd &lt;3 bln','&gt;3 bln sd &lt;6 bln','&gt;6 bln sd &lt;12 bln','&gt; 12 bln'];
+  let h=`<div class="ptitle fade"><div><h2>Hutang Lain-lain</h2><p>Uang masuk yang belum dialokasikan per akun 3241xxx · s/d ${MNF[m-1]} ${Y} · sumber: ledger · dipasangkan menurut nominal & tanggal</p></div></div>`;
+  h+=`<div class="hptabs fade">${segB('data-hlt',[['sum','Ringkasan Aging'],...HLA.map(a=>[a.id,a.s.replace('Hutang Lain-lain ','')])],HL.t)}</div>`;
+  if(HL.t==='sum'){
+    const rows=HLA.map(a=>{const glE=hpGL(a.id,end),glS=m>1?hpGL(a.id,ymEnd(m-1)):-(((HPO[Y]||{})[a.id])||0);let D=0,K=0;HPD[Y].r.forEach(r=>{if(r[2]===a.id&&r[0]===m){if(r[5]>0)D+=r[5];else K-=r[5]}});return{a,glS,D,K,glE,P:hlPos(a.id,end)}});
+    const T=k=>rows.reduce((s,r)=>s+r[k],0),Tag=i=>rows.reduce((s,r)=>s+r.P.ag[i],0),aT=rows.reduce((s,r)=>s+r.P.tot,0),glT=T('glE'),ok=Math.round(aT-glT)===0;
+    const tb=`<div class="tw"><table class="tbl ymsum"><thead><tr><th>${MNF[m-1]} ${Y}<div class="sm mut">PT GLOBAL BITUMEN UTAMA</div></th><th class="n">Saldo Awal<div class="sm mut">${ymLab(m>1?Y:Y-1,m>1?m-1:12)}</div></th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Saldo Akhir<div class="sm mut">${ymLab(Y,m)}</div></th>${BK.map(b=>`<th class="n">${b}</th>`).join('')}</tr></thead><tbody>
+      ${rows.map(r=>`<tr class="clk" data-hlt="${r.a.id}"><td>${esc(r.a.s)}<div class="sm mut">${r.a.id}</div></td><td class="n">${f(r.glS)}</td><td class="n">${r.D?f(r.D):''}</td><td class="n">${r.K?f(r.K):''}</td><td class="n b2">${f(r.glE)}</td>${r.P.ag.map(v=>`<td class="n">${Math.round(v)?f(v):''}</td>`).join('')}</tr>`).join('')}
+      <tr class="tot"><td>Total</td><td class="n">${f(T('glS'))}</td><td class="n">${f(T('D'))}</td><td class="n">${f(T('K'))}</td><td class="n">${f(glT)}</td>${[0,1,2,3,4].map(i=>`<td class="n">${f(Tag(i))}</td>`).join('')}</tr>
+      <tr class="ymgl"><td>Jumlah rincian</td><td colspan="3"></td><td class="n">${f(aT)}</td><td colspan="4"></td><td class="n">${f(aT)}</td></tr>
+      <tr class="ymgl"><td>GL</td><td class="n">${f(T('glS'))}</td><td colspan="2"></td><td class="n">${f(glT)}</td><td colspan="4"></td><td class="n">${f(glT)}</td></tr>
+      <tr class="ymgl ${ok?'okr':'badr'}"><td>Selisih</td><td class="n">0</td><td colspan="2"></td><td class="n">${ok?'0':f(aT-glT)}</td><td colspan="4"></td><td class="n">${ok?'✓ 0 (cocok)':f(aT-glT)}</td></tr></tbody></table></div>
+      <div class="note">Saldo Awal = saldo G/L akhir bulan sebelumnya · Debet/Kredit = mutasi ${MNF[m-1]} · umur dihitung dari tanggal uang masuk yang belum dialokasikan; saldo sebelum ${rows[0].P.y1} masuk &gt; 12 bln. Klik nama akun untuk rincian.</div>`;
+    return h+`<div class="grid fade">`+card('c12','Aging Hutang Lain-lain','Rp penuh · posisi akhir '+MNF[m-1]+' '+Y,tb)+`</div>`}
+  const a=HLA.find(x=>x.id===HL.t),P=hlPos(a.id,end),gl=hpGL(a.id,end),dif=Math.round(P.tot-gl);
+  const jur=x=>`<span class="ymj" data-lgv="${esc(x.vb)}" data-lga2="${a.id}" data-lgy="${x.y}">${esc(x.vb)}</span>`;
+  const BKs=['&lt;1 bln','1–3 bln','3–6 bln','6–12 bln','&gt;12 bln'];let no=0,yr=0,body=`<tr class="ymb"><td class="c0"></td><td colspan="2"></td><td class="c1">Saldo sebelum ${P.y1} (per ledger, setelah pelunasan ${P.y1})</td><td colspan="3"></td><td class="n sal">${f(P.O)}</td><td class="hlu">${BKs[4]}</td></tr>`;
+  P.rows.forEach(r=>{const x=r.c||r.d;if(x.y!==yr){yr=x.y;body+=`<tr class="ymb"><td class="c0"></td><td colspan="2"></td><td class="c1">${yr}</td><td colspan="5"></td></tr>`}
+    body+=`<tr${r.c?'':' class="hln"'}><td class="c0">${++no}</td><td>${tg(x)}</td><td class="mono">${jur(x)}</td><td class="c1">${esc(x.k)}${r.c?'':'<div class="sm mut">alokasi tanpa pasangan uang masuk</div>'}</td><td class="n">${r.c?f(r.c.amt):''}</td><td class="mono">${r.p.map(([d])=>jur(d)).join('<br>')}</td><td class="n">${r.p.length?f(r.p.reduce((s,q)=>s+q[1],0)):(r.c?'':f(r.d.amt))}</td><td class="n sal">${f(r.v)}</td><td class="hlu">${BKs[P.bk(r.dn)]}</td></tr>`});
+  const tb=`<div class="ymhead"><div><b>PT GLOBAL BITUMEN UTAMA</b><div>${esc(a.t)}</div><div>Periode ${MNF[m-1]} ${Y}</div></div></div>
+    <div class="tw"><table class="tbl ymd hld"><thead><tr><th class="c0" rowspan="2">NO</th><th rowspan="2">TANGGAL</th><th rowspan="2">NO. BUKTI</th><th class="c1" rowspan="2">KETERANGAN</th><th class="n" rowspan="2">NILAI</th><th colspan="2">ALOKASI s/d ${MNF[m-1].toUpperCase()}</th><th class="n" rowspan="2">SALDO AKHIR</th><th rowspan="2">UMUR</th></tr><tr><th>NO. JURNAL</th><th class="n">JUMLAH</th></tr></thead><tbody>${body}
+    <tr class="tot"><td class="c0"></td><td colspan="2"></td><td class="c1">Total hutang lain-lain</td><td colspan="3"></td><td class="n">${f(P.tot)}</td><td></td></tr>
+    <tr class="ymgl"><td class="c0"></td><td colspan="2"></td><td class="c1">GL ${ymLab(Y,m)}</td><td colspan="3"></td><td class="n">${f(gl)}</td><td></td></tr>
+    <tr class="ymgl ${dif===0?'okr':'badr'}"><td class="c0"></td><td colspan="2"></td><td class="c1">Selisih</td><td colspan="3"></td><td class="n">${dif===0?'✓ 0 (cocok)':f(dif)}</td><td></td></tr></tbody></table></div>`;
+  return h+`<div class="grid fade">`+card('c12',a.s+' · '+a.id,'Rp penuh · hanya yang masih bersisa · '+P.rows.length+' baris · klik no. jurnal untuk isi lengkap',tb)+`</div>`}
 /* ===== Cocokkan saldo kas kecil dengan rekap kasir (per tanggal, dari baris kas/bank di ledger) ===== */
 let RK={a:'',dt:'',v:''};
 const rkDn=(m,d)=>m*40+d;
@@ -1911,7 +1969,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const sky=t.closest('[data-sky]');if(sky){SKY=+sky.dataset.sky;render();return}
   const lgacc=t.closest('[data-lgacc]');if(lgacc){xClose();jrOpen(jrKey(lgacc.dataset.lgacc),{per:LG.per});return}
   const af=t.closest('[data-afilter]');if(af){AV.f=af.dataset.afilter;AV.lim=20;const el=document.getElementById('avt');if(el){el.innerHTML=avTable();el.scrollIntoView({behavior:'smooth',block:'start'})}return}
-  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl],[data-lgw],[data-lgx],[data-hpt],[data-ymt]');if(!b)return;
+  const b=t.closest('[data-jvp],[data-jvl],[data-jvt],[data-jvs],[data-avl],[data-avs],[data-kwf],[data-kwl],[data-lgp],[data-lgs],[data-lgl],[data-lgw],[data-lgx],[data-hpt],[data-ymt],[data-hlt]');if(!b)return;
+  if(b.dataset.hlt){HL.t=b.dataset.hlt;render();scrollTo(0,0);return}
   if(b.dataset.ymt){YM.t=b.dataset.ymt;render();scrollTo(0,0);return}
   if(b.dataset.hpt){HP.t=b.dataset.hpt;render();return}
   if(b.dataset.kwf){KT.f=b.dataset.kwf;KT.lim=25;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('kwt').innerHTML=kwtTable();return}
@@ -1955,7 +2014,7 @@ function render(){
   const inKK=WORK.includes(pg[0]);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.page===(inKK?'kk':pg[0])));
   document.getElementById('subtitle').textContent=`${inKK?'Kertas Kerja · '+pg[1]:'Financial Performance & Business Review'} · Jan – ${MN[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'} · M = miliar, jt = juta Rupiah`;
   TIPS=[];CH=[];tip.classList.remove('on');
-  const body={sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh}[pg[0]]();
+  const body={sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl}[pg[0]]();
   view.innerHTML=inKK?kkShell(pg[0],body):body;
   if(inKK){const s=view.querySelector('.kks'),o=s&&s.querySelector('.kki.on');if(s&&o&&s.scrollWidth>s.clientWidth){const r=o.offsetLeft+o.offsetWidth-s.clientWidth+12;s.scrollLeft=r>0?r:0}}
   drawCharts();window.__rendered=true;
@@ -2041,7 +2100,7 @@ function preparePrint(which){
   const stamp=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
   const src=DATA_META.src==='excel'?'Excel “'+esc(DATA_META.file||'')+'”':'data bawaan dashboard';
   TIPS=[];CH=[];
-  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${({exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh})[pg[0]]()}</div>`).join('');
+  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${({exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl})[pg[0]]()}</div>`).join('');
   drawCharts();
 }
 function endPrint(){if(!PRINT)return;document.body.classList.remove('printing','pexec','pdense');PRINT=null;render()}
@@ -2385,7 +2444,7 @@ async function rawExtract(wb){
     const x={vb:String(r[H.no_bukti]??'').trim(),a,y,m,u:RAW.SEK[skn]||RAW.ACCU[a]||'Pusat & Lainnya',d:rnz(r[H.trans_deb]),c:rnz(r[H.trans_kre]),s:rnz(r[H.saldo]),sa:/^saldo awal/i.test(String(r[H.keterangan]??'').trim()),k:isKasAcc(a),nm:String(r[H.nama_perk]??'').trim(),nm0:String(r[H.nama_perk]??'').replace(/\s+$/,'')};
     L.push(x);if(y&&x.vb)yc[y]=(yc[y]||0)+1;
     if(x.vb&&(a.startsWith('1111')||a.startsWith('1217')||a==='3121002')&&x.d-x.c){const[ky,km,kd]=rawYMD(r[H.tgl_trans]);if(ky&&km){const q=out.kl[ky]??={k:[],r:[],_i:new Map()},kt=String(r[H.keterangan]??'').trim();let ki=q._i.get(kt);if(ki==null){ki=q.k.length;q._i.set(kt,ki);q.k.push(kt)}q.r.push([km,kd,a,x.vb,ki,x.d-x.c,x.s])}}
-    if(a.startsWith('3151')||a.startsWith('3131')){if(x.sa)hpo0[a]=(hpo0[a]||0)+x.s;else if(x.vb&&x.d-x.c){const[hy,hm,hd]=rawYMD(r[H.tgl_trans]);if(hy&&hm){const q=out.hp[hy]??={k:[],r:[],_i:new Map()},kt=String(r[H.keterangan]??'').trim();let ki=q._i.get(kt);if(ki==null){ki=q.k.length;q._i.set(kt,ki);q.k.push(kt)}q.r.push([hm,hd,a,x.vb,ki,x.d-x.c,x.s])}}}
+    if(a.startsWith('3151')||a.startsWith('3131')||a.startsWith('3241')){if(x.sa)hpo0[a]=(hpo0[a]||0)+x.s;else if(x.vb&&x.d-x.c){const[hy,hm,hd]=rawYMD(r[H.tgl_trans]);if(hy&&hm){const q=out.hp[hy]??={k:[],r:[],_i:new Map()},kt=String(r[H.keterangan]??'').trim();let ki=q._i.get(kt);if(ki==null){ki=q.k.length;q._i.set(kt,ki);q.k.push(kt)}q.r.push([hm,hd,a,x.vb,ki,x.d-x.c,x.s])}}}
     if(x.vb&&(('456'.includes(a[0])&&RAW.SEK[skn])||isKon(a))){const[y2,m2,d2]=rawYMD(r[H.tgl_trans]),v=x.d-x.c;if(y2&&m2&&v)jrPush(out.jr,out.jn,y2,m2,d2,RAW.SEK[skn]?UNITS.indexOf(RAW.SEK[skn]):5,a,x.vb,String(r[H.keterangan]??'').trim(),v,x.nm,x.s,skn,out.jn0,x.nm0)}
     else if(x.vb&&x.d-x.c)REST.push([r,x,skn])}
   /* baris lain dari voucher yang sama (kas/bank, neraca, seksi lain) agar jurnal bisa ditampilkan lengkap */
