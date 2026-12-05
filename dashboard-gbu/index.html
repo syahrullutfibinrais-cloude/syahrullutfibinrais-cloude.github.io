@@ -2282,7 +2282,7 @@ function pAset(){
   if(st.m!==M)h+=`<div class="note fade" style="margin:0 0 12px">Daftar aset yang tersimpan adalah posisi <b>${MNF[M-1]} ${AS.y}</b>. Saldo di bawah memakai posisi tersebut; beban penyusutan mengikuti bulan terpilih (${MN[0]}–${MN[mm-1]}).</div>`;
   h+=`<div class="grid kpis fade">`+
    kpi({cls:'c3',hero:1,label:'Nilai Buku Aset Tetap',per:'Posisi '+MN[M-1]+' '+AS.y,value:rp(NB),sub:`${pc(div(NB,HP))} dari harga perolehan · ${nf(I.length)} item`,exact:NB,sp:Array.from({length:M},(_,i)=>NB+dep.slice(i+1,M).reduce((a,b)=>a+b,0))})+
-   kpi({cls:'c3',label:'Harga Perolehan',per:'Posisi '+MN[M-1],value:rp(HP),sub:`+${rp(HPT)} penambahan ${AS.y}${HPK?` · −${rp(HPK)} pelepasan`:''}`,acc:'var(--s1)',exact:HP})+
+   kpi({cls:'c3',label:'Harga Perolehan',per:'Posisi '+MN[M-1],value:rp(HP),sub:`+${rp(HPT)} penambahan ${AS.y}${HPK?` · (${rp(HPK)}) pelepasan`:''}`,acc:'var(--s1)',exact:HP})+
    kpi({cls:'c3',label:'Akumulasi Penyusutan',per:'Posisi '+MN[M-1],value:rp(AK),sub:`${pc(div(AK,HP))} sudah disusutkan`,acc:'var(--s2)',exact:AK})+
    kpi({cls:'c3',label:'Beban Penyusutan',per:'Jan–'+MN[mm-1]+' '+AS.y,value:rp(depY),sub:`${MN[mm-1]}: ${rp(dep[mm-1])}/bulan${okDep===null?'':okDep?' · ✓ sama dengan ledger':' · selisih '+rp(depY-ledY)+' vs ledger'}`,acc:'var(--s4)',sp:dep.slice(0,mm),exact:depY})+`</div>`;
   const G=AGRP.map(g=>{const X=I.filter(x=>x.g===g);return{g,n:X.length,hp:X.reduce((s,x)=>s+x.hp,0),ak:X.reduce((s,x)=>s+x.ak,0),nb:X.reduce((s,x)=>s+x.nb,0),dm:X.reduce((s,x)=>s+(x.dep[M-1]||0),0)}}).filter(x=>x.n);
@@ -2295,7 +2295,7 @@ function pAset(){
   const add=I.filter(x=>x.hpT>0).sort((a,b)=>b.hpT-a.hpT),dis=I.filter(x=>x.hpK>0),full=I.filter(x=>x.g!=='Tanah'&&x.hp>0&&x.nb<=1),near=I.filter(x=>x.g!=='Tanah'&&x.nb>1&&pTs(x)>=0.9),noD=I.filter(x=>!x.ay);
   const addG=AGRP.map(g=>[g,add.filter(x=>x.g===g).reduce((s,x)=>s+x.hpT,0)]).filter(x=>x[1]>0);
   h+=`<div class="grid fade">`+card('c6',`Mutasi Aset ${AS.y}`,`Rp · Jan–${MN[M-1]} ${AS.y}`,
-     `<div class="mv3"><div><b class="g">+${rp(HPT)}</b><span>penambahan (${nf(add.length)} item)</span></div><div><b class="b">−${rp(HPK)}</b><span>pelepasan (${nf(dis.length)} item)</span></div><div><b>${rp(dis.reduce((s,x)=>s+x.hpK-x.akK,0))}</b><span>nilai buku dilepas</span></div></div>`+
+     `<div class="mv3"><div><b class="g">+${rp(HPT)}</b><span>penambahan (${nf(add.length)} item)</span></div><div><b class="b">(${rp(HPK)})</b><span>pelepasan (${nf(dis.length)} item)</span></div><div><b>${rp(dis.reduce((s,x)=>s+x.hpK-x.akK,0))}</b><span>nilai buku dilepas</span></div></div>`+
      `<h4 class="sh4">Penambahan per kelompok</h4><div class="tw"><table class="tbl"><tbody>${addG.map(([g,v])=>`<tr class="clk" data-ag="${esc(g)}" data-aadd="1"><td><span class="dot" style="background:${AGC[g]}"></span>${g}<span class="chev">›</span></td><td class="n">${rp(v)}</td></tr>`).join('')}</tbody></table></div>`+
      `<h4 class="sh4">Penambahan terbesar</h4><div class="tw"><table class="tbl"><tbody>${add.slice(0,5).map(x=>`<tr class="clk" data-ai="${x.i}"><td>${esc(x.n)} <span class="mut">· ${AUS[x.u].replace(' (Cikarang & Kb. Jeruk)','')}</span><span class="chev">›</span></td><td class="n">${rp(x.hpT)}</td></tr>`).join('')}</tbody></table></div>`+
      (dis.length?`<h4 class="sh4">Pelepasan</h4><div class="tw"><table class="tbl"><tbody>${dis.map(x=>`<tr class="clk" data-ai="${x.i}"><td>${esc(x.n)}<span class="chev">›</span></td><td class="n">HP ${rp(x.hpK)} · NB ${rp(x.hpK-x.akK)}</td></tr>`).join('')}</tbody></table></div>`:''))+
@@ -3406,7 +3406,7 @@ function themes(X,P,A,B,la,lb,days,endm,ke){
   const ov=[];for(const u of act){const p=P.u[u],dso=(au[u]||0)/(p.pen/days),tg=45*p.pen/days;if(dso>45)ov.push([dso,u,au[u]-tg])}
   if(ov.length){ov.sort((a,b)=>b[0]-a[0]);const tot=ov.reduce((s,x)=>s+x[2],0);
     T.push({i:tot*.25,t:`Piutang di atas 45 hari di ${ov.length} dari ${act.length} unit`,r:lst(ov.map(([d,u])=>`${SH[u]} ${th(d)} hari`)),
-      a:'Penagihan terjadwal per unit: '+lst(ov.map(([d,u,x])=>`${SH[u]} −${fA(x)}`),5),g:`Semua unit ≤ 45 hari → kas masuk + ${fA(tot)}`})}
+      a:'Penagihan terjadwal per unit: '+lst(ov.map(([d,u,x])=>`${SH[u]} ${fA(x)}`),5),g:`Semua unit ≤ 45 hari → kas masuk + ${fA(tot)}`})}
   const dn=[];for(const u of act){const p=P.u[u],b=B.u[u];if(b.pen&&p.pen<b.pen*.97){const vp=P.vol[u],vb=B.vol[u],gm=Math.max((p.pen-p.hpp)/p.pen,0);
     const h=vb&&vp<vb?(vb-vp)/2:0,add=vp&&h?h*p.pen/vp:(b.pen-p.pen)/2;dn.push([u,pct(p.pen,b.pen),vb?pct(vp,vb):null,add,add*gm])}}
   if(dn.length){dn.sort((a,b)=>a[1]-b[1]);T.push({i:dn.reduce((s,x)=>s+x[4],0),t:`Penjualan turun vs ${lb} di ${dn.length} unit`,
