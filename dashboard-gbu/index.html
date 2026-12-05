@@ -2574,7 +2574,8 @@ function pvRender(){
   if(PRINT){document.body.classList.remove('printing','pexec','pdense');PRINT=null}
   preparePrint(PV.which,{all:PV.all});pvBar();scrollTo(0,0);requestAnimationFrame(pvApply)}
 /* susun isi cetak ke lembar-lembar kertas: kartu tidak terpotong, tabel panjang dipecah per baris dengan judul kolom diulang */
-function pvApply(){
+let PVEX=1;
+function pvApply(){if(!pvApply.keep){PVEX=1;pvApply.tries=0}pvApply.keep=0;
   const D=pvDims(),wrap=document.querySelector('.wrap'),F=18+42;
   let st0=document.getElementById('pvSt');if(!st0){st0=document.createElement('style');st0.id='pvSt';document.body.appendChild(st0)}
   const fit=Math.min(1,(innerWidth-20)/(D.W+2*D.M)),bh=(document.getElementById('pvbar')||{}).offsetHeight||120;
@@ -2594,13 +2595,15 @@ function pvApply(){
       s.items.forEach(it=>host.appendChild(it));let nat=1180;host.querySelectorAll('.tw,table,.grid').forEach(e=>{nat=Math.max(nat,e.scrollWidth+24)});z=Math.min(1,D.W/nat);
       /* isi sedikit lebih dari 1 halaman (atau ringkasan direksi): perkecil sedikit agar muat 1 halaman */
       const hAt=zz=>{meas.style.width=(D.W/zz).toFixed(1)+'px';return host.getBoundingClientRect().height},cap=zz=>(D.H-1-F-4)/zz,ex=s.pp.classList.contains('exec');
-      let h=hAt(z);if(h>cap(z)&&(ex||h<=cap(z)*1.3)){let z2=z;for(let k=0;k<24&&hAt(z2)>cap(z2)&&z2>(ex?0.42:0.62);k++)z2*=0.97;if(hAt(z2)<=cap(z2))z=z2}
-      meas.style.width='1180px'}else z=+PV.scale;s.z=z});
+      let h=hAt(z);if(h>cap(z)&&(ex||h<=cap(z)*1.3)){let z2=z;for(let k=0;k<14&&hAt(z2)>cap(z2)&&z2>(ex?0.5:0.62);k++)z2*=0.96;if(hAt(z2)<=cap(z2))z=z2;}
+      meas.style.width='1180px'}else z=+PV.scale;
+      /* Laporan 1 halaman: perkecil tanpa melebarkan tata letak bila hasil sebelumnya lebih dari 1 lembar */
+      if(PVEX<1&&s.pp.classList.contains('exec')){s.w=D.W/z;z*=PVEX}s.z=z});
   meas.remove();
   view.innerHTML='';const sheets=[];let cur=null;
-  const fitScale=()=>cur.pvz.getBoundingClientRect().width/D.W;
+  const fitScale=()=>cur.pvz.getBoundingClientRect().width/(cur.s.w?cur.s.w*cur.s.z:D.W);
   const fits=el=>{const r=el.getBoundingClientRect(),top=cur.pvz.getBoundingClientRect().top;return r.bottom-top<=(D.H-1-F)*fitScale()+0.5};
-  const newSheet=s=>{const sh=document.createElement('div');sh.className='pvsheet';const z=document.createElement('div');z.className='pvz';z.style.zoom=s.z.toFixed(4);z.style.width=(D.W/s.z).toFixed(2)+'px';
+  const newSheet=s=>{const sh=document.createElement('div');sh.className='pvsheet';const z=document.createElement('div');z.className='pvz';z.style.zoom=s.z.toFixed(4);z.style.width=(s.w||D.W/s.z).toFixed(2)+'px';if(s.w)z.style.marginLeft=((D.W-s.w*s.z)/2/s.z).toFixed(1)+'px';
     const pp=s.pp.cloneNode(false);pp.classList.remove('pbreak');pp.style.margin='0';pp.style.breakBefore='auto';z.appendChild(pp);let host=pp;if(s.tab){const t=s.tab.cloneNode(false);t.classList.remove('pvbrk');t.style.marginTop='0';pp.appendChild(t);host=t}
     const ft=document.createElement('div');ft.className='pvfoot';sh.appendChild(pvKop());sh.appendChild(z);sh.appendChild(ft);view.appendChild(sh);cur={sh,pvz:z,host,s,n:0};sheets.push(cur);if(s.z!==1&&!PRINT)0;return cur};
   const ensureHost=s=>{if(!cur||cur.s.pp!==s.pp||cur.s.tab!==s.tab){/* bagian baru di lembar yang sama (laporan lengkap) */const pp=s.pp.cloneNode(false);pp.classList.remove('pbreak');pp.style.breakBefore='auto';cur.host=pp;cur.pvz.appendChild(pp);if(s.tab){const t=s.tab.cloneNode(false);pp.appendChild(t);cur.host=t}cur.s=s}};
@@ -2635,6 +2638,8 @@ function pvApply(){
     return true};
   secs.forEach((s,i)=>{if(!cur||s.brk)newSheet(s);else ensureHost(s);s.items.forEach(it=>place(s,it,0))});
   drawCharts();
+  if(PV.which==='exec'&&sheets.length>1&&PVEX>0.45&&(pvApply.tries||0)<3){const tot=sheets.reduce((t,c)=>t+c.pvz.getBoundingClientRect().height,0),av=(D.H-1-F)*fitScale();
+    PVEX=Math.max(0.45,PVEX*Math.min(0.97,av/tot*0.97));pvApply.tries=(pvApply.tries||0)+1;pvApply.keep=1;pvRender();return}
   const N=sheets.length,ttl=`Dashboard Laporan Keuangan GBU ${Y} · Rahasia · untuk internal GBU`;sheets.forEach((c,i)=>{c.sh.querySelector('.pvfoot').innerHTML=`<span>${ttl}</span><span>Halaman ${i+1} dari ${N}</span>`});
   const zs=secs.map(s=>s.z),lo=Math.round(Math.min(...zs)*100),hi=Math.round(Math.max(...zs)*100);const inf=document.getElementById('pvInfo');if(inf)inf.textContent=`${PAPER[PV.paper][2]} ${PV.ori==='L'?'mendatar':'tegak'} · skala ${lo===hi?lo+'%':lo+'–'+hi+'%'} · ${N} halaman`}
 function pvClose(){document.body.classList.remove('pview');const b=document.getElementById('pvbar');if(b)b.remove();const s=document.getElementById('pvSt');if(s)s.remove()}
@@ -3471,7 +3476,7 @@ function unitPlan(X,P,A,B,lb,days,endm){
       if(vb&&vp<vb){const h=(vb-vp)/2;cand.push([lost,`Penjualan ${fP(pct(p.pen,b.pen))}, volume ${fP(pct(vp,vb))} vs ${lb}`,`Pulihkan separuh volume yang hilang (${th(h)} ${un}) dari pelanggan yang turun`,`+ ${th(h)} ${un} → penjualan + ${fA(h*p.pen/vp)}, laba + ${fA(h*p.lo/vp)}`])}
       else cand.push([lost,`Penjualan ${fP(pct(p.pen,b.pen))} vs ${lb}`,'Kaji harga jual & bauran pelanggan',`Kembali ke ${fA(b.pen)}`])}
     if(mb!=null&&mp<mb-1){const hp=p.hpp/p.pen*100,hb=b.hpp/b.pen*100,bp=p.by/p.pen*100,bb=b.by/b.pen*100;
-      if(hp-hb>=bp-bb)cand.push([(mb-mp)/100*p.pen,`Margin ${fP(mp,false)} turun ${nf(mb-mp,1)} pt; HPP ${fP(hp,false)} (vs ${fP(hb,false)})`,'Negosiasi harga beli & ongkos angkut',`HPP kembali ke ${fP(hb,false)} → laba + ${fA((hp-hb)/100*p.pen)}`]);
+      if(hp-hb>=bp-bb)cand.push([(mb-mp)/100*p.pen,`Margin ${fP(mp,false)} turun ${nf(mb-mp,1)} poin; HPP ${fP(hp,false)} (vs ${fP(hb,false)})`,'Negosiasi harga beli & ongkos angkut',`HPP kembali ke ${fP(hb,false)} → laba + ${fA((hp-hb)/100*p.pen)}`]);
       else cand.push([(mb-mp)/100*p.pen,`Margin ${fP(mp,false)} turun; biaya ops ${fP(bp,false)} (vs ${fP(bb,false)})`,'Tekan biaya operasi unit',`Biaya ops kembali ke ${fP(bb,false)} → laba + ${fA((bp-bb)/100*p.pen)}`])}
     if(mp<gbu/2){const peers=UN.filter(x=>x!==u&&P.u[x].pen&&x.includes('Tabung')===u.includes('Tabung'));const ref=peers.length?peers.reduce((a,x)=>P.u[x].lo/P.u[x].pen>P.u[a].lo/P.u[a].pen?x:a):null;
       const rm=ref?P.u[ref].lo/P.u[ref].pen*100:gbu,tg=Math.min(rm,gbu);cand.push([(tg-mp)/100*p.pen*1.2,`Margin ${fP(mp,false)}, jauh di bawah rata-rata GBU ${fP(gbu,false)}`,ref?`Bandingkan harga beli & angkut dengan ${SH[ref]}; tetapkan volume minimum`:'Kaji struktur biaya & harga jual',`Margin ke ${fP(tg,false)} → laba + ${fA((tg-mp)/100*p.pen)}`])}
@@ -3479,7 +3484,7 @@ function unitPlan(X,P,A,B,lb,days,endm){
     if(bc){const [c,dc]=bc,base=B.catu[u+'|'+c]||0;if(dc>=25e6&&dc>.3*base)cand.push([dc,`Biaya ${c.toLowerCase()} +${fA(dc)} vs ${lb}`,c==='Penyusutan'?'Pastikan aset baru terpakai penuh':`Tinjau pemakaian biaya ${c.toLowerCase()}`,c==='Penyusutan'&&gm>0?`Tertutup bila penjualan naik ± ${fA(dc/gm)}`:`Hemat ${fA(dc)} per periode`])}
     if(dso>60){const tg=45*p.pen/days;cand.push([(au[u]-tg)*.1,`Piutang ${fA(au[u])} (± ${th(dso)} hari)`,'Jadwal penagihan & batas kredit pelanggan',`45 hari → kas masuk + ${fA(au[u]-tg)}`])}
     if(cand.length){cand.sort((a,b)=>b[0]-a[0]);let k=cand[0][1];if(cand.length>1)k+=`; juga: ${cand[1][1]}`;rows.push({u:SH[u],ok:false,k,a:cand[0][2],g:cand[0][3]})}
-    else rows.push({u:SH[u],ok:true,k:`Sehat: penjualan ${b.pen?fP(pct(p.pen,b.pen)):'baru'}, margin ${fP(mp,false)}`+(mb!=null?` (${c1(mp-mb)} pt)`:''),a:'Pertahankan; tambah volume dengan margin sama',g:`Tiap + 10% volume → laba + ${fA(p.lo*.1)}`})}
+    else rows.push({u:SH[u],ok:true,k:`Sehat: penjualan ${b.pen?fP(pct(p.pen,b.pen)):'baru'}, margin ${fP(mp,false)}`+(mb!=null?` (${c1(mp-mb)} poin)`:''),a:'Pertahankan; tambah volume dengan margin sama',g:`Tiap + 10% volume → laba + ${fA(p.lo*.1)}`})}
   return rows}
 function build(D0,kind,opt={}){
   const D={pl:D0.pl.map(r=>[+r[0],r[1],r[2],r[3],r[4],+r[5],+r[6]||0]),vol:(D0.vol||[]).map(r=>[+r[0],r[1],+r[2],+r[3]||0]),kb:(D0.kb||[]).map(r=>[r[0],r[1],r[2],+r[3],+r[4]||0,+r[5]||0]),arap:(D0.arap||[]).map(r=>[r[0],r[1],r[2],r[3],+r[4],+r[5]||0,+r[6]||0,+r[7]||0])};
@@ -3498,7 +3503,7 @@ function build(D0,kind,opt={}){
   S.push({type:'kpi',ey:`Ringkasan · ${lbl}`,title:(P.lo>=C.lo?'Kinerja membaik':'Laba operasi melemah')+` dibanding ${cmp}`,kp,
     notes:`Penjualan ${fM(P.pen)} (${fP(pct(P.pen,C.pen))} vs ${cmp}); laba operasi ${fM(P.lo)}, margin ${fP(mg(P),false)} (${cmp}: ${fP(mg(C),false)}); biaya operasi ${fP(P.by/P.pen*100,false)} dari penjualan.`});
   const cols=[lbl,...(la?[la]:[]),lb],rs=[P,...(A?[A]:[]),B],rws=[['Penjualan','pen'],['HPP','hpp'],['Laba kotor','lk'],['Biaya operasi','by'],['Laba operasi','lo']];
-  const t3=[['Pos',...cols,...(la?[`Δ vs ${la}`]:[]),`Δ vs ${lb}`],...rws.map(([n,k])=>[n,...rs.map(r=>c2(r[k]/1e9)),...(la?[fP(pct(P[k],A[k]))]:[]),fP(pct(P[k],B[k]))])];
+  const t3=[['Pos',...cols,...(la?[`Selisih vs ${la}`]:[]),`Selisih vs ${lb}`],...rws.map(([n,k])=>[n,...rs.map(r=>c2(r[k]/1e9)),...(la?[fP(pct(P[k],A[k]))]:[]),fP(pct(P[k],B[k]))])];
   const hl3=`Laba operasi ${fP(pct(P.lo,C.lo))} vs ${cmp}; margin operasi ${fP(mg(P),false)} (${cmp}: ${fP(mg(C),false)}).`;
   S.push({type:'table',ey:'Realisasi · Rp miliar',title:`Realisasi ${lbl} vs ${[...(la?[la]:[]),lb].join(' & ')}`,rows:t3,boldLast:true,hl:hl3,notes:hl3});
   const M=y=>[...Array(12).keys()].map(i=>{const a=X.agg(y,[i+1]);return[a.pen,a.lo]}),m1=M(Y),m0=M(Y0);let xs,v1,v0,hi,tt;
@@ -3506,18 +3511,18 @@ function build(D0,kind,opt={}){
   else if(kind==='tw'){xs=RM.slice(0,q).map(r=>'TW '+r);v1=[...Array(q).keys()].map(j=>m1.slice(j*3,j*3+3).reduce((s,x)=>s+x[0],0));v0=[...Array(q).keys()].map(j=>m0.slice(j*3,j*3+3).reduce((s,x)=>s+x[0],0));hi=q-1;tt=`Penjualan per triwulan ${Y} vs ${Y0}`}
   else{xs=MN.slice(0,endm);let c=0;v1=m1.slice(0,endm).map(x=>c+=x[1]);c=0;v0=m0.slice(0,endm).map(x=>c+=x[1]);hi=endm-1;tt=`Laba operasi kumulatif ${Y} vs ${Y0}`}
   S.push({type:'bars',ey:'Tren · Rp miliar',title:tt,xs,v1,v0,hi,Y,Y0,notes:`${lbl}: ${fM(v1[hi])} vs ${fM(v0[hi])} tahun ${Y0} (${fP(pct(v1[hi],v0[hi]))}).`});
-  const t5=[['Unit','Penjualan (Rp M)','Tumbuh','Laba ops (Rp M)','Margin','Δ margin']],mm=[];
-  for(const u of UN){const p=P.u[u],b=B.u[u],mp=mg(p),mb=mg(b);t5.push([SH[u],c2(p.pen/1e9),fP(pct(p.pen,b.pen)),c2(p.lo/1e9),fP(mp,false),{t:c1(mp-mb)+' pt',c:mp>=mb?'up':'dn'}]);if(p.pen)mm.push([SH[u],mp])}
+  const t5=[['Unit','Penjualan (Rp M)','Tumbuh','Laba ops (Rp M)','Margin','Selisih margin']],mm=[];
+  for(const u of UN){const p=P.u[u],b=B.u[u],mp=mg(p),mb=mg(b);t5.push([SH[u],c2(p.pen/1e9),!p.pen?'–':b.pen?fP(pct(p.pen,b.pen)):'baru',c2(p.lo/1e9),p.pen?fP(mp,false):'–',!p.pen?'–':b.pen?{t:c1(mp-mb)+' poin',c:mp>=mb?'up':'dn'}:'baru']);if(p.pen)mm.push([SH[u],mp])}
   const mhi=mm.reduce((a,x)=>x[1]>a[1]?x:a),mlo=mm.reduce((a,x)=>x[1]<a[1]?x:a);
   S.push({type:'table',ey:`Per unit usaha · ${lbl} vs ${lb}`,title:'Kinerja per unit usaha',rows:t5,hl:`Margin tertinggi ${mhi[0]} (${fP(mhi[1],false)}), terendah ${mlo[0]} (${fP(mlo[1],false)}).`,
     notes:`Margin per unit vs ${lb}: `+mm.map(([n,m])=>`${n} ${fP(m,false)}`).join(', ')+'.'});
   const cats=Object.entries(P.cat).sort((a,b)=>b[1]-a[1]).slice(0,6);
   S.push({type:'hbars',ey:`Biaya operasi unit · ${lbl} vs ${lb}`,title:`Biaya operasi ${fA(P.by)}, ${fP(pct(P.by,B.by))}`,items:cats.map(([c,v])=>({n:c,v,lab:fA(v),d:fP(pct(v,B.cat[c]||0)),up:v>(B.cat[c]||0),w:pct(v,B.cat[c]||0)>20})),
     notes:'Pos terbesar: '+cats.slice(0,3).map(([c,v])=>`${c} ${fA(v)} (${fP(pct(v,B.cat[c]||0))})`).join(', ')+'. Oranye = naik lebih dari 20%.'});
-  const t7=[['Unit','HPP','Δ HPP','Biaya ops','Δ biaya']],ef=[];
+  const t7=[['Unit','HPP','Selisih HPP','Biaya ops','Selisih biaya']],ef=[];
   for(const u of UN){const p=P.u[u],b=B.u[u];if(!p.pen)continue;const hp=p.hpp/p.pen*100,hb=b.pen?b.hpp/b.pen*100:0,bp=p.by/p.pen*100,bb=b.pen?b.by/b.pen*100:0;
-    t7.push([SH[u],fP(hp,false),{t:c1(hp-hb)+' pt',c:hp<=hb?'up':'dn'},fP(bp,false),{t:c1(bp-bb)+' pt',c:bp<=bb?'up':'dn'}]);if(b.pen)ef.push([SH[u],hp-hb,bp-bb])}
-  const bh=ef.reduce((a,x)=>x[1]<a[1]?x:a),wb=ef.reduce((a,x)=>x[2]>a[2]?x:a);const hl7=`HPP paling membaik ${bh[0]} (${c1(bh[1])} pt); biaya ops paling memburuk ${wb[0]} (${c1(wb[2])} pt).`;
+    t7.push([SH[u],fP(hp,false),b.pen?{t:c1(hp-hb)+' poin',c:hp<=hb?'up':'dn'}:'baru',fP(bp,false),b.pen?{t:c1(bp-bb)+' poin',c:bp<=bb?'up':'dn'}:'baru']);if(b.pen)ef.push([SH[u],hp-hb,bp-bb])}
+  const bh=ef.reduce((a,x)=>x[1]<a[1]?x:a),wb=ef.reduce((a,x)=>x[2]>a[2]?x:a);const hl7=`HPP paling membaik ${bh[0]} (${c1(bh[1])} poin); biaya ops paling memburuk ${wb[0]} (${c1(wb[2])} poin).`;
   S.push({type:'table',ey:'Efisiensi · % dari penjualan',title:`HPP dan biaya per unit vs ${lb}`,rows:t7,hl:hl7,notes:hl7});
   const ke=X.kas(endm),kb=X.kas(begm),pe=X.ar(endm),he=X.ar(endm,'Hutang'),dso=pe/(P.pen/days),bl=kind==='ytd'?'awal tahun':'akhir '+la;
   S.push({type:'cards3',ey:`Kas & modal kerja · akhir ${lbl}`,title:`Kas ${fA(ke)}, piutang ${fA(pe)}`,cards:[['Saldo kas & bank',fA(ke),`${bl}: ${fA(kb)}`],['Piutang usaha',fA(pe),`± ${th(dso)} hari penjualan`],['Hutang dagang',fA(he),'akhir periode']],
