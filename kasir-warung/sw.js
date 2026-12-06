@@ -1,6 +1,7 @@
 // Service worker Kasir Warung: menyimpan aplikasi di HP supaya bisa dibuka tanpa internet.
-// Naikkan nomor versi setiap kali index.html diubah agar HP mengambil versi baru.
-const CACHE = 'kasir-warung-v2';
+// Halaman aplikasi selalu diambil versi terbaru saat online; simpanan dipakai saat offline.
+// Naikkan nomor versi setiap kali file aplikasi diubah.
+const CACHE = 'kasir-warung-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,15 +18,25 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const fonts = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return; // Spreadsheet, GitHub, dll. selalu lewat internet
-  e.respondWith(
-    caches.match(req, { ignoreSearch: url.origin === location.origin }).then(hit => {
-      const net = fetch(req).then(res => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
+
+  // Halaman aplikasi: internet dulu (versi terbaru), simpanan kalau offline
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
         return res;
-      }).catch(() => hit || caches.match('./index.html'));
+      }).catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // Ikon, manifest, font: simpanan dulu, perbarui di belakang
+  e.respondWith(
+    caches.match(req).then(hit => {
+      const net = fetch(req).then(res => {
+        if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      }).catch(() => hit);
       return hit || net;
     })
   );

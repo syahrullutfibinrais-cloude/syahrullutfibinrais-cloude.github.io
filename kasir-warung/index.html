@@ -114,7 +114,7 @@ body[data-view=kasir] .main{padding-bottom:96px}
 body[data-view=kasir] .cartbar{display:none}
 .kas{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
 .kl{display:flex;flex-direction:column;gap:12px}
-.kr{display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 100px);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kr{display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 160px);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 }
 .kl{display:flex;flex-direction:column;gap:12px}
 .cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;width:calc(100% - 32px);max-width:448px;height:60px;border-radius:16px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:0;cursor:pointer;box-shadow:0 8px 20px rgba(11,107,71,.3);z-index:15;font-weight:700}
@@ -176,6 +176,35 @@ const CATALOG = {
   'Gas & galon': ['Gas LPG 3 kg (isi ulang)', 'Gas LPG 5,5 kg (isi ulang)', 'Gas LPG 12 kg (isi ulang)', 'Air galon isi ulang', 'Air galon bermerek (isi ulang)', 'Tutup galon'],
   'Jajanan': ['Permen lolipop', 'Permen mint', 'Cokelat koin', 'Jeli cup kecil', 'Snack jagung Rp1.000', 'Es krim stik']
 };
+// ===== Contoh barang (ilustrasi) untuk mencoba aplikasi =====
+const DEMO_SVG = {"mie": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#FDF0D5\"/><path d=\"M78 18 L96 52\" stroke=\"#8A5A2B\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M88 16 L100 50\" stroke=\"#8A5A2B\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M30 56 q8 -10 16 0 t16 0 t16 0 t16 0\" fill=\"none\" stroke=\"#F2C14E\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M34 48 q8 -10 16 0 t16 0 t16 0\" fill=\"none\" stroke=\"#E9B23A\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"46\" r=\"6\" fill=\"#FFFFFF\"/><circle cx=\"48\" cy=\"46\" r=\"3\" fill=\"#F5A524\"/><path d=\"M22 60 h76 a38 38 0 0 1 -76 0 z\" fill=\"#E4572E\"/><path d=\"M30 72 h60\" stroke=\"#F7B79F\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"46\" y=\"96\" width=\"28\" height=\"6\" rx=\"3\" fill=\"#B8401F\"/></svg>", "kopi": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#F3E7DC\"/><path d=\"M34 22 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 V100 l-4 4 l-4 -4 l-4 4 l-4 -4 l-4 4 l-4 -4 l-4 4 l-4 -4 l-4 4 l-4 -4 l-4 4 l-4 -4 Z\" fill=\"#6B3E26\"/><rect x=\"34\" y=\"44\" width=\"52\" height=\"30\" fill=\"#E9B23A\"/><ellipse cx=\"60\" cy=\"59\" rx=\"9\" ry=\"12\" fill=\"#4A2A17\"/><path d=\"M60 48 q-4 11 0 22\" fill=\"none\" stroke=\"#E9B23A\" stroke-width=\"2.5\"/><rect x=\"42\" y=\"84\" width=\"36\" height=\"5\" rx=\"2.5\" fill=\"#A87452\"/></svg>", "teh": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#E3F1E8\"/><path d=\"M70 30 L78 12 L86 14\" fill=\"none\" stroke=\"#5B665F\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 34 L46 26 H74 L82 34 Z\" fill=\"#1F7A4D\"/><rect x=\"38\" y=\"34\" width=\"44\" height=\"66\" rx=\"3\" fill=\"#2E9A62\"/><rect x=\"38\" y=\"50\" width=\"44\" height=\"26\" fill=\"#FFFFFF\"/><path d=\"M52 70 q0 -16 16 -16 q0 16 -16 16 z\" fill=\"#2E9A62\"/><path d=\"M52 70 l12 -12\" stroke=\"#FFFFFF\" stroke-width=\"2\"/><rect x=\"44\" y=\"86\" width=\"32\" height=\"5\" rx=\"2.5\" fill=\"#A6DDBF\"/></svg>", "air": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#E0EEFB\"/><rect x=\"52\" y=\"12\" width=\"16\" height=\"10\" rx=\"2\" fill=\"#1E5A96\"/><path d=\"M52 22 h16 v8 q12 6 12 18 v52 a6 6 0 0 1 -6 6 h-28 a6 6 0 0 1 -6 -6 v-52 q0 -12 12 -18 z\" fill=\"#BFE3F7\" stroke=\"#4A90C2\" stroke-width=\"2.5\"/><rect x=\"40\" y=\"58\" width=\"40\" height=\"22\" fill=\"#2F7FC1\"/><path d=\"M60 62 q-6 7 0 13 q6 -6 0 -13 z\" fill=\"#FFFFFF\"/><path d=\"M46 90 h28\" stroke=\"#8CC8EE\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "gula": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#EEF1ED\"/><path d=\"M36 26 l6 -8 h36 l6 8 v72 a6 6 0 0 1 -6 6 h-36 a6 6 0 0 1 -6 -6 z\" fill=\"#FFFFFF\" stroke=\"#C3CCC5\" stroke-width=\"2.5\"/><path d=\"M36 26 h48\" stroke=\"#C3CCC5\" stroke-width=\"2.5\"/><rect x=\"36\" y=\"48\" width=\"48\" height=\"26\" fill=\"#2F6FB5\"/><rect x=\"48\" y=\"54\" width=\"10\" height=\"10\" rx=\"1.5\" fill=\"#FFFFFF\"/><rect x=\"61\" y=\"56\" width=\"10\" height=\"10\" rx=\"1.5\" fill=\"#E8F0FA\"/><rect x=\"54\" y=\"82\" width=\"12\" height=\"12\" rx=\"2\" fill=\"#F1F3F1\" stroke=\"#C3CCC5\" stroke-width=\"1.5\"/></svg>", "telur": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#FDF0D5\"/><ellipse cx=\"42\" cy=\"58\" rx=\"15\" ry=\"20\" fill=\"#F4DDB9\" stroke=\"#D9B98A\" stroke-width=\"2\"/><ellipse cx=\"78\" cy=\"58\" rx=\"15\" ry=\"20\" fill=\"#F7E6C8\" stroke=\"#D9B98A\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"66\" rx=\"15\" ry=\"20\" fill=\"#F2D6AC\" stroke=\"#D9B98A\" stroke-width=\"2\"/><ellipse cx=\"55\" cy=\"58\" rx=\"4\" ry=\"6\" fill=\"#FFF6E6\"/><path d=\"M18 80 h84 l-6 18 a4 4 0 0 1 -4 3 h-64 a4 4 0 0 1 -4 -3 z\" fill=\"#B9A27E\"/><path d=\"M34 80 v20 M50 80 v21 M70 80 v21 M86 80 v20\" stroke=\"#A08860\" stroke-width=\"2\"/></svg>", "minyak": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#FFF6D6\"/><rect x=\"50\" y=\"12\" width=\"20\" height=\"12\" rx=\"2\" fill=\"#C0392B\"/><path d=\"M50 24 h20 v6 q14 8 14 22 v46 a8 8 0 0 1 -8 8 h-32 a8 8 0 0 1 -8 -8 v-46 q0 -14 14 -22 z\" fill=\"#F5C518\" stroke=\"#D4A50C\" stroke-width=\"2.5\"/><rect x=\"36\" y=\"56\" width=\"48\" height=\"26\" fill=\"#FFFFFF\"/><path d=\"M60 60 q-8 9 0 18 q8 -9 0 -18 z\" fill=\"#F5A524\"/><path d=\"M44 46 q4 -8 10 -10\" fill=\"none\" stroke=\"#FFF2B0\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "beras": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#E2F2EA\"/><path d=\"M42 30 q18 8 36 0 l-4 -10 h-28 z\" fill=\"#D8C7A0\"/><path d=\"M42 30 q-12 30 -8 62 a8 8 0 0 0 8 8 h36 a8 8 0 0 0 8 -8 q4 -32 -8 -62 q-18 8 -36 0 z\" fill=\"#EADDBE\" stroke=\"#C9B58A\" stroke-width=\"2.5\"/><path d=\"M44 30 q16 6 32 0\" fill=\"none\" stroke=\"#8A6D3B\" stroke-width=\"3\"/><rect x=\"40\" y=\"54\" width=\"40\" height=\"24\" rx=\"3\" fill=\"#0B6B47\"/><ellipse cx=\"54\" cy=\"66\" rx=\"3\" ry=\"5\" fill=\"#FFFFFF\"/><ellipse cx=\"62\" cy=\"64\" rx=\"3\" ry=\"5\" fill=\"#FFFFFF\"/><ellipse cx=\"68\" cy=\"68\" rx=\"3\" ry=\"5\" fill=\"#FFFFFF\"/></svg>", "sabun": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect width=\"120\" height=\"120\" fill=\"#EEE8FA\"/><circle cx=\"82\" cy=\"30\" r=\"9\" fill=\"#FFFFFF\" stroke=\"#B9A6E6\" stroke-width=\"2\"/><circle cx=\"96\" cy=\"46\" r=\"5\" fill=\"#FFFFFF\" stroke=\"#B9A6E6\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"18\" r=\"4\" fill=\"#FFFFFF\" stroke=\"#B9A6E6\" stroke-width=\"2\"/><rect x=\"22\" y=\"50\" width=\"76\" height=\"46\" rx=\"16\" fill=\"#9B7FE0\"/><rect x=\"26\" y=\"46\" width=\"68\" height=\"42\" rx=\"14\" fill=\"#C9B6F2\"/><rect x=\"40\" y=\"58\" width=\"40\" height=\"18\" rx=\"9\" fill=\"#B39DEB\"/><path d=\"M34 54 q8 -4 16 -2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"};
+const DEMO = [
+  ['Mi instan goreng', 'Mi & makanan', 2900, 3500, 48, 10, 'mie'],
+  ['Kopi bubuk sachet', 'Minuman', 1500, 2000, 60, 10, 'kopi'],
+  ['Teh kotak 200 ml', 'Minuman', 3200, 4000, 24, 6, 'teh'],
+  ['Air mineral 600 ml', 'Minuman', 2300, 3000, 36, 12, 'air'],
+  ['Gula pasir 1 kg', 'Sembako', 15500, 17000, 8, 5, 'gula'],
+  ['Telur ayam ¼ kg', 'Sembako', 6500, 7500, 5, 5, 'telur'],
+  ['Minyak goreng 1 L', 'Sembako', 16000, 18000, 12, 4, 'minyak'],
+  ['Beras 1 kg', 'Sembako', 12500, 14000, 30, 10, 'beras'],
+  ['Sabun mandi batang', 'Kebersihan', 3600, 4500, 3, 5, 'sabun'],
+  ['Kecap manis sachet', 'Bumbu dapur', 700, 1000, 40, 10, ''],
+  ['Kerupuk udang', 'Mi & makanan', 800, 1000, 25, 5, ''],
+  ['Minuman soda kaleng', 'Minuman', 5500, 7000, 18, 6, '']
+];
+const demoImg = k => k ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEMO_SVG[k]) : null;
+async function addDemo() {
+  let n = 0;
+  DEMO.forEach(([name, cat, cost, price, stock, min, img]) => {
+    const ex = S.products.find(p => p.name.toLowerCase() === name.toLowerCase());
+    const d = { cat, cost, price, stock, min, img: demoImg(img), imgSynced: true, hidden: false, demo: true, dirty: false, updatedAt: Date.now() };
+    if (ex) { if (!ex.price) { Object.assign(ex, d); n++; } }
+    else { S.products.push({ ...blankProduct(), ...d, id: uid(), name, createdAt: Date.now() }); n++; }
+  });
+  if (!S.customers.some(c => c.name === 'Pak Joko (contoh)')) S.customers.push({ id: uid(), name: 'Pak Joko (contoh)', phone: '', ledger: [], demo: true, dirty: false });
+  await save('products', 'customers');
+  return n;
+}
 // ===== Utilitas =====
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -428,6 +457,7 @@ VIEWS.setup = () => {
   <div class="main nonav">
     <label class="f">Nama warung<input class="inp" data-i="setupName" value="${esc(st.name)}" placeholder="contoh: Warung Berkah"></label>
     <h2 class="h2" style="margin-top:6px">Bagaimana mengisi daftar barang?</h2>
+    ${opt('demo', 'Coba dulu dengan contoh barang', '12 barang lengkap dengan harga & gambar, bisa dihapus nanti', 'Untuk mencoba')}
     ${opt('catalog', 'Pakai daftar barang awal', 'Barang umum warung, harga diisi nanti', 'Disarankan')}
     ${opt('sheet', 'Ambil dari Google Spreadsheet', 'Isi daftar di laptop, lalu ambil lewat menu Akun', '')}
     ${opt('empty', 'Mulai dari kosong', 'Tambah barang satu per satu sambil jualan', '')}
@@ -510,7 +540,7 @@ VIEWS.kasir = () => {
 function gridHTML() {
   const q = U.q.trim().toLowerCase();
   const list = S.products.filter(p => sellable(p) && (U.cat === 'Semua' || p.cat === U.cat) && (!q || p.name.toLowerCase().includes(q) || (p.barcode || '').includes(q)));
-  if (!S.products.some(sellable)) return `<div class="card empty">Belum ada barang yang siap dijual.<br>Isi harga barang dulu di menu Produk.<div style="margin-top:12px"><button class="btn s" data-a="pfilter" data-f="tanpaharga" style="margin:0 auto">Isi harga barang</button></div></div>`;
+  if (!S.products.some(sellable)) return `<div class="card empty" style="display:flex;flex-direction:column;gap:12px;align-items:center"><b style="font-size:16px;color:var(--ink)">Belum ada barang yang siap dijual</b><span>Isi harga barang di menu Produk, atau coba dulu dengan contoh barang supaya bisa melihat cara kerjanya.</span><button class="btn" data-a="demo" style="max-width:320px">Coba dengan contoh barang</button><button class="btn n s" data-a="pfilter" data-f="tanpaharga" style="max-width:320px;width:100%">Isi harga barang sendiri</button></div>`;
   if (!list.length) return `<div class="card empty">Barang tidak ditemukan.<div style="margin-top:12px"><button class="btn s o" data-a="quickadd" style="margin:0 auto">${ic('plus', 18)}Tambah cepat "${esc(U.q)}"</button></div></div>`;
   return `<div class="pgrid">${list.map(p => {
     const inC = U.cart.find(c => c.pid === p.id);
@@ -1055,7 +1085,8 @@ VIEWS.akun = () => {
     <section class="card col" style="gap:10px"><h2>Data</h2>
       <button class="btn s n" data-a="go" data-v="setup" style="width:100%">${ic('list', 18)}Tambah dari daftar barang awal</button>
       <div class="g2c"><button class="btn s n" data-a="export" style="width:100%">${ic('down', 18)}Cadangkan</button><label class="btn s n" style="width:100%;cursor:pointer">${ic('up', 18)}Pulihkan<input type="file" accept=".json,application/json" class="sr" data-i="import"></label></div>
-      <button class="btn s d" data-a="wipe" style="width:100%">${ic('trash', 18)}Hapus semua data di HP ini</button>
+      ${S.products.some(p => p.demo) ? `<button class="btn s n" data-a="rmdemo" style="width:100%">${ic('trash', 18)}Hapus contoh barang</button>` : ''}
+      <button class="btn s d" data-a="wipe" style="width:100%">${ic('sync', 18)}Mulai ulang dari awal (hapus semua data)</button>
     </section>` : `<div class="card mut" style="font-size:13px">Pengaturan warung, sinkron, dan pengguna hanya bisa diubah oleh pemilik.</div>`}
     <button class="btn d" data-a="logout">${ic('out', 20)}Keluar</button>
     <p class="mut" style="text-align:center;margin:0">Kasir Warung v1.0 · ${DB.ok ? 'data tersimpan di HP' : 'mode sementara'}</p>
@@ -1217,11 +1248,14 @@ const A = {
       }));
     }
     S.settings.setupDone = true; await save('products', 'settings'); U.setup = null;
-    if (st.opt === 'catalog') { U.pf = 'tanpaharga'; toast(added + ' barang ditambahkan. Isi harga barang yang dijual.'); go('produk'); }
+    if (st.opt === 'demo') { const n = await addDemo(); toast(n + ' contoh barang siap. Silakan coba transaksi.'); go('kasir'); }
+    else if (st.opt === 'catalog') { U.pf = 'tanpaharga'; toast(added + ' barang ditambahkan. Isi harga barang yang dijual.'); go('produk'); }
     else if (st.opt === 'sheet') { toast('Isi link Web App lalu ketuk "Ambil produk"'); go('akun'); }
     else go('home');
   },
   cat: el => { U.cat = el.dataset.c; render(); },
+  demo: async () => { const n = await addDemo(); toast(n + ' contoh barang siap. Silakan coba transaksi.'); U.cat = 'Semua'; go('kasir'); },
+  rmdemo: () => ask('Hapus contoh barang?', 'Barang dan pelanggan contoh dihapus. Barang dan transaksi milik Anda tetap ada.', 'Hapus contoh', async () => { S.products = S.products.filter(p => !p.demo); S.customers = S.customers.filter(c => !c.demo); U.cart = []; await save('products', 'customers'); toast('Contoh barang dihapus'); render(); }, true),
   add: el => { addToCart(el.dataset.id); refreshKasir(); },
   quickadd: () => quickAdd(U.q, '', 'kasir'),
   qty: el => {
@@ -1272,7 +1306,7 @@ const A = {
   export: () => { const t = JSON.stringify(backupData(true)); if (download('cadangan-kasir-warung-' + dkey(Date.now()) + '.json', t, 'application/json')) toast('Cadangan diunduh'); else copyText(t); },
   wipe: () => ask('Hapus semua data?', 'Produk, transaksi, kasbon, dan pengguna di HP ini akan dihapus. Pastikan sudah ada cadangan.', 'Hapus semua', async () => {
     for (const k of KEYS) S[k] = k === 'settings' ? { ...DEF_SET } : [];
-    await ensureAdmin(); await save(...KEYS); U.user = null; U.cart = []; try { sessionStorage.removeItem('kw-user'); } catch (e) { } go('login');
+    await ensureAdmin(); await save(...KEYS); U.user = null; U.cart = []; U.setup = null; try { sessionStorage.removeItem('kw-user'); } catch (e) { } toast('Semua data dihapus. Silakan masuk lagi dengan admin / admin123'); go('login');
   }, true),
   logout: () => { U.user = null; U.cart = []; try { sessionStorage.removeItem('kw-user'); } catch (e) { } go('login'); }
 };
@@ -1350,7 +1384,13 @@ async function ensureAdmin() {
   if (su) { U.user = su; U.view = su.role === 'pemilik' && !S.settings.setupDone ? 'setup' : 'home'; }
   render();
   setInterval(autoSync, 180000); autoSync();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    try {
+      const had = !!navigator.serviceWorker.controller; let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+      navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => { });
+    } catch (e) { }
+  }
 })();
 
 }
