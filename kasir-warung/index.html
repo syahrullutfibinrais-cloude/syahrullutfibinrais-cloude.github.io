@@ -886,12 +886,13 @@ function scanFootHTML() {
 }
 function aiSugHTML(list) {
   const hasRef = S.products.some(p => p.img) || Object.keys(S.ai || {}).length;
-  if (!hasRef) return `<b style="font-size:14px">Scan AI belum punya contoh</b><span class="mut">Foto barang dulu di menu Produk (Tambah/Ubah produk → Foto). Setelah itu AI bisa mengenali barang dari kamera.</span>`;
-  if (!list || !list.length || list[0].score < 0.45) return `<b style="font-size:14px">Arahkan kamera ke barang</b><span class="mut">Kalau ada barcode, barang langsung dikenali. Kalau tidak, AI menebak dari warna, bentuk, dan tulisan kemasan.</span>`;
+  const reg = `<button class="btn o s" data-a="aireg" style="width:100%">${ic('cam', 18)}Barang baru? Daftarkan barang ini</button>`;
+  if (!hasRef) return `<b style="font-size:14px">Scan AI belum punya contoh</b><span class="mut">Arahkan kamera ke barang lalu ketuk tombol di bawah untuk mendaftarkannya. Setelah itu AI langsung bisa mengenalinya.</span>${reg}`;
+  if (!list || !list.length || list[0].score < 0.45) return `<b style="font-size:14px">Arahkan kamera ke barang</b><span class="mut">Kalau ada barcode, barang langsung dikenali. Kalau tidak, AI menebak dari warna, bentuk, dan tulisan kemasan.</span>${reg}`;
   const top3 = list.slice(0, 3).filter((x, i) => i === 0 || x.score >= 0.35);
   return `<div class="row sb"><b style="font-size:14px">Mungkin ini? Ketuk yang benar</b>${AI.ocrText ? '<span class="badge bb">baca tulisan</span>' : ''}</div>
     <div class="g3c" style="gap:8px">${top3.map((x, i) => `<button class="pc" data-a="aipick" data-id="${x.p.id}" style="padding:8px 6px;gap:4px;${i === 0 ? 'border:2px solid var(--g)' : ''}">${x.p.img ? `<img class="ph" src="${esc(x.p.img)}" alt="" style="max-width:none;border-radius:8px">` : `<span class="ph" style="background:${catColor(x.p.cat)[0]};color:${catColor(x.p.cat)[1]};font-size:18px">${esc(initials(x.p.name))}</span>`}<span class="nm" style="font-size:12px;min-height:31px">${esc(x.p.name)}</span><span class="pr" style="font-size:12px;padding:3px 8px">${rp(x.p.price)}</span><span class="stk" style="font-size:11px">mirip ${Math.min(99, Math.round(x.score * 100))}%</span></button>`).join('')}</div>
-    <span class="mut">Salah semua? Cari nama barang di bawah. AI akan belajar dari pilihan Anda.</span>`;
+    <span class="mut">Salah semua? Cari nama barang di bawah, AI akan belajar dari pilihan Anda. Belum terdaftar? Ketuk tombol ini.</span>${reg}`;
 }
 async function startScan() {
   const msg = t => { const m = $('#scanmsg'); if (m) m.textContent = t; };
@@ -1391,6 +1392,63 @@ async function aiLearn(pid, feat) {
   while (arr.length > 6) arr.shift();
   await save('ai');
 }
+
+// --- Daftarkan barang baru langsung dari kamera ---
+function grabFrame(video, size, q) {
+  const [w, h] = srcSize(video); const s = Math.min(w, h) * 0.8;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size);
+  x.drawImage(video, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+  if (!q) return c;
+  let qq = q, d = c.toDataURL('image/jpeg', qq);
+  while (d.length > 38000 && qq > 0.35) { qq -= 0.1; d = c.toDataURL('image/jpeg', qq); }
+  return d;
+}
+function nameFromText(txt) {
+  const lines = String(txt || '').split(/\n+/).map(l => l.replace(/[^A-Za-z0-9 .,&'\/-]/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter(l => (l.match(/[A-Za-z]/g) || []).length >= 3);
+  if (!lines.length) return '';
+  const pick = lines.slice().sort((a, b) => b.replace(/[^A-Za-z]/g, '').length - a.replace(/[^A-Za-z]/g, '').length).slice(0, 2);
+  const ordered = lines.filter(l => pick.includes(l)).slice(0, 2).join(' ');
+  return ordered.toLowerCase().replace(/\b[a-z]/g, m => m.toUpperCase()).slice(0, 40).trim();
+}
+async function aiRegister() {
+  const v = $('#vid');
+  if (!v || !v.videoWidth) { toast('Kamera belum siap. Bisa juga tambah barang lewat menu Produk.'); return; }
+  const img = grabFrame(v, 320, 0.75);
+  const big = grabFrame(v, 640);
+  const feat = { c: colorFeat(v), e: AI.model ? await embed(v) : null };
+  const from = U.scanFor === 'stok' ? 'stok' : 'kasir';
+  openSheet(`<h3>Daftarkan barang baru</h3>
+    <div class="row" style="align-items:flex-start"><img src="${esc(img)}" alt="Foto barang" style="width:88px;height:88px;border-radius:12px;object-fit:cover;flex-shrink:0">
+      <span class="mut" id="rg-info" style="font-size:12px">${AI.ocr ? 'Membaca tulisan di kemasan…' : 'Foto dari kamera dipakai sebagai foto produk. Ketik nama barangnya.' + (AI.model ? '' : ' (Isi nama otomatis aktif setelah AI pintar terunduh.)')}</span></div>
+    <label class="f">Nama barang<input class="inp" id="rg-name" placeholder="contoh: Indomie kari ayam"></label>
+    <div class="g2c"><label class="f">Harga jual<input class="inp" id="rg-price" inputmode="numeric" placeholder="contoh 3500" style="border:2px solid var(--g)"></label>
+    <label class="f">Kategori<select class="inp" id="rg-cat">${CATS.map(c => `<option>${esc(c.id)}</option>`).join('')}</select></label></div>
+    <label class="f">Tulisan di kemasan (bantu AI)<input class="inp" id="rg-kw" placeholder="contoh: kari ayam"></label>
+    <button class="btn" data-a="sh-ok">${from === 'kasir' ? 'Simpan & masukkan keranjang' : 'Simpan & tambahkan ke stok masuk'}</button>`, {
+    ok: async () => {
+      const nm = $('#rg-name').value.trim(), pr = num($('#rg-price').value);
+      if (!nm) return toast('Nama barang wajib diisi');
+      if (!pr && from === 'kasir') return toast('Isi harga jual dulu');
+      const p = { ...blankProduct(), id: uid(), name: nm, price: pr, cat: $('#rg-cat').value, kw: $('#rg-kw').value.trim(), img, imgSynced: false, min: 0, dirty: true, createdAt: Date.now(), updatedAt: Date.now() };
+      S.products.push(p); await save('products'); await aiLearn(p.id, feat); closeSheet();
+      if (from === 'kasir') { addToCart(p.id); scanAdded(p); toast(nm + ' terdaftar & masuk keranjang'); }
+      else { stopScan(); stockAdd(p.id); toast(nm + ' terdaftar'); go('stok'); }
+    }
+  });
+  const cat = $('#rg-cat'); const cur = U.cat && U.cat !== 'Semua' ? U.cat : 'Lainnya'; if (cat) cat.value = cur;
+  if (AI.ocr) {
+    let txt = ''; try { const r = await AI.ocr.recognize(big); txt = (r.data && r.data.text) || ''; } catch (e) { }
+    const nm = nameFromText(txt); const info = $('#rg-info');
+    if (!$('#rg-name')) return;
+    if (nm) {
+      if (!$('#rg-name').value) $('#rg-name').value = nm;
+      if (!$('#rg-kw').value) $('#rg-kw').value = tokens(txt).slice(0, 6).join(' ').toLowerCase();
+      if (info) info.textContent = 'Nama diisi dari tulisan kemasan. Periksa dan betulkan kalau ada huruf yang salah.';
+    } else if (info) info.textContent = 'Tulisan kurang jelas terbaca. Ketik nama barangnya ya.';
+  }
+}
 // ===== Akun, pengguna, sinkron, cadangan =====
 let installEvt = null;
 VIEWS.akun = () => {
@@ -1640,6 +1698,7 @@ const A = {
   ocat: el => { U.opn.cat = el.dataset.c; render(); },
   saveopname: () => saveOpname(),
   aipick: el => aiPick(el.dataset.id),
+  aireg: () => aiRegister(),
   aion: async el => { S.settings.aiOn = S.settings.aiOn === false; el.setAttribute('aria-checked', String(S.settings.aiOn)); await save('settings'); },
   aismart: async el => { S.settings.aiSmart = S.settings.aiSmart === false; el.setAttribute('aria-checked', String(S.settings.aiSmart)); AI.failed = false; AI.ocrFailed = false; await save('settings'); },
   airesetlearn: () => ask('Hapus hasil belajar AI?', 'Contoh yang dipelajari dari scan akan dihapus. Foto produk tetap ada.', 'Hapus', async () => { S.ai = {}; await save('ai'); toast('Hasil belajar AI dihapus'); render(); }, true),
