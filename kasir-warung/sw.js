@@ -1,7 +1,7 @@
 // Service worker Kasir Warung: menyimpan aplikasi di HP supaya bisa dibuka tanpa internet.
 // Halaman aplikasi selalu diambil versi terbaru saat online; simpanan dipakai saat offline.
 // Naikkan nomor versi setiap kali file aplikasi diubah.
-const CACHE = 'kasir-warung-v6';
+const CACHE = 'kasir-warung-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,8 +16,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const fonts = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
-  if (url.origin !== location.origin && !fonts) return; // Spreadsheet, GitHub, dll. selalu lewat internet
+  // Font dan bahan scan AI (TensorFlow, model, pembaca tulisan) disimpan supaya bisa dipakai offline
+  const keep = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'tfhub.dev', 'www.kaggle.com', 'storage.googleapis.com', 'tessdata.projectnaptha.com'];
+  const extra = keep.includes(url.host) || url.host.endsWith('.kaggleusercontent.com');
+  if (url.origin !== location.origin && !extra) return; // Spreadsheet, GitHub, dll. selalu lewat internet
 
   // Halaman aplikasi: internet dulu (versi terbaru), simpanan kalau offline
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {

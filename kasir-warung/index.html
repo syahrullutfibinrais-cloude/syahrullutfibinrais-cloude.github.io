@@ -230,7 +230,7 @@ const DEMO = [
   ['Kerupuk udang', 'Mi & makanan', 800, 1000, 25, 5, ''],
   ['Minuman soda kaleng', 'Minuman', 5500, 7000, 18, 6, '']
 ];
-const demoImg = k => k ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEMO_SVG[k]) : null;
+const demoImg = k => k ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEMO_SVG[k].replace('<svg ', '<svg width="240" height="240" ')) : null;
 async function addDemo() {
   let n = 0;
   DEMO.forEach(([name, cat, cost, price, stock, min, img]) => {
@@ -331,9 +331,9 @@ const DB = {
 };
 
 // ===== Data aplikasi =====
-const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins', 'opnames'];
-const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [], opnames: [] };
-const DEF_SET = { storeName: 'Warung Saya', address: '', phone: '', note: 'Terima kasih, sampai jumpa lagi!', counter: 0, setupDone: false, sheetUrl: '', sheetKey: '', ghRepo: '', ghToken: '', ghBranch: 'main', ghAuto: false, lastSync: 0, lastGh: 0, syncErr: '', printer: 'browser', paper: '58', btName: '', lastOpname: 0 };
+const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins', 'opnames', 'ai'];
+const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [], opnames: [], ai: {} };
+const DEF_SET = { storeName: 'Warung Saya', address: '', phone: '', note: 'Terima kasih, sampai jumpa lagi!', counter: 0, setupDone: false, sheetUrl: '', sheetKey: '', ghRepo: '', ghToken: '', ghBranch: 'main', ghAuto: false, lastSync: 0, lastGh: 0, syncErr: '', printer: 'browser', paper: '58', btName: '', lastOpname: 0, aiOn: true, aiSmart: true };
 const save = (...ks) => Promise.all(ks.map(k => DB.set(k, S[k])));
 
 // ===== Status tampilan =====
@@ -771,6 +771,7 @@ VIEWS.pform = () => {
   <form class="main nonav" data-form="pform">
     <div class="card row" id="pbox">${photoBox()}</div>
     ${fld('name', 'Nama produk', 'contoh: Mi goreng instan', 'text', 'required')}
+    ${fld('kw', 'Tulisan di kemasan (bantu scan AI, opsional)', 'contoh: kari ayam, rasa soto', 'text')}
     <div class="g2c">
       <label class="f">Kategori<select class="inp" data-i="pf:cat">${CATS.map(c => `<option ${c.id === p.cat ? 'selected' : ''}>${esc(c.id)}</option>`).join('')}</select></label>
       <label class="f">Barcode<span style="position:relative;display:block"><input class="inp" data-i="pf:barcode" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="opsional" style="padding-right:46px"><button type="button" class="back" data-a="go" data-v="scan" data-for="form" aria-label="Scan barcode" style="position:absolute;right:2px;top:2px;margin:0;color:var(--g)">${ic('scan', 20)}</button></span></label>
@@ -790,7 +791,7 @@ function photoBox() {
   return `${pic}<span class="col" style="flex:1;gap:8px"><span class="g2c" style="gap:8px">
     <label class="btn s" style="width:100%;cursor:pointer">${ic('cam', 18)}Foto<input type="file" accept="image/*" capture="environment" class="sr" data-i="photo"></label>
     <label class="btn s n" style="width:100%;cursor:pointer">${ic('img', 18)}Galeri<input type="file" accept="image/*" class="sr" data-i="photo"></label></span>
-    ${p.img ? '<button type="button" class="link" data-a="rmphoto" style="padding:0;min-height:28px;text-align:left;color:var(--r)">Hapus foto</button>' : '<span class="mut" style="font-size:11px">Foto otomatis dikecilkan ±25 KB supaya HP tidak penuh.</span>'}</span>`;
+    ${p.img ? '<button type="button" class="link" data-a="rmphoto" style="padding:0;min-height:28px;text-align:left;color:var(--r)">Hapus foto</button>' : '<span class="mut" style="font-size:11px">Foto dikecilkan ±25 KB dan dipakai scan AI untuk mengenali barang.</span>'}</span>`;
 }
 function profitLine() {
   const p = U.edit; if (!p.price) return '';
@@ -862,49 +863,105 @@ async function lookupBarcode(code) {
   } catch (e) { box.innerHTML = ''; }
 }
 
-// ===== Scan barcode =====
-let scanStream = null, scanTimer = null;
+// ===== Scan: barcode + AI dalam satu layar =====
+let scanStream = null, scanTimer = null, aiTimer = null, lastBarcodeAt = 0, lastCode = '', lastCodeAt = 0;
 VIEWS.scan = () => {
   const back = U.scanFor === 'form' ? 'pform' : U.scanFor === 'stok' ? 'stok' : 'kasir';
-  return `${top('Scan barcode', U.scanFor === 'kasir' ? 'Barang langsung masuk keranjang' : U.scanFor === 'stok' ? 'Untuk stok masuk' : 'Isi barcode produk', back)}
-  <div class="main nonav">
-    <div class="scanbox"><video id="vid" playsinline muted></video><div class="fr"></div><span id="scanmsg" style="position:relative;padding:20px;max-width:80%">Membuka kamera…</span></div>
+  const ai = U.scanFor !== 'form' && S.settings.aiOn !== false;
+  return `${top('Scan barang', U.scanFor === 'form' ? 'Arahkan ke barcode produk' : ai ? 'Barcode atau foto barang, dua-duanya bisa' : 'Arahkan ke barcode', back)}
+  <div class="main nonav" style="padding-bottom:${U.scanFor === 'kasir' ? 110 : 30}px">
+    <div class="scanbox" style="aspect-ratio:4/3"><video id="vid" playsinline muted></video><div class="fr" style="top:12%;bottom:12%;left:14%;right:14%"></div><span id="scanmsg" style="position:relative;padding:20px;max-width:80%">Membuka kamera…</span></div>
+    ${ai ? `<div class="row sb" style="gap:8px"><span class="mut" id="aistat">${esc(aiStatusText())}</span><span class="pill bg" id="bcstat" style="display:none">${ic('check', 14)}Barcode</span></div>
+    <section class="card col" id="aisug" style="gap:10px">${aiSugHTML(null)}</section>` : ''}
     <form class="card col" data-form="manualcode" style="gap:10px">
-      <label class="f">Atau ketik nomor barcode<input class="inp" id="mcode" inputmode="numeric" placeholder="contoh 8991234500017"></label>
-      <button class="btn" type="submit">Cari barang</button>
+      <label class="f">${U.scanFor === 'form' ? 'Atau ketik nomor barcode' : 'Tidak ketemu? Cari nama atau ketik barcode'}<input class="inp" id="mcode" data-i="mq" autocomplete="off" placeholder="${U.scanFor === 'form' ? 'contoh 8991234500017' : 'contoh: kari, atau 8991234500017'}"></label>
+      <div id="mres"></div>
+      <button class="btn n s" type="submit" style="width:100%">Cari</button>
     </form>
-  </div>`;
+  </div>
+  ${U.scanFor === 'kasir' ? `<div class="foot" id="scanfoot">${scanFootHTML()}</div>` : ''}`;
 };
+function scanFootHTML() {
+  return `<span class="col" style="flex:1;justify-content:center"><span class="mut">${cartQty()} item di keranjang</span><b style="font-size:18px">${rp(cartTotal())}</b></span><button class="btn" data-a="go" data-v="kasir" style="width:auto;padding:0 22px">Selesai</button>`;
+}
+function aiSugHTML(list) {
+  const hasRef = S.products.some(p => p.img) || Object.keys(S.ai || {}).length;
+  if (!hasRef) return `<b style="font-size:14px">Scan AI belum punya contoh</b><span class="mut">Foto barang dulu di menu Produk (Tambah/Ubah produk → Foto). Setelah itu AI bisa mengenali barang dari kamera.</span>`;
+  if (!list || !list.length || list[0].score < 0.45) return `<b style="font-size:14px">Arahkan kamera ke barang</b><span class="mut">Kalau ada barcode, barang langsung dikenali. Kalau tidak, AI menebak dari warna, bentuk, dan tulisan kemasan.</span>`;
+  const top3 = list.slice(0, 3).filter((x, i) => i === 0 || x.score >= 0.35);
+  return `<div class="row sb"><b style="font-size:14px">Mungkin ini? Ketuk yang benar</b>${AI.ocrText ? '<span class="badge bb">baca tulisan</span>' : ''}</div>
+    <div class="g3c" style="gap:8px">${top3.map((x, i) => `<button class="pc" data-a="aipick" data-id="${x.p.id}" style="padding:8px 6px;gap:4px;${i === 0 ? 'border:2px solid var(--g)' : ''}">${x.p.img ? `<img class="ph" src="${esc(x.p.img)}" alt="" style="max-width:none;border-radius:8px">` : `<span class="ph" style="background:${catColor(x.p.cat)[0]};color:${catColor(x.p.cat)[1]};font-size:18px">${esc(initials(x.p.name))}</span>`}<span class="nm" style="font-size:12px;min-height:31px">${esc(x.p.name)}</span><span class="pr" style="font-size:12px;padding:3px 8px">${rp(x.p.price)}</span><span class="stk" style="font-size:11px">mirip ${Math.min(99, Math.round(x.score * 100))}%</span></button>`).join('')}</div>
+    <span class="mut">Salah semua? Cari nama barang di bawah. AI akan belajar dari pilihan Anda.</span>`;
+}
 async function startScan() {
   const msg = t => { const m = $('#scanmsg'); if (m) m.textContent = t; };
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Kamera tidak tersedia di sini. Ketik nomor barcode di bawah.'); return; }
+  U.lastFeat = null; AI.ocrText = '';
+  const ai = U.scanFor !== 'form' && S.settings.aiOn !== false;
+  if (ai) { aiLoad(); if (U.online) ocrLoad(); }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Kamera tidak tersedia di sini. Cari nama atau ketik barcode di bawah.'); return; }
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } });
     if (U.view !== 'scan') { stopScan(); return; }
-    const v = $('#vid'); v.srcObject = scanStream; await v.play();
+    const v = $('#vid'); v.srcObject = scanStream; await v.play(); msg('');
     if ('BarcodeDetector' in window) {
-      msg('');
       const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
-      scanTimer = setInterval(async () => {
-        try { const r = await det.detect(v); if (r && r[0]) onCode(r[0].rawValue); } catch (e) { }
-      }, 350);
-    } else msg('Browser ini belum bisa membaca barcode otomatis. Ketik nomornya di bawah.');
-  } catch (e) { msg('Kamera tidak bisa dibuka. Izinkan akses kamera, atau ketik nomor barcode di bawah.'); }
+      scanTimer = setInterval(async () => { try { const r = await det.detect(v); if (r && r[0]) { lastBarcodeAt = Date.now(); onCode(r[0].rawValue, true); } } catch (e) { } }, 300);
+    } else if (!ai) msg('Browser ini belum bisa membaca barcode otomatis. Ketik nomornya di bawah.');
+    if (ai) aiTimer = setInterval(() => aiTick(v), 1200);
+  } catch (e) { msg('Kamera tidak bisa dibuka. Izinkan akses kamera, atau cari nama barang di bawah.'); }
+}
+async function aiTick(v) {
+  if (AI.busy || !scanStream || U.view !== 'scan' || $('#layer').innerHTML || !v.videoWidth) return;
+  if (Date.now() - lastBarcodeAt < 1500) return;
+  AI.busy = true;
+  try {
+    await buildRefs();
+    let r = await aiRank(v);
+    const L = r.list;
+    if (AI.ocr && L.length > 1 && L[0].score - L[1].score < 0.08 && Date.now() - AI.lastOcr > 3500) {
+      AI.lastOcr = Date.now(); AI.ocrText = await ocrRead(v); r = await aiRank(v);
+    } else if (L.length && L.length < 2) AI.ocrText = '';
+    U.lastFeat = r.feat;
+    const box = $('#aisug'); if (box && U.view === 'scan') box.innerHTML = aiSugHTML(r.list);
+  } catch (e) { }
+  AI.busy = false;
 }
 function stopScan() {
-  clearInterval(scanTimer); scanTimer = null;
+  clearInterval(scanTimer); scanTimer = null; clearInterval(aiTimer); aiTimer = null;
   if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
 }
-function onCode(code) {
+function scanAdded(p) {
+  const f = $('#scanfoot'); if (f) f.innerHTML = scanFootHTML();
+  const b = $('#bcstat'); if (b) { b.style.display = ''; setTimeout(() => { b.style.display = 'none'; }, 1200); }
+  toast(p.name + ' masuk keranjang');
+}
+function onCode(code, fromCam) {
   code = String(code || '').trim(); if (!code) return;
-  stopScan(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
+  if (fromCam && code === lastCode && Date.now() - lastCodeAt < 2500) return;
+  lastCode = code; lastCodeAt = Date.now();
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
   const p = S.products.find(x => x.barcode === code);
-  if (U.scanFor === 'form') { U.edit.barcode = code; go('pform'); return; }
-  if (U.scanFor === 'stok') { if (p) { stockAdd(p.id); go('stok'); } else { go('stok'); quickAdd('', code, 'stok'); } return; }
+  if (U.scanFor === 'form') { stopScan(); U.edit.barcode = code; go('pform'); return; }
+  if (U.scanFor === 'stok') { stopScan(); if (p) { stockAdd(p.id); go('stok'); } else { go('stok'); quickAdd('', code, 'stok'); } return; }
   if (p) {
-    if (sellable(p)) { addToCart(p.id); toast(p.name + ' masuk keranjang'); go('kasir'); }
-    else { U.edit = { ...p }; U.afterSave = 'kasir'; toast('Isi harga ' + p.name + ' dulu'); go('pform'); }
-  } else { go('kasir'); quickAdd('', code, 'kasir'); }
+    if (sellable(p)) { addToCart(p.id); scanAdded(p); }
+    else { stopScan(); U.edit = { ...p }; U.afterSave = 'kasir'; toast('Isi harga ' + p.name + ' dulu'); go('pform'); }
+  } else { stopScan(); go('kasir'); quickAdd('', code, 'kasir'); }
+}
+async function aiPick(pid) {
+  const p = prod(pid); if (!p) return;
+  aiLearn(pid, U.lastFeat);
+  if (U.scanFor === 'stok') { stopScan(); stockAdd(pid); toast(p.name + ' ditambahkan · AI ikut belajar'); go('stok'); return; }
+  if (!sellable(p)) { stopScan(); U.edit = { ...p }; U.afterSave = 'kasir'; toast('Isi harga ' + p.name + ' dulu'); go('pform'); return; }
+  addToCart(pid); scanAdded(p);
+  const m = $('#mcode'); if (m) m.value = ''; const r = $('#mres'); if (r) r.innerHTML = '';
+  const box = $('#aisug'); if (box) box.innerHTML = aiSugHTML(null);
+}
+function mresHTML(q) {
+  q = q.trim().toLowerCase(); if (q.length < 2 || /^\d{6,}$/.test(q)) return '';
+  const list = S.products.filter(p => !p.hidden && (p.name.toLowerCase().includes(q) || (p.kw || '').toLowerCase().includes(q))).slice(0, 6);
+  if (!list.length) return '<span class="mut">Tidak ditemukan.</span>';
+  return `<div style="display:flex;flex-direction:column">${list.map(p => `<button type="button" class="li btnrow" data-a="aipick" data-id="${p.id}">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">${p.price ? rp(p.price) : 'harga belum diisi'}</span></span>${ic('plus', 20)}</button>`).join('')}</div>`;
 }
 
 // ===== Stok masuk =====
@@ -1195,6 +1252,145 @@ async function printReceipt(t, test) {
   } else if (test) { toast('Mode Biasa/PDF: buka struk transaksi lalu ketuk Cetak'); }
   else { try { window.print(); } catch (e) { toast('Cetak tidak tersedia di sini'); } }
 }
+// ===== Scan AI gratis (jalan di HP) =====
+// Dua lapis: (1) AI dasar: warna & susunan kemasan, langsung jalan tanpa unduhan.
+// (2) AI pintar: model MobileNet + pembaca tulisan (OCR), diunduh sekali saat online, lalu tersimpan di HP.
+const AI = { model: null, loading: false, failed: false, ocr: null, ocrLoading: false, ocrFailed: false, lastOcr: 0, ocrText: '', busy: false };
+const LIBS = {
+  tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
+  mn: 'https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js',
+  ts: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+};
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const ex = document.querySelector(`script[src="${src}"]`);
+    if (ex) { if (ex.dataset.ok) return res(); ex.addEventListener('load', res); ex.addEventListener('error', () => rej(new Error('gagal memuat'))); return; }
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = () => { s.dataset.ok = '1'; res(); }; s.onerror = () => { s.remove(); rej(new Error('gagal memuat')); };
+    document.head.appendChild(s);
+  });
+}
+async function aiLoad() {
+  if (AI.model || AI.loading || AI.failed || S.settings.aiSmart === false) return;
+  AI.loading = true; aiStatus();
+  try {
+    await loadScript(LIBS.tf); await loadScript(LIBS.mn);
+    let m = null;
+    try { m = await mobilenet.load({ version: 1, alpha: 0.5, modelUrl: 'indexeddb://kw-mobilenet' }); }
+    catch (e) { m = await mobilenet.load({ version: 1, alpha: 0.5 }); try { await m.model.save('indexeddb://kw-mobilenet'); } catch (e2) { } }
+    AI.model = m;
+  } catch (e) { AI.failed = true; }
+  AI.loading = false; aiStatus();
+}
+async function ocrLoad() {
+  if (AI.ocr || AI.ocrLoading || AI.ocrFailed || S.settings.aiSmart === false) return;
+  AI.ocrLoading = true;
+  try { await loadScript(LIBS.ts); AI.ocr = await Tesseract.createWorker('ind'); } catch (e) { AI.ocrFailed = true; }
+  AI.ocrLoading = false; aiStatus();
+}
+function aiStatusText() {
+  if (S.settings.aiSmart === false) return 'AI dasar (warna & bentuk)';
+  if (AI.loading) return 'Mengunduh AI pintar… (sekali saja)';
+  if (AI.model) return 'AI pintar aktif' + (AI.ocr ? ' · baca tulisan aktif' : AI.ocrLoading ? ' · menyiapkan baca tulisan…' : '');
+  return 'AI dasar (warna & bentuk)' + (AI.failed ? ' · AI pintar perlu internet sekali' : '');
+}
+function aiStatus() { const el = $('#aistat'); if (el) el.textContent = aiStatusText(); }
+
+// --- Ciri warna & susunan (AI dasar) ---
+const fcan = document.createElement('canvas');
+function srcSize(src) { return [src.videoWidth || src.naturalWidth || src.width || 240, src.videoHeight || src.naturalHeight || src.height || 240]; }
+function colorFeat(src) {
+  const N = 24; fcan.width = fcan.height = N;
+  const x = fcan.getContext('2d', { willReadFrequently: true });
+  const [w, h] = srcSize(src); const s = Math.min(w, h) * 0.8;
+  x.drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data;
+  const hist = new Array(28).fill(0), grid = new Array(48).fill(0);
+  for (let i = 0; i < N * N; i++) {
+    const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    let hh = 0;
+    if (mx !== mn) { if (mx === r) hh = ((g - b) / (mx - mn)) % 6; else if (mx === g) hh = (b - r) / (mx - mn) + 2; else hh = (r - g) / (mx - mn) + 4; hh = (hh * 60 + 360) % 360; }
+    if (sat > 0.2 && mx > 0.15) hist[Math.min(23, Math.floor(hh / 15))] += 1; else hist[24 + Math.min(3, Math.floor(mx * 4))] += 1;
+    const gi = (Math.floor(Math.floor(i / N) / 6) * 4 + Math.floor((i % N) / 6)) * 3;
+    grid[gi] += r / 36; grid[gi + 1] += g / 36; grid[gi + 2] += b / 36;
+  }
+  const sum = hist.reduce((a, v) => a + v, 0) || 1;
+  return { h: hist.map(v => v / sum), g: grid };
+}
+function colorSim(a, b) {
+  let inter = 0; for (let i = 0; i < a.h.length; i++) inter += Math.min(a.h[i], b.h[i]);
+  let d = 0; for (let i = 0; i < a.g.length; i++) { const t = a.g[i] - b.g[i]; d += t * t; }
+  return 0.6 * inter + 0.4 * (1 - Math.min(1, Math.sqrt(d / a.g.length) * 2.5));
+}
+// --- Ciri dari AI pintar ---
+const ecan = document.createElement('canvas');
+async function embed(src) {
+  if (!AI.model) return null;
+  const [w, h] = srcSize(src); const s = Math.min(w, h) * 0.8;
+  ecan.width = ecan.height = 224; ecan.getContext('2d').drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 224, 224);
+  try {
+    const t = AI.model.infer(ecan, true); const d = await t.data(); t.dispose();
+    let n = 0; for (let i = 0; i < d.length; i++) n += d[i] * d[i]; n = Math.sqrt(n) || 1;
+    const out = new Float32Array(d.length); for (let i = 0; i < d.length; i++) out[i] = d[i] / n; return out;
+  } catch (e) { return null; }
+}
+const cosine = (a, b) => { let s = 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) s += a[i] * b[i]; return s; };
+
+// --- Contoh pembanding: foto produk + contoh yang dipelajari saat scan ---
+const REF = {};
+function loadImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+async function buildRefs() {
+  for (const p of S.products) {
+    if (!p.img) continue;
+    const sig = p.img.length + ':' + p.img.slice(-24);
+    let r = REF[p.id];
+    if (!r || r.sig !== sig) { const im = await loadImg(p.img); if (!im) continue; r = REF[p.id] = { sig, im, c: colorFeat(im), e: null }; }
+    if (AI.model && !r.e) r.e = await embed(r.im);
+  }
+}
+const tokens = s => String(s || '').toUpperCase().normalize('NFKD').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+function ocrBonus(p, txt) {
+  if (!txt) return 0;
+  const t = tokens(txt); if (!t.length) return 0;
+  const set = new Set(t); let m = 0;
+  for (const w of new Set(tokens(p.name + ' ' + (p.kw || '')))) {
+    if (set.has(w)) m += 1; else if (t.some(x => x.length >= 4 && w.length >= 4 && (x.includes(w) || w.includes(x)))) m += 0.5;
+  }
+  return Math.min(0.3, m * 0.12);
+}
+async function aiRank(video) {
+  const c = colorFeat(video); const e = AI.model ? await embed(video) : null;
+  const out = [];
+  for (const p of S.products) {
+    if (p.hidden) continue;
+    if (U.scanFor === 'kasir' && !sellable(p)) continue;
+    const refs = []; if (REF[p.id]) refs.push(REF[p.id]); (S.ai[p.id] || []).forEach(x => refs.push(x));
+    if (!refs.length) continue;
+    let best = 0;
+    for (const r of refs) {
+      const cs = colorSim(c, r.c); const es = e && r.e && r.e.length === e.length ? Math.max(0, cosine(e, r.e)) : null;
+      const sc = es === null ? cs : 0.75 * es + 0.25 * cs; if (sc > best) best = sc;
+    }
+    out.push({ p, score: best + ocrBonus(p, AI.ocrText) });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return { list: out.slice(0, 5), feat: { c, e } };
+}
+async function ocrRead(video) {
+  if (!AI.ocr) return '';
+  const [w, h] = srcSize(video); const s = Math.min(w, h) * 0.85;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 640;
+  cv.getContext('2d').drawImage(video, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 640, 640);
+  try { const r = await AI.ocr.recognize(cv); return (r.data && r.data.text) || ''; } catch (e) { return ''; }
+}
+async function aiLearn(pid, feat) {
+  if (!feat || !feat.c) return;
+  const arr = S.ai[pid] = S.ai[pid] || [];
+  arr.push({ c: feat.c, e: feat.e || null, t: Date.now() });
+  while (arr.length > 6) arr.shift();
+  await save('ai');
+}
 // ===== Akun, pengguna, sinkron, cadangan =====
 let installEvt = null;
 VIEWS.akun = () => {
@@ -1213,6 +1409,12 @@ VIEWS.akun = () => {
       <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['58', 'Kertas 58 mm'], ['80', 'Kertas 80 mm']].map(([k, l]) => `<button class="${(s.paper || '58') === k ? 'on' : ''}" data-a="setpaper" data-p="${k}" style="font-size:13px">${l}</button>`).join('')}</div>
       <button class="btn s n" data-a="testprint" style="width:100%">${ic('print', 18)}Tes cetak</button>
       <span class="mut">Bluetooth: untuk printer thermal BLE, pakai Chrome Android. Kalau printer tidak muncul, pasang aplikasi <b>RawBT</b> dari Play Store lalu pilih RawBT.</span>
+    </section>
+    <section class="card col" style="gap:10px"><h2>Scan AI</h2>
+      <div class="row sb"><span class="col"><b style="font-size:14px">Scan AI di layar scan</b><span class="mut">Kenali barang tanpa barcode dari foto produk</span></span><button class="sw" role="switch" aria-checked="${s.aiOn !== false}" aria-label="Scan AI" data-a="aion"></button></div>
+      <div class="row sb"><span class="col"><b style="font-size:14px">AI pintar + baca tulisan</b><span class="mut">Unduh sekali ±20 MB saat ada internet, lalu jalan offline</span></span><button class="sw" role="switch" aria-checked="${s.aiSmart !== false}" aria-label="AI pintar" data-a="aismart"></button></div>
+      <span class="mut">${Object.values(S.ai || {}).reduce((a, x) => a + x.length, 0)} contoh sudah dipelajari dari scan.</span>
+      ${Object.keys(S.ai || {}).length ? '<button class="link" data-a="airesetlearn" style="text-align:left;color:var(--r);padding:0;min-height:32px">Hapus hasil belajar AI</button>' : ''}
     </section>
     ${installEvt ? `<button class="btn a" data-a="install">${ic('down', 20)}Pasang aplikasi di HP</button>` : ''}
     ${own ? `
@@ -1437,6 +1639,10 @@ const A = {
   printrep: () => { if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; } document.body.classList.add('pr'); try { window.print(); } catch (e) { } setTimeout(() => document.body.classList.remove('pr'), 1000); },
   ocat: el => { U.opn.cat = el.dataset.c; render(); },
   saveopname: () => saveOpname(),
+  aipick: el => aiPick(el.dataset.id),
+  aion: async el => { S.settings.aiOn = S.settings.aiOn === false; el.setAttribute('aria-checked', String(S.settings.aiOn)); await save('settings'); },
+  aismart: async el => { S.settings.aiSmart = S.settings.aiSmart === false; el.setAttribute('aria-checked', String(S.settings.aiSmart)); AI.failed = false; AI.ocrFailed = false; await save('settings'); },
+  airesetlearn: () => ask('Hapus hasil belajar AI?', 'Contoh yang dipelajari dari scan akan dihapus. Foto produk tetap ada.', 'Hapus', async () => { S.ai = {}; await save('ai'); toast('Hasil belajar AI dihapus'); render(); }, true),
   trx: el => trxSheet(el.dataset.id),
   pfilter: el => { U.pf = el.dataset.f; U.pq = ''; go('produk'); },
   pf: el => { U.pf = el.dataset.f; render(); },
@@ -1501,6 +1707,7 @@ document.addEventListener('input', e => {
     if (f === 'cost' || f === 'price') $('#profit').innerHTML = profitLine();
   }
   else if (k === 'ssup') U.stock.supplier = el.value;
+  else if (k === 'mq') { const r = $('#mres'); if (r) r.innerHTML = mresHTML(el.value); }
   else if (k === 'oq') { U.opn.q = el.value; $('#olist').innerHTML = olistHTML(); }
   else if (k === 'ocount') {
     U.opn.counts[el.dataset.id] = el.value.replace(/\D/g, ''); const p = prod(el.dataset.id); const d = el.value === '' ? null : num(el.value) - p.stock;
@@ -1534,7 +1741,7 @@ document.addEventListener('submit', async e => {
     const un = $('#lu').value.trim().toLowerCase(), pw = $('#lp').value;
     const u = S.users.find(x => x.username && x.username.toLowerCase() === un);
     if (u && u.pass === await hash(pw)) login(u); else toast('Nama pengguna atau sandi salah');
-  } else if (k === 'manualcode') onCode($('#mcode').value);
+  } else if (k === 'manualcode') { const v = $('#mcode').value.trim(); if (/^\d{6,}$/.test(v) || U.scanFor === 'form') onCode(v); else { const r = $('#mres'); if (r) r.innerHTML = mresHTML(v); } }
   else if (k === 'pform') saveProduct();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#layer').innerHTML) closeSheet(); });

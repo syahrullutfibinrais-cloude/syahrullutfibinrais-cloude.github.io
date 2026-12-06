@@ -79,6 +79,7 @@ Kalau nanti `index.html` diubah, cukup upload ulang ke GitHub. APK otomatis mema
 - Stok masuk bisa sekaligus memperbarui harga modal dan harga jual
 - Cetak struk ke printer thermal Bluetooth (Chrome Android) atau lewat aplikasi RawBT, kertas 58/80 mm
 - Laporan bisa dicetak atau disimpan sebagai PDF
+- Scan AI gratis di HP: satu layar scan mengenali barcode, dan kalau tidak ada barcode menebak barang dari warna, bentuk, dan tulisan kemasan (3 pilihan untuk diketuk). AI belajar dari pilihan Anda. AI pintar (MobileNet + baca tulisan) diunduh sekali ±20 MB saat online, lalu jalan offline
 - Cadangan dan pemulihan data lewat file JSON
 
 ## Catatan keamanan
