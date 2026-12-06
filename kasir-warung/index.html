@@ -114,9 +114,9 @@ textarea.inp{height:auto;padding:10px 14px}
 .qs button{width:38px;height:40px;border:0;border-radius:8px;background:var(--g2);color:var(--gt);font-size:20px;font-weight:800;cursor:pointer}
 .qin{width:44px;height:40px;border:1px solid var(--line2);border-radius:8px;text-align:center;font-weight:800;font-size:16px;background:var(--card);padding:0}
 @media (max-width:899px){
-body.split .kas{display:grid;grid-template-columns:47% minmax(0,1fr);gap:8px;align-items:start}
+body.split .kas{display:grid;grid-template-columns:minmax(0,1fr) 47%;gap:8px;align-items:start}
 body.split .main{padding:0 8px 90px}
-body.split .kr{display:flex;flex-direction:column;order:-1;position:sticky;top:8px;height:calc(100vh - 150px);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+body.split .kr{display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 150px);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 body.split .kr .kh{padding:8px 10px}
 body.split .kr .kh .mut{display:none}
 body.split .kr .ki{padding:0 10px}
@@ -567,7 +567,7 @@ VIEWS.kasir = () => {
   return `${top('Kasir', 'Kasir: ' + esc(U.user.name), '', syncPill())}
   <div class="main"><div class="kas"><div class="kl">
     <div class="row" style="gap:10px">
-      <label class="srch"><span class="sr">Cari produk</span>${ic('search', 20)}<input class="inp" type="search" data-i="q" value="${esc(U.q)}" placeholder="Cari nama atau barcode…"></label>
+      <label class="srch"><span class="sr">Cari produk</span>${ic('search', 20)}<input class="inp" type="search" data-i="q" value="${esc(U.q)}" placeholder="Cari barang…"></label>
       <button class="ib g" data-a="go" data-v="scan" data-for="kasir" aria-label="Scan barcode" style="width:48px;height:48px">${ic('scan')}</button>
     </div>
     <div class="chips">${cats.map(c => `<button class="chip ${U.cat === c ? 'on' : ''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
