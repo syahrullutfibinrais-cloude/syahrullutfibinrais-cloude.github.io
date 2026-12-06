@@ -68,8 +68,8 @@ select:disabled{opacity:.45;cursor:not-allowed}
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
-@media screen and (max-width:1180px){.c2,.c3{grid-column:span 4}.c4,.c5,.c7,.c8{grid-column:span 6}}
-@media screen and (max-width:820px){.c2,.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.kpis .c2,.kpis .c3{grid-column:span 6}.wrap{padding:14px}}
+@media screen and (max-width:1180px){:where(body:not(.printing)) .c2,:where(body:not(.printing)) .c3{grid-column:span 4}:where(body:not(.printing)) .c4,:where(body:not(.printing)) .c5,:where(body:not(.printing)) .c7,:where(body:not(.printing)) .c8{grid-column:span 6}}
+@media screen and (max-width:820px){:where(body:not(.printing)) .c2,:where(body:not(.printing)) .c3,:where(body:not(.printing)) .c4,:where(body:not(.printing)) .c5,:where(body:not(.printing)) .c6,:where(body:not(.printing)) .c7,:where(body:not(.printing)) .c8{grid-column:span 12}:where(body:not(.printing)) .kpis .c2,:where(body:not(.printing)) .kpis .c3{grid-column:span 6}:where(body:not(.printing)) .wrap{padding:14px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);min-width:0;position:relative}
 .card h3{margin:0;font-size:14.5px;font-weight:650;letter-spacing:.1px}
 .card .sub{color:var(--tx2);font-size:12px;margin-top:3px}
@@ -159,7 +159,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12.8px}
 .cdet .xbtn{border:1px solid var(--line);background:var(--card2);color:var(--tx2);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 .cdet .xbtn:hover{color:var(--tx);border-color:var(--s5)}
 .cgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px}
-@media screen and (max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:900px){:where(body:not(.printing)) .cgrid{grid-template-columns:minmax(0,1fr)}}
 .cgrid>div{min-width:0}
 .cgrid h4{margin:0 0 8px;font-size:12px;color:var(--tx2);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .cstat{display:flex;gap:22px;flex-wrap:wrap;margin:2px 0 14px}
@@ -234,7 +234,7 @@ body.modal{overflow:hidden}
 .jlh{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);padding:4px 2px 6px;text-transform:uppercase;letter-spacing:.05em}
 .jmore{display:block;margin:12px auto 0;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:8px;padding:8px 16px;font:inherit;font-size:12.5px;cursor:pointer}
 .jok{font-size:12px;margin-top:12px;color:var(--tx2)}
-@media screen and (max-width:640px){.jrm{padding:0}.jrb{border-radius:0;min-height:100%;border:0}.jrh{top:0;border-radius:0;padding:14px 14px 10px}.jrh h3{font-size:16.5px;padding-right:64px}.jrc{padding:12px 14px 24px}.jst{grid-template-columns:1fr 1fr}.jst div:last-child{grid-column:1/-1}.jli{grid-template-columns:36px minmax(0,1fr) auto;gap:9px}.jseg button{padding:4px 9px;font-size:11.5px}.jseg{gap:5px}}
+@media screen and (max-width:640px){:where(body:not(.printing)) .jrm{padding:0}:where(body:not(.printing)) .jrb{border-radius:0;min-height:100%;border:0}:where(body:not(.printing)) .jrh{top:0;border-radius:0;padding:14px 14px 10px}:where(body:not(.printing)) .jrh h3{font-size:16.5px;padding-right:64px}:where(body:not(.printing)) .jrc{padding:12px 14px 24px}:where(body:not(.printing)) .jst{grid-template-columns:1fr 1fr}:where(body:not(.printing)) .jst div:last-child{grid-column:1/-1}:where(body:not(.printing)) .jli{grid-template-columns:36px minmax(0,1fr) auto;gap:9px}:where(body:not(.printing)) .jseg button{padding:4px 9px;font-size:11.5px}:where(body:not(.printing)) .jseg{gap:5px}}
 @media print{.jrm{display:none!important}}
 .dctr .chart svg{display:block;margin:0 auto}.dleg .leg{justify-content:center}
 .morebox{text-align:center;margin-top:10px}.morebtn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:8px;padding:8px 16px;font:inherit;font-size:12.5px;cursor:pointer}.morebtn.ghost{background:transparent;color:var(--tx2)}
@@ -294,9 +294,9 @@ body.modal{overflow:hidden}
 }
 /* HP & tablet tegak: foto utuh selebar kotak di atas, panel form menempel di bawahnya */
 @media (max-width:899px){
- .lock.on{padding:16px 12px 24px}
- .lock .lkb{max-width:520px;margin:0 auto auto}
- .lock .lkpan{margin-top:calc(56% - 34px);border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;background:rgba(8,15,32,.86)}
+ :where(body:not(.printing)) .lock.on{padding:16px 12px 24px}
+ :where(body:not(.printing)) .lock .lkb{max-width:520px;margin:0 auto auto}
+ :where(body:not(.printing)) .lock .lkpan{margin-top:calc(56% - 34px);border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;background:rgba(8,15,32,.86)}
 }
 
 .lock .lkb h3{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
@@ -337,15 +337,15 @@ body.modal{overflow:hidden}
 .cform label{display:block;font-size:12px;color:var(--tx2);margin:10px 0}.cform input,.cbox input{display:block;width:100%;margin-top:5px;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:9px 11px;font:inherit;font-size:13px}
 .cact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.cbox b{font-size:13.5px}.cbox span{font-size:12px;color:var(--tx2);line-height:1.45;flex:1}
 .cfoot{margin-top:14px;text-align:right}.cbox .linkbtn,.cfoot .linkbtn{background:none;border:0;color:var(--tx2);text-decoration:underline;font:inherit;font-size:12px;cursor:pointer;padding:2px 0;align-self:center}.wn{color:#f3c565}.note.b{color:var(--btx)}
-@media screen and (max-width:760px){.cact{grid-template-columns:1fr}}
+@media screen and (max-width:760px){:where(body:not(.printing)) .cact{grid-template-columns:1fr}}
 .twh{font-size:11px;color:var(--tx3);margin:-2px 0 6px;display:flex;gap:6px;align-items:center}
 @media screen and (max-width:820px){
-  .tbl{font-size:12px}.tbl td,.tbl th{padding:7px 7px}
-  .tbl td:first-child{white-space:normal;min-width:128px;max-width:46vw;line-height:1.35}
-  .kpi .v{font-size:20px}.kpi.hero .v{font-size:24px}
-  .ptitle h2{font-size:16px}
+  :where(body:not(.printing)) .tbl{font-size:12px}:where(body:not(.printing)) .tbl td,:where(body:not(.printing)) .tbl th{padding:7px 7px}
+  :where(body:not(.printing)) .tbl td:first-child{white-space:normal;min-width:128px;max-width:46vw;line-height:1.35}
+  :where(body:not(.printing)) .kpi .v{font-size:20px}:where(body:not(.printing)) .kpi.hero .v{font-size:24px}
+  :where(body:not(.printing)) .ptitle h2{font-size:16px}
 }
-@media screen and (max-width:640px){.ctrls{width:100%;gap:8px}.ctrls .fld:has(>select){flex:1 1 calc(50% - 4px);min-width:0}.ctrls #fMonth,.ctrls #fUnit{width:100%}.ctrls .fld:has(>.btn)>label{display:none}.ctrls .fld:has(>.btn){align-self:flex-end}.brand h1{font-size:17px}.logo{flex-basis:42px;width:42px;height:42px}}
+@media screen and (max-width:640px){:where(body:not(.printing)) .ctrls{width:100%;gap:8px}:where(body:not(.printing)) .ctrls .fld:has(>select){flex:1 1 calc(50% - 4px);min-width:0}:where(body:not(.printing)) .ctrls #fMonth,:where(body:not(.printing)) .ctrls #fUnit{width:100%}:where(body:not(.printing)) .ctrls .fld:has(>.btn)>label{display:none}:where(body:not(.printing)) .ctrls .fld:has(>.btn){align-self:flex-end}:where(body:not(.printing)) .brand h1{font-size:17px}:where(body:not(.printing)) .logo{flex-basis:42px;width:42px;height:42px}}
 .phead{display:none;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--s1);padding-bottom:6px;margin:0 0 12px;font-size:11px;color:var(--tx2)}
 .phead b{font-size:15px;color:var(--tx)}
 .phead .r{text-align:right}
@@ -391,7 +391,7 @@ body.printing .fade{animation:none}
 .mpop{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:320px;max-height:calc(100vh - 110px);overflow:auto;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);display:none}
 .mpop .opt span{text-transform:none;letter-spacing:0;font-weight:500}
 #fMonth{width:170px}#fUnit{width:200px}
-@media screen and (max-width:640px){.mpop{position:fixed;left:12px;right:12px;top:110px;width:auto}}
+@media screen and (max-width:640px){:where(body:not(.printing)) .mpop{position:fixed;left:12px;right:12px;top:110px;width:auto}}
 .mpop.on{display:block;animation:fade .2s ease}
 .mpop h5{margin:0 0 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .mpop .opt{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:12.5px}
@@ -435,7 +435,7 @@ body.printing .exec .kpi .sp{height:38px}
 .iss .ic b{font-weight:700}
 .iss .when{margin-top:6px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;color:var(--s4)}
 .iss .when .pic{font-weight:500;color:var(--tx3);border:1px dashed var(--line);border-radius:5px;padding:1px 6px}
-@media screen and (max-width:820px){.iss{grid-template-columns:minmax(0,1fr)}.iss .ih{display:none}.iss .it{padding-top:14px;border-bottom:0}.iss .ic{padding:4px 0 6px;border-bottom:0}.iss .ic::before{content:attr(data-l);display:block;font-size:10px;font-weight:750;letter-spacing:.05em;color:var(--tx3);margin-bottom:2px}.iss .ic:last-child{border-bottom:1px solid var(--grid);padding-bottom:12px}}
+@media screen and (max-width:820px){:where(body:not(.printing)) .iss{grid-template-columns:minmax(0,1fr)}:where(body:not(.printing)) .iss .ih{display:none}:where(body:not(.printing)) .iss .it{padding-top:14px;border-bottom:0}:where(body:not(.printing)) .iss .ic{padding:4px 0 6px;border-bottom:0}:where(body:not(.printing)) .iss .ic::before{content:attr(data-l);display:block;font-size:10px;font-weight:750;letter-spacing:.05em;color:var(--tx3);margin-bottom:2px}:where(body:not(.printing)) .iss .ic:last-child{border-bottom:1px solid var(--grid);padding-bottom:12px}}
 body.printing .iss{font-size:11.5px;gap:0 12px;grid-template-columns:118px repeat(3,minmax(0,1fr))}
 body.printing .iss .it,body.printing .iss .ic{padding:6px 0}
 body.printing .wchip.now{background:#fdf3d7}
@@ -607,7 +607,7 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 [data-theme="light"] .ymd th.c0,[data-theme="light"] .ymd td.c0,[data-theme="light"] .ymd th.c1,[data-theme="light"] .ymd td.c1{box-shadow:6px 0 8px -6px rgba(15,23,42,.18)}
 [data-theme="light"] .ymsum tr.okr td,[data-theme="light"] .ymd tr.okr td,[data-theme="light"] .ymtop td.okc{color:#15803d}
 [data-theme="light"] .ymsum tr.badr td,[data-theme="light"] .ymd tr.badr td,[data-theme="light"] .ymtop td.badc,[data-theme="light"] .hld tr.hln td{color:#b91c1c}
-@media(max-width:640px){.ymd td.c1{min-width:140px;max-width:160px;font-size:11px}.ymd th.c0,.ymd td.c0{width:24px;min-width:24px}.ymd th.c1,.ymd td.c1{left:24px}.ymsum{min-width:900px}.ymsum td:first-child,.ymsum th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:130px}}
+@media(max-width:640px){:where(body:not(.printing)) .ymd td.c1{min-width:140px;max-width:160px;font-size:11px}:where(body:not(.printing)) .ymd th.c0,:where(body:not(.printing)) .ymd td.c0{width:24px;min-width:24px}:where(body:not(.printing)) .ymd th.c1,:where(body:not(.printing)) .ymd td.c1{left:24px}:where(body:not(.printing)) .ymsum{min-width:900px}:where(body:not(.printing)) .ymsum td:first-child,:where(body:not(.printing)) .ymsum th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:130px}}
 
 .hpt{min-width:960px;table-layout:fixed;width:100%}
 .hpt col.cj{width:118px}.hpt col.ct{width:78px}.hpt col.ca{width:86px}.hpt col.cs{width:112px}
@@ -626,31 +626,31 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 .hprec{max-width:720px;margin:14px 0 0 auto}
 .hprec td{font-size:13px}.hprec tr.tb td{font-weight:700;color:var(--tx)}.hprec tr.okr td{color:var(--gtx);font-weight:700}.hprec tr.badr td{color:var(--btx);font-weight:700}
 @media(max-width:640px){
- .hpt{min-width:0!important;table-layout:auto}
- .hpt,.hpt tbody{display:block;width:100%}
- .hpt tr.hpb td{width:auto}
- .hpt colgroup,.hpt thead{display:none}
- .hpt tbody tr:not(.hpb):not(.hpsub){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 8px;padding:9px 6px;border-bottom:1px solid var(--grid)}
- .hpt tbody tr>td{border:0!important;padding:0!important;background:none!important;position:static!important}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(1){grid-row:1;grid-column:1}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(2){grid-row:1;grid-column:2;color:var(--tx3)}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(3){grid-row:2;grid-column:1/-1;font-size:12px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(4){grid-row:1;grid-column:4;font-weight:700}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(5){grid-row:3;grid-column:1;margin-top:4px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(6){grid-row:3;grid-column:2;color:var(--tx3);margin-top:4px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(7){grid-row:4;grid-column:1/4;font-size:12px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(8){grid-row:3;grid-column:4;font-weight:700;margin-top:4px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(9){grid-row:4;grid-column:4;text-align:right}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:empty{display:none}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(4):not(:empty)::before{content:'K ';font-weight:400;color:var(--tx3);font-size:10.5px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(8):not(:empty)::before{content:'D ';font-weight:400;color:var(--tx3);font-size:10.5px}
- .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(5):not(:empty)::before{content:'↳ ';color:var(--tx3)}
- .hpt tr.hpb{display:block}.hpt tr.hpb td{display:block;padding:8px 6px!important;background:rgba(59,130,246,.10)!important}
- .hpt tr.hpsub{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 6px 10px;border-bottom:1px solid var(--grid)}
- .hpt tr.hpsub td{font-size:11.5px}.hpt tr.hpsub td:empty{display:none}.hpt tr.hpsub td:first-child{flex-basis:100%}
- .hpt tr.hpsub td:nth-child(2)::before{content:'K ';color:var(--tx3)}.hpt tr.hpsub td:nth-child(4)::before{content:'D ';color:var(--tx3)}
- .hpt th,.hpt td{font-size:11.5px}.hpt td.mono{font-size:11px}
- .hprec{max-width:none}.hprec td{font-size:12px}
+ :where(body:not(.printing)) .hpt{min-width:0!important;table-layout:auto}
+ :where(body:not(.printing)) .hpt,:where(body:not(.printing)) .hpt tbody{display:block;width:100%}
+ :where(body:not(.printing)) .hpt tr.hpb td{width:auto}
+ :where(body:not(.printing)) .hpt colgroup,:where(body:not(.printing)) .hpt thead{display:none}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 8px;padding:9px 6px;border-bottom:1px solid var(--grid)}
+ :where(body:not(.printing)) .hpt tbody tr>td{border:0!important;padding:0!important;background:none!important;position:static!important}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(1){grid-row:1;grid-column:1}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(2){grid-row:1;grid-column:2;color:var(--tx3)}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(3){grid-row:2;grid-column:1/-1;font-size:12px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(4){grid-row:1;grid-column:4;font-weight:700}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(5){grid-row:3;grid-column:1;margin-top:4px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(6){grid-row:3;grid-column:2;color:var(--tx3);margin-top:4px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(7){grid-row:4;grid-column:1/4;font-size:12px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(8){grid-row:3;grid-column:4;font-weight:700;margin-top:4px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(9){grid-row:4;grid-column:4;text-align:right}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:empty{display:none}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(4):not(:empty)::before{content:'K ';font-weight:400;color:var(--tx3);font-size:10.5px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(8):not(:empty)::before{content:'D ';font-weight:400;color:var(--tx3);font-size:10.5px}
+ :where(body:not(.printing)) .hpt tbody tr:not(.hpb):not(.hpsub)>td:nth-child(5):not(:empty)::before{content:'↳ ';color:var(--tx3)}
+ :where(body:not(.printing)) .hpt tr.hpb{display:block}:where(body:not(.printing)) .hpt tr.hpb td{display:block;padding:8px 6px!important;background:rgba(59,130,246,.10)!important}
+ :where(body:not(.printing)) .hpt tr.hpsub{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 6px 10px;border-bottom:1px solid var(--grid)}
+ :where(body:not(.printing)) .hpt tr.hpsub td{font-size:11.5px}:where(body:not(.printing)) .hpt tr.hpsub td:empty{display:none}:where(body:not(.printing)) .hpt tr.hpsub td:first-child{flex-basis:100%}
+ :where(body:not(.printing)) .hpt tr.hpsub td:nth-child(2)::before{content:'K ';color:var(--tx3)}:where(body:not(.printing)) .hpt tr.hpsub td:nth-child(4)::before{content:'D ';color:var(--tx3)}
+ :where(body:not(.printing)) .hpt th,:where(body:not(.printing)) .hpt td{font-size:11.5px}:where(body:not(.printing)) .hpt td.mono{font-size:11px}
+ :where(body:not(.printing)) .hprec{max-width:none}:where(body:not(.printing)) .hprec td{font-size:12px}
 }
 .rkf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-bottom:12px}
 .rkf label:nth-child(1){width:300px}.rkf label:nth-child(2){width:160px}.rkf label:nth-child(3){width:190px}
@@ -669,24 +669,24 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 .rktb td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
 .rktb td.rksal{font-weight:600;color:var(--tx)}
 @media(max-width:640px){
- .rkt{grid-template-columns:1fr}
- .rkf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .rkf label:nth-child(1){grid-column:1/-1;width:auto}.rkf label:nth-child(2),.rkf label:nth-child(3){width:auto}
- .rkres{min-height:0}
- .rktb{min-width:0!important}
- .rktb thead{display:none}
- .rktb tr:not(.sub):not(.tot){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--grid)}
- .rktb tr:not(.sub):not(.tot) td{border:0!important;padding:0!important;position:static!important;background:none!important}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(1){grid-column:1;grid-row:1;font-size:11px;color:var(--tx3)}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(2){grid-column:2;grid-row:1;font-size:11px;color:var(--tx3)}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(3){grid-column:1/3;grid-row:2;font-size:12px;white-space:normal}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(4),.rktb tr:not(.sub):not(.tot)>td:nth-child(5){grid-column:3;grid-row:1;font-weight:600}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(5){color:var(--btx)}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(5):not(:empty)::before{content:'('}.rktb tr:not(.sub):not(.tot)>td:nth-child(5):not(:empty)::after{content:')'}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty){color:var(--gtx)}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty)::before{content:'+'}
- .rktb tr:not(.sub):not(.tot)>td:empty{display:none}
- .rktb tr:not(.sub):not(.tot)>td:nth-child(6){grid-column:3;grid-row:2;font-size:11px;color:var(--tx3);font-weight:400}
+ :where(body:not(.printing)) .rkt{grid-template-columns:1fr}
+ :where(body:not(.printing)) .rkf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ :where(body:not(.printing)) .rkf label:nth-child(1){grid-column:1/-1;width:auto}:where(body:not(.printing)) .rkf label:nth-child(2),:where(body:not(.printing)) .rkf label:nth-child(3){width:auto}
+ :where(body:not(.printing)) .rkres{min-height:0}
+ :where(body:not(.printing)) .rktb{min-width:0!important}
+ :where(body:not(.printing)) .rktb thead{display:none}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--grid)}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot) td{border:0!important;padding:0!important;position:static!important;background:none!important}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(1){grid-column:1;grid-row:1;font-size:11px;color:var(--tx3)}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(2){grid-column:2;grid-row:1;font-size:11px;color:var(--tx3)}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(3){grid-column:1/3;grid-row:2;font-size:12px;white-space:normal}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(4),:where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(5){grid-column:3;grid-row:1;font-weight:600}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(5){color:var(--btx)}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(5):not(:empty)::before{content:'('}:where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(5):not(:empty)::after{content:')'}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty){color:var(--gtx)}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(4):not(:empty)::before{content:'+'}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:empty{display:none}
+ :where(body:not(.printing)) .rktb tr:not(.sub):not(.tot)>td:nth-child(6){grid-column:3;grid-row:2;font-size:11px;color:var(--tx3);font-weight:400}
 }
 .lggt{min-width:900px}
 .lggt th.c0{width:26px}.lggt th.c1{width:150px}.lggt th.c3{width:150px}.lggt th.c4{width:90px}.lggt th.c5{width:120px}.lggt th.c7{width:130px}
@@ -705,53 +705,53 @@ body.printing .ymsum th,body.printing .ymsum td{border:1px solid #999!important}
 .lggt .lgh{display:flex;align-items:center;gap:0}.lggt .lgk{flex:0 0 141px;width:141px}
 .lgxb{display:inline-flex;gap:6px;margin-left:auto}
 @media(max-width:640px){
- .lgt.lggt th:first-child,.lgt.lggt td:first-child{position:static!important}
- .lggt{min-width:0!important;width:100%}
- .lggt .mh{display:none!important}
- .lggt .lgm{display:inline}
- .lggt td .lgm.mut,.lggt th .lgm{display:block}
- .lggt th.c0,.lggt td.chev{width:18px}.lggt th.c1{width:auto}.lggt th.c7{width:auto}
- .lggt th,.lggt td{padding:8px 5px!important;font-size:12px}
- .lggt td.mono,.lggt td .mono{font-size:11px}
- .lggt .lgn{font-size:12px}
- .lggt .lgh{display:block}.lggt .lgk{display:block;width:auto;font-size:10.5px;color:var(--tx3);margin-bottom:1px}
- .lggt tr.lgc td.n .lgv{display:block;font-weight:600;font-size:12px}
- .lggt tr.lgc td.n .lgr{font-size:10.5px;color:var(--tx3)}
- .lggt tr.lgc td.wr{font-size:11.5px}
- .lggt td{white-space:normal!important;word-break:break-word}
- .lggt td.n,.lggt td.mono{white-space:nowrap!important;word-break:normal}
- .lggt tr.lgc td.mono{white-space:normal!important}
- .lggt .tw,.tw:has(>.lggt){overflow-x:hidden}
+ :where(body:not(.printing)) .lgt.lggt th:first-child,:where(body:not(.printing)) .lgt.lggt td:first-child{position:static!important}
+ :where(body:not(.printing)) .lggt{min-width:0!important;width:100%}
+ :where(body:not(.printing)) .lggt .mh{display:none!important}
+ :where(body:not(.printing)) .lggt .lgm{display:inline}
+ :where(body:not(.printing)) .lggt td .lgm.mut,:where(body:not(.printing)) .lggt th .lgm{display:block}
+ :where(body:not(.printing)) .lggt th.c0,:where(body:not(.printing)) .lggt td.chev{width:18px}:where(body:not(.printing)) .lggt th.c1{width:auto}:where(body:not(.printing)) .lggt th.c7{width:auto}
+ :where(body:not(.printing)) .lggt th,:where(body:not(.printing)) .lggt td{padding:8px 5px!important;font-size:12px}
+ :where(body:not(.printing)) .lggt td.mono,:where(body:not(.printing)) .lggt td .mono{font-size:11px}
+ :where(body:not(.printing)) .lggt .lgn{font-size:12px}
+ :where(body:not(.printing)) .lggt .lgh{display:block}:where(body:not(.printing)) .lggt .lgk{display:block;width:auto;font-size:10.5px;color:var(--tx3);margin-bottom:1px}
+ :where(body:not(.printing)) .lggt tr.lgc td.n .lgv{display:block;font-weight:600;font-size:12px}
+ :where(body:not(.printing)) .lggt tr.lgc td.n .lgr{font-size:10.5px;color:var(--tx3)}
+ :where(body:not(.printing)) .lggt tr.lgc td.wr{font-size:11.5px}
+ :where(body:not(.printing)) .lggt td{white-space:normal!important;word-break:break-word}
+ :where(body:not(.printing)) .lggt td.n,:where(body:not(.printing)) .lggt td.mono{white-space:nowrap!important;word-break:normal}
+ :where(body:not(.printing)) .lggt tr.lgc td.mono{white-space:normal!important}
+ :where(body:not(.printing)) .lggt .tw,:where(body:not(.printing)) .tw:has(>.lggt){overflow-x:hidden}
 }
 @media(max-width:640px){
- .vbsum{grid-template-columns:1fr;gap:8px}
- .vbsum>div{padding:8px 10px;font-size:12px}
- .lgxhint{display:block;font-size:11px;color:var(--tx3);margin:2px 2px 6px}
- #xm .lgx{min-width:1010px!important;width:1010px}
- #xm .lgx th{font-size:10.5px;padding:7px 8px}
- #xm .lgx td{font-size:11.5px;padding:8px 8px}
- #xm .lgx td.mono,#xm .lgx td.pre{font-size:11px}
- #xm .lgx td.wr{min-width:235px;white-space:normal;line-height:1.35}
- #xm .lgx tr:not(.tot)>:nth-child(3){position:sticky;left:0;z-index:2;background:var(--card);box-shadow:6px 0 8px -6px rgba(0,0,0,.6);border-right:1px solid var(--grid)}
- #xm .lgx tr.hl>td{background:#15233f!important}
- #xm .lgx tr.warn>td{background:#2a1a24!important}
- #xm .lgx th:first-child,#xm .lgx td:first-child{position:static!important;background:transparent}
- #xm .lgx tr.tot>td:first-child{text-align:left}
- #xm .lgx td.pre{white-space:pre}
+ :where(body:not(.printing)) .vbsum{grid-template-columns:1fr;gap:8px}
+ :where(body:not(.printing)) .vbsum>div{padding:8px 10px;font-size:12px}
+ :where(body:not(.printing)) .lgxhint{display:block;font-size:11px;color:var(--tx3);margin:2px 2px 6px}
+ :where(body:not(.printing)) #xm .lgx{min-width:1010px!important;width:1010px}
+ :where(body:not(.printing)) #xm .lgx th{font-size:10.5px;padding:7px 8px}
+ :where(body:not(.printing)) #xm .lgx td{font-size:11.5px;padding:8px 8px}
+ :where(body:not(.printing)) #xm .lgx td.mono,:where(body:not(.printing)) #xm .lgx td.pre{font-size:11px}
+ :where(body:not(.printing)) #xm .lgx td.wr{min-width:235px;white-space:normal;line-height:1.35}
+ :where(body:not(.printing)) #xm .lgx tr:not(.tot)>:nth-child(3){position:sticky;left:0;z-index:2;background:var(--card);box-shadow:6px 0 8px -6px rgba(0,0,0,.6);border-right:1px solid var(--grid)}
+ :where(body:not(.printing)) #xm .lgx tr.hl>td{background:#15233f!important}
+ :where(body:not(.printing)) #xm .lgx tr.warn>td{background:#2a1a24!important}
+ :where(body:not(.printing)) #xm .lgx th:first-child,:where(body:not(.printing)) #xm .lgx td:first-child{position:static!important;background:transparent}
+ :where(body:not(.printing)) #xm .lgx tr.tot>td:first-child{text-align:left}
+ :where(body:not(.printing)) #xm .lgx td.pre{white-space:pre}
 }
 .jvt tr.warn td{background:rgba(239,68,68,.08)}
 .sm{font-size:11.5px}
 .tbl tr.tot.sub td{font-weight:600;color:var(--tx2)}
 .morebtn.sm{padding:6px 12px;font-size:12px;margin:0}
 @media (max-width:899px){
- .kk,.kk.col{grid-template-columns:1fr;gap:14px}
- .kks{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:6px;gap:6px;max-height:none;scrollbar-width:none}
- .kkt{flex:0 0 auto}.kkc,.kkh,.kkf{display:none!important}
- .kkn{flex-direction:row;gap:6px}
- .kki{white-space:nowrap;padding:9px 12px;width:auto}
- .kk.col .kki span,.kk.col .kkb span{display:inline}
- .kki.on::before{left:10px;right:10px;top:auto;bottom:2px;width:auto;height:3px}
- .kki.dis{margin-top:0}
+ :where(body:not(.printing)) .kk,:where(body:not(.printing)) .kk.col{grid-template-columns:1fr;gap:14px}
+ :where(body:not(.printing)) .kks{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:6px;gap:6px;max-height:none;scrollbar-width:none}
+ :where(body:not(.printing)) .kkt{flex:0 0 auto}:where(body:not(.printing)) .kkc,:where(body:not(.printing)) .kkh,:where(body:not(.printing)) .kkf{display:none!important}
+ :where(body:not(.printing)) .kkn{flex-direction:row;gap:6px}
+ :where(body:not(.printing)) .kki{white-space:nowrap;padding:9px 12px;width:auto}
+ :where(body:not(.printing)) .kk.col .kki span,:where(body:not(.printing)) .kk.col .kkb span{display:inline}
+ :where(body:not(.printing)) .kki.on::before{left:10px;right:10px;top:auto;bottom:2px;width:auto;height:3px}
+ :where(body:not(.printing)) .kki.dis{margin-top:0}
 }
 body.printing .kks{display:none}.p3col{display:grid;grid-template-columns:repeat(3,1fr);gap:0 22px}
 body.printing .card:has(.p2col),body.printing .card:has(.p3col),body.printing .card:has(.tbl){break-inside:auto}
@@ -847,7 +847,7 @@ body.printing .ptitle+.grid,body.printing .phead+.ptitle{break-before:avoid}
 .logo.lgimg{flex:0 0 auto;width:auto;height:auto;background:#fff;padding:6px 9px;border-radius:12px;box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
 .logo.lgimg img{display:block;width:132px;height:auto}
 [data-theme="light"] .logo.lgimg{background:transparent;box-shadow:none;padding:0}[data-theme="light"] .logo.lgimg img{mix-blend-mode:multiply}
-@media (max-width:640px){.logo.lgimg{padding:5px 7px}.logo.lgimg img{width:104px}}
+@media (max-width:640px){:where(body:not(.printing)) .logo.lgimg{padding:5px 7px}:where(body:not(.printing)) .logo.lgimg img{width:104px}}
 body.printing .logo.lgimg{background:transparent;box-shadow:none;padding:0}body.printing .logo.lgimg img{mix-blend-mode:multiply}
 .pvkop{display:flex;justify-content:space-between;align-items:center;gap:12px;height:34px;border-bottom:2px solid #172341;margin-bottom:8px;box-sizing:border-box;padding-bottom:4px}
 .pvkop img{height:24px;width:auto;mix-blend-mode:multiply}.pvkop div{text-align:right;line-height:1.25}.pvkop b{display:block;font-size:10.5px;color:#172341}.pvkop span{font-size:9.5px;color:#475569}
@@ -875,6 +875,9 @@ body.printing .logo.lgimg{background:transparent;box-shadow:none;padding:0}body.
 .tlp.o{background:rgba(235,98,99,.16);color:#ff9b9b}.tlp.a{background:rgba(210,142,5,.18);color:#ffc65c}.tlp.k{background:rgba(10,172,35,.16);color:#7fe08f}.tlp.m{background:rgba(51,140,237,.18);color:#8cc0ff}
 [data-theme="light"] .tlp.o{color:#b4361e}[data-theme="light"] .tlp.a{color:#8a5a00}[data-theme="light"] .tlp.k{color:#1f7a45}[data-theme="light"] .tlp.m{color:#1d5fb8}
 .tlb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.tlb button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;min-height:32px}
+body.printing #cBanner{display:none!important}@media print{#cBanner{display:none!important}}
+.pvhint{grid-column:1/-1;font-size:11.5px;color:#fcd34d;margin-top:2px}
+.t2c td.sp{border-left:1px solid var(--line);padding-left:12px}
 </style>
 </head>
 <body>
@@ -1740,7 +1743,7 @@ const XL=(()=>{
       const al=s.h||s.v||s.wrap?`<alignment${s.h?` horizontal="${s.h}"`:''}${s.v?` vertical="${s.v}"`:''}${s.wrap?' wrapText="1"':''}/>`:'';
       xfs.push(`<xf numFmtId="${ni}" fontId="${idx(fonts,f)}" fillId="${fi}" borderId="${bi}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?' applyAlignment="1">'+al+'</xf>':'/>'}`);
       return xmap[k]=xfs.length-1}
-    function sheet(name,o={}){const sh={name:String(name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),rows:new Map(),cols:o.cols||[],merges:[],freeze:o.freeze||null,tab:o.tab||null,zoom:o.zoom||null,rh:o.rh||null,def:o.def||null};
+    function sheet(name,o={}){const sh={name:String(name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),rows:new Map(),cols:(o.cols||[]).slice(),merges:[],freeze:o.freeze||null,tab:o.tab||null,zoom:o.zoom||null,rh:o.rh||null,def:o.def||null};
       sh.set=(r,c,v,s)=>{let R=sh.rows.get(r);if(!R){R={c:new Map()};sh.rows.set(r,R)}R.c.set(c,{v,s});return sh};
       sh.f=(r,c,f,v,s)=>sh.set(r,c,{f,v},s);
       sh.style=(r,c,s)=>{const R=sh.rows.get(r),o=R&&R.c.get(c);if(o)o.s=s;else sh.set(r,c,null,s)};
@@ -1756,6 +1759,16 @@ const XL=(()=>{
           return`<c${a} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('');
         const h=R.h||sh.rh;return`<row r="${r+1}"${h?` ht="${h}" customHeight="1"`:''}>${cs}</row>`}).join('');
       const fz=sh.freeze;const pane=fz?`<pane${fz.c?` xSplit="${fz.c}"`:''}${fz.r?` ySplit="${fz.r}"`:''} topLeftCell="${ref(fz.r||0,fz.c||0)}" activePane="${fz.r&&fz.c?'bottomRight':fz.r?'bottomLeft':'topRight'}" state="frozen"/>`:'';
+      /* lebar kolom aman untuk HP: font pengganti Calibri di HP (WPS/Excel Android) lebih lebar, jadi angka bisa jadi #### dan teks terpotong.
+         Lebarkan kolom bila isi angka/teks (yang bersebelahan dengan sel berisi) melebihi lebar kolom + cadangan 15%. */
+      {const cw=(t,sz,b)=>{let w=0;for(const ch of String(t)){w+="il.,:;|!'".includes(ch)?0.45:'mwMW@'.includes(ch)?1.35:(ch>='A'&&ch<='Z')?1.1:ch===' '?0.5:0.92}return w*((sz||10)/10)*(b?1.07:1)+0.8};
+        const mtl=new Set(sh.merges.map(x=>x.split(':')[0])),need=[];
+        sh.rows.forEach((R,r)=>R.c.forEach((o,c)=>{if(mtl.has(ref(r,c)))return;const st=o.s||sh.def||{};let v=o.v;if(v&&typeof v==='object')v=v.v;if(v==null||v==='')return;let t;
+          if(typeof v==='number'){if(!isFinite(v))return;const nf=String(st.nf||'');t=/[dy]/i.test(nf)&&!/#/.test(nf)?'31-Mmm-25':(v<0?'(':'')+Math.abs(Math.round(v)).toLocaleString('en-US')+(v<0?')':'')+' '}
+          else{if(st.wrap)return;const nb=R.c.get(c+1);if(!nb||nb.v==null||nb.v==='')return;t=v}
+          const w=cw(t,st.sz,st.b)*1.15;if(!(need[c]>=w))need[c]=w}));
+        need.forEach((w,c)=>{if(w==null)return;const cur=sh.cols[c],cv=cur==null?8.43:typeof cur==='object'?cur.w:cur;if(typeof cur==='object'&&cur&&cur.hidden)return;if(w>cv){const nw=Math.min(60,Math.ceil(w*10)/10);sh.cols[c]=typeof cur==='object'&&cur?Object.assign({},cur,{w:nw}):nw}});
+        for(let i=0;i<sh.cols.length;i++)if(sh.cols[i]===undefined)sh.cols[i]=null}
       const cols=sh.cols.length?`<cols>${sh.cols.map((w,i)=>w==null?'':`<col min="${i+1}" max="${i+1}" width="${typeof w==='object'?w.w:w}" customWidth="1"${typeof w==='object'&&w.hidden?' hidden="1"':''}/>`).join('')}</cols>`:'';
       return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab?`<tabColor rgb="${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sh.zoom?` zoomScale="${sh.zoom}" zoomScaleNormal="${sh.zoom}"`:''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
     function blob(){
@@ -2044,7 +2057,8 @@ const lessB=(attr,show)=>show?`<div class="morebox"><button class="morebtn ghost
 const fju=v=>nf((v||0)/1e6,1);
 /* angka tabel: di layar ringkas (jt / M), di cetakan Rupiah penuh */
 /* cetakan: daftar panjang dibagi blok 2 kolom per halaman (kiri lalu kanan) */
-const twoUp=(L,tb,n=46)=>{let s='';for(let i=0;i<L.length;i+=2*n){const a=L.slice(i,i+n),b=L.slice(i+n,i+2*n);s+=`<div class="p2col pblk">${tb(a,i)}${b.length?tb(b,i+n):'<div></div>'}</div>`}return s};
+/* daftar panjang saat cetak: 2 kolom kiri-kanan; pembagian per lembar diatur ulang oleh penata halaman (pvApply) mengikuti tinggi kertas */
+const twoUp=(L,tb)=>{const k=Math.ceil(L.length/2);return `<div class="p2col pv2up">${tb(L.slice(0,k),0)}${tb(L.slice(k),k)}</div>`};
 const fmo=v=>PRINT?fr(v||0):(v?rp(v,false):'0');
 const tglL=(m,d)=>(d?d+' ':'')+MN[m-1];
 const volL=(v,u)=>u===4?nf(v)+' m³':nf(v/1000,1)+' ton';
@@ -2092,10 +2106,12 @@ function pJual(){
      (!items.length?'<div class="note">Tidak ada penjualan pada periode ini.</div>':PRINT?(()=>{const k=Math.ceil(AZ.length/2),tb=(L,o)=>`<div class="tw"><table class="tbl tsm"><thead><tr><th class="n">No</th><th>Customer</th><th>Unit</th><th class="n">Kwitansi</th><th class="n">Penjualan</th><th class="n">Porsi</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td class="n mut">${o+i+1}</td><td class="wr">${esc(x.n)}</td><td><span class="dot" style="background:${UCOL[UNITS[x.u]]}"></span>${SH[UNITS[x.u]]}</td><td class="n">${nf(x.kw)}</td><td class="n"><b>${fr(x.cur)}</b></td><td class="n">${pc(div(x.cur,tot))}</td></tr>`).join('')}</tbody></table></div>`;return twoUp(AZ,tb)+`<div class="note">${nf(AZ.length)} customer · total penjualan Rp ${fr(tot)} · Rupiah penuh (DPP, tanpa PPN).</div>`})():chart(hbar({items,name:'Penjualan',lw:190,rh:30,...(PRINT?{fmt:v=>fr(v),vw:96}:{})}),items.length*30+6))+(PRINT?'':moreB('data-jvl',AZ.length-sh.length,10)+lessB('data-jvl',JV.lim>10&&AZ.length<=JV.lim)),leg(unitsIn.map(i=>[UCOL[UNITS[i]],SH[UNITS[i]]])));
   // pergerakan customer
   const li2=(x,v)=>`<tr class="clk" data-kc="${x.ci}"><td>${esc(x.n)}<span class="chev">›</span></td><td class="n">${PRINT?fr(v):rp(v)}</td></tr>`;
+  const pair2=(arr,vf,lbl)=>`<div class="tw"><table class="tbl t2c"><thead><tr><th>Customer</th><th class="n">${lbl}</th><th class="sp">Customer</th><th class="n">${lbl}</th></tr></thead><tbody>${Array.from({length:Math.ceil(arr.length/2)},(_,i)=>{const a=arr[2*i],b=arr[2*i+1];return`<tr><td>${esc(a.n)}</td><td class="n">${fr(vf(a))}</td><td class="sp">${b?esc(b.n):''}</td><td class="n">${b?fr(vf(b)):''}</td></tr>`}).join('')}</tbody></table></div>`;
   h+=(PRINT?`</div><div class="grid fade">`:'')+card(PRINT?'c12':'c5',`Pergerakan Customer · ${MNF[m-1]}`,`Dibanding ${m>1?MNF[m-2]:'bulan sebelumnya'} · ${UL()}`,
      `<div class="mv3${PRINT?'':' mvk'}"><div ${PRINT?'':'data-mv="act" role="button" tabindex="0"'}><b>${nf(L.filter(x=>x.mo[m]>0).length)}</b><span>aktif${PRINT?'':' ›'}</span></div><div ${PRINT?'':'data-mv="neu" role="button" tabindex="0"'}><b class="g">+${nf(neu.length)}</b><span>customer baru${PRINT?'':' ›'}</span></div><div ${PRINT?'':'data-mv="lost" role="button" tabindex="0"'}><b class="b">${nf(lost.length)}</b><span>tidak order${PRINT?'':' ›'}</span></div></div>${PRINT?'':'<div class="note" style="margin:0 0 4px">Klik angka di atas untuk melihat daftar customernya.</div>'}`+
-     (PRINT?'<div class="p2col"><div>':'')+(lost.length?`<h4 class="sh4">Bulan lalu order, ${MNF[m-1]} belum order</h4><div class="tw"><table class="tbl"><thead><tr><th>Customer</th><th class="n">Penjualan ${MN[m-2]||''}</th></tr></thead><tbody>${lost.slice(0,PRINT?1e9:6).map(x=>li2(x,x.prev)).join('')}</tbody></table></div>${lost.length>6&&!PRINT?`<div class="note">+${lost.length-6} customer lainnya · klik angka “tidak order” di atas.</div>`:''}`:'')+(PRINT?'</div><div>':'')+
-     (neu.length?`<h4 class="sh4">Customer baru ${MNF[m-1]}</h4><div class="tw"><table class="tbl"><thead><tr><th>Customer</th><th class="n">Penjualan</th></tr></thead><tbody>${neu.sort((a,b)=>b.mo[m]-a.mo[m]).slice(0,PRINT?1e9:6).map(x=>li2(x,x.mo[m])).join('')}</tbody></table></div>${neu.length>6&&!PRINT?`<div class="note">+${neu.length-6} customer baru lainnya · klik angka “customer baru” di atas.</div>`:''}`:'')+(PRINT?'</div></div>':''))+`</div>`;
+     (PRINT?(lost.length?`<h4 class="sh4">Bulan lalu order, ${MNF[m-1]} belum order · ${nf(lost.length)} customer</h4>`+pair2(lost,x=>x.prev,'Penjualan '+(MN[m-2]||'')):'')+(neu.length?`<h4 class="sh4">Customer baru ${MNF[m-1]} · ${nf(neu.length)} customer</h4>`+pair2(neu.sort((a,b)=>b.mo[m]-a.mo[m]),x=>x.mo[m],'Penjualan'):''):
+          (lost.length?`<h4 class="sh4">Bulan lalu order, ${MNF[m-1]} belum order</h4><div class="tw"><table class="tbl"><thead><tr><th>Customer</th><th class="n">Penjualan ${MN[m-2]||''}</th></tr></thead><tbody>${lost.slice(0,PRINT?1e9:6).map(x=>li2(x,x.prev)).join('')}</tbody></table></div>${lost.length>6&&!PRINT?`<div class="note">+${lost.length-6} customer lainnya · klik angka “tidak order” di atas.</div>`:''}`:'')+(PRINT?'</div><div>':'')+
+     (neu.length?`<h4 class="sh4">Customer baru ${MNF[m-1]}</h4><div class="tw"><table class="tbl"><thead><tr><th>Customer</th><th class="n">Penjualan</th></tr></thead><tbody>${neu.sort((a,b)=>b.mo[m]-a.mo[m]).slice(0,PRINT?1e9:6).map(x=>li2(x,x.mo[m])).join('')}</tbody></table></div>${neu.length>6&&!PRINT?`<div class="note">+${neu.length-6} customer baru lainnya · klik angka “customer baru” di atas.</div>`:''}`:'')+(PRINT?'</div></div>':'')))+`</div>`;
   // aging FIFO + rekonsiliasi
   const _k2=h.length;
   const BL=['0–30 hari','31–60 hari','61–90 hari','> 90 hari','Saldo sebelum 2026'],BC=['var(--s3)','var(--s1)','var(--s4)','var(--s8)','var(--py)'];
@@ -2358,7 +2374,7 @@ function avPrint(){
   const I=asItems().sort((a,b)=>b.nb-a.nb||b.hp-a.hp),k=Math.ceil(I.length/2),GS={'Tanah':'Tanah','Bangunan & Prasarana':'Bangunan','Mesin & Inventaris':'Mesin/Inv.','Kendaraan':'Kendaraan'},US={'Ascur (Aspal Curah)':'Ascur','LPG Bulk':'LPG Bulk','LPG Tabung':'Tabung','Jargas (CNG)':'CNG','Kantor Pusat':'KP'};
   const mm=Math.min(st.m,AS.m),S=k=>I.reduce((s,x)=>s+(k==='dm'?(x.dep[mm-1]||0):x[k]),0);
   const tb=(L,o)=>`<div class="tw"><table class="tbl tsm"><thead><tr><th>Nama Aset</th><th>Perolehan</th><th class="n">Harga Perolehan</th><th class="n">Peny. ${MN[mm-1]}</th><th class="n">Akum. Penyusutan</th><th class="n">Nilai Buku</th></tr></thead><tbody>${L.map(x=>`<tr><td class="wr">${esc(x.n)}${x.nopol?` <span class="mut">(${esc(x.nopol)})</span>`:''}</td><td class="mut">${x.ay?(x.am?MN[x.am-1]+' ':'')+x.ay:'–'}</td><td class="n">${fr(x.hp)}</td><td class="n">${x.dep[mm-1]?fr(x.dep[mm-1]):'–'}</td><td class="n">${x.ak?fr(x.ak):'–'}</td><td class="n"><b>${fr(x.nb)}</b></td></tr>`).join('')}</tbody></table></div>`;
-  return twoUp(I,tb,44)+`<div class="tw"><table class="tbl tsm"><tbody><tr class="tot"><td>Total ${nf(I.length)} aset</td><td class="n">HP ${fr(S('hp'))}</td><td class="n">Peny. ${MN[mm-1]} ${fr(S('dm'))}</td><td class="n">Akum. ${fr(S('ak'))}</td><td class="n">Nilai buku ${fr(S('nb'))}</td></tr></tbody></table></div><div class="note">Rupiah penuh · saldo per ${MNF[AS.m-1]} ${AS.y}.</div>`}
+  return twoUp(I,tb)+`<div class="tw"><table class="tbl tsm"><tbody><tr class="tot"><td>Total ${nf(I.length)} aset</td><td class="n">HP ${fr(S('hp'))}</td><td class="n">Peny. ${MN[mm-1]} ${fr(S('dm'))}</td><td class="n">Akum. ${fr(S('ak'))}</td><td class="n">Nilai buku ${fr(S('nb'))}</td></tr></tbody></table></div><div class="note">Rupiah penuh · saldo per ${MNF[AS.m-1]} ${AS.y}.</div>`}
 function aiOpen(i){
   const x=asItems()[i],M=AS.m,rest=x.dm>0?Math.ceil(x.nb/x.dm):null;
   const bc=barChart({cats:MN.slice(0,M),series:[{name:'Penyusutan',color:'var(--s4)',vals:x.dep.slice(0,M)}],h:180,tt:i=>MNF[i]})(xW()-40);
@@ -2546,6 +2562,8 @@ const PVTABS={hutpph:{get:()=>HP.t,set:v=>HP.t=v,ids:()=>HPA.map(x=>x.id),fn:()=
 function pvAllTabs(pg){const T=PVTABS[pg],keep=T.get();let h='';T.ids().forEach((id,i)=>{T.set(id);h+=`<div class="pvtab${i?' pvbrk':''}">${T.fn()}</div>`});T.set(keep);return h}
 const PAPER={A4:[210,297,'A4'],F4:[215,330,'F4 / Folio'],Letter:[216,279,'Letter'],Legal:[216,356,'Legal']};
 let PV=Object.assign({which:'this',paper:'A4',ori:'L',mar:'n',scale:'auto',bw:0,all:0},(()=>{try{return JSON.parse(localStorage.getItem('gbu-pv')||'{}')}catch(e){return{}}})());
+const PVMOB=(()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900}catch(e){return false}})();
+if(PVMOB&&!PV.om)PV.ori='P';
 const pvSave=()=>{try{const o=Object.assign({},PV);delete o.which;delete o.all;localStorage.setItem('gbu-pv',JSON.stringify(o))}catch(e){}};
 function pvDims(){const p=PAPER[PV.paper]||PAPER.A4,[w,h]=PV.ori==='L'?[p[1],p[0]]:[p[0],p[1]],m=PV.mar==='s'?5:PV.mar==='w'?15:9,px=v=>v*96/25.4;return{w,h,m,W:px(w-2*m),H:px(h-2*m),M:px(m)}}
 function pvOpen(which){
@@ -2564,10 +2582,10 @@ function pvBar(){
     <label>Orientasi${o('pvO',[['L','Mendatar'],['P','Tegak']],PV.ori)}</label>
     <label>Margin${o('pvM',[['n','Normal'],['s','Sempit'],['w','Lebar']],PV.mar)}</label>
     <label>Skala${o('pvS',[['auto','Otomatis (pas lebar kertas)'],['1','100%'],['0.9','90%'],['0.8','80%'],['0.7','70%'],['0.6','60%'],['0.5','50%'],['0.4','40%']],PV.scale)}</label>
-    <label>Warna${o('pvC',[[0,'Berwarna'],[1,'Hitam putih']],PV.bw)}</label></div>
+    <label>Warna${o('pvC',[[0,'Berwarna'],[1,'Hitam putih']],PV.bw)}</label>${PVMOB?`<div class="pvhint">Di HP: pada jendela cetak pilih kertas <b>${PAPER[PV.paper]?PAPER[PV.paper][2]:PV.paper}</b> dan orientasi <b>${PV.ori==='L'?'Mendatar (Landscape)':'Tegak (Portrait)'}</b> agar sama dengan pratinjau ini.</div>`:''}</div>
     <div class="pva"><button class="btn" id="pvX">Tutup</button><button class="btn primary" id="pvGo">🖨 Cetak / Simpan PDF</button></div></div>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{f(e.value);pvSave();pvRender()}};
-  on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>PV.ori=v);on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
+  on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>{PV.ori=v;PV.om=1});on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
   document.getElementById('pvX').onclick=()=>endPrint();
   document.getElementById('pvGo').onclick=()=>window.print()}
 function pvRender(){
@@ -2609,7 +2627,16 @@ function pvApply(){if(!pvApply.keep){PVEX=1;pvApply.tries=0}pvApply.keep=0;
   const ensureHost=s=>{if(!cur||cur.s.pp!==s.pp||cur.s.tab!==s.tab){/* bagian baru di lembar yang sama (laporan lengkap) */const pp=s.pp.cloneNode(false);pp.classList.remove('pbreak');pp.style.breakBefore='auto';cur.host=pp;cur.pvz.appendChild(pp);if(s.tab){const t=s.tab.cloneNode(false);pp.appendChild(t);cur.host=t}cur.s=s}};
   const place=(s,it,depth)=>{
     cur.host.appendChild(it);cur.n++;if(fits(it))return;
-    if(cur.n>1){it.remove();cur.n--;newSheet(s);cur.host.appendChild(it);cur.n++;if(fits(it))return}
+    /* masih banyak ruang kosong di lembar ini dan isinya tabel panjang: potong di sini, jangan pindah utuh ke lembar baru */
+    if(cur.n>1&&depth<3){const pgH=(D.H-1-F)*fitScale(),av=pgH-(it.getBoundingClientRect().top-cur.pvz.getBoundingClientRect().top);
+      if(av>pgH*0.3&&[...it.querySelectorAll('table')].some(t=>t.tBodies[0]&&t.tBodies[0].rows.length>=8)&&split(s,it,depth))return}
+    if(cur.n>1){it.remove();cur.n--;
+      /* judul/ringkasan awal bagian jangan tertinggal sendirian di bawah lembar: ikut pindah bersama isinya */
+      const old=cur,lead=(old.leadSec===s&&old.lead)||[];let carry=[];
+      if(lead.length&&lead.length<=6&&old.n>lead.length&&old.host.lastElementChild===lead[lead.length-1]){const hs=lead.reduce((t,e)=>t+e.getBoundingClientRect().height,0);if(hs<(D.H-1-F)*fitScale()*0.45)carry=lead.slice()}
+      newSheet(s);carry.forEach(e=>{cur.host.appendChild(e);cur.n++;old.n--});
+      if(carry.length){const oh=old.host;if(!oh.children.length){const pa=oh.parentElement;oh.remove();if(pa&&pa!==old.pvz&&!pa.children.length)pa.remove()}}
+      cur.host.appendChild(it);cur.n++;if(fits(it))return}
     if(depth<3&&split(s,it,depth))return;
     /* masih terlalu tinggi untuk 1 lembar: perkecil bagian ini saja */
     const r=it.getBoundingClientRect(),avail=(D.H-1-F)*fitScale()-(r.top-cur.pvz.getBoundingClientRect().top);if(r.height>0&&avail>0)it.style.zoom=Math.max(0.3,avail/r.height*0.98).toFixed(4)};
@@ -2618,25 +2645,36 @@ function pvApply(){if(!pvApply.keep){PVEX=1;pvApply.tries=0}pvApply.keep=0;
       if(cards.length===1&&cards[0].classList.contains('card'))return splitCard(s,it,cards[0])}
     if(it.classList.contains('card'))return splitCard(s,null,it);return false};
   const splitCard=(s,grid,card)=>{
-    let tb=null,max=0;card.querySelectorAll('table').forEach(t=>{const b=t.tBodies[0];if(b&&b.rows.length>max){max=b.rows.length;tb=t}});if(!tb||max<4)return false;
-    const tw=tb.closest('.tw')||tb;tb.setAttribute('data-pvmain','1');tw.setAttribute('data-pvtw','1');
-    const rows=[...tb.tBodies[0].rows],outer=grid||card;outer.remove();cur.n--;
+    let tb=null,max=0,two=card.querySelector('.pv2up'),tbR=null;
+    if(two){const ts=two.querySelectorAll(':scope > .tw > table, :scope > table');tb=ts[0];tbR=ts[1];if(!tb||!tbR||!tb.tBodies[0]||!tbR.tBodies[0])two=null;else max=tb.tBodies[0].rows.length+tbR.tBodies[0].rows.length}
+    if(!two){tb=null;max=0;card.querySelectorAll('table').forEach(t=>{const b=t.tBodies[0];if(b&&b.rows.length>max){max=b.rows.length;tb=t}})}
+    if(!tb||max<4)return false;
+    const tw=two||tb.closest('.tw')||tb;tb.setAttribute('data-pvmain','1');tw.setAttribute('data-pvtw','1');if(two)tbR.setAttribute('data-pvr','1');
+    const rows=[...tb.tBodies[0].rows,...(two?tbR.tBodies[0].rows:[])],outer=grid||card;outer.remove();cur.n--;
     /* potongan: kepala kartu + bagian sebelum tabel (hanya potongan pertama) + tabel kosong */
-    const mk=first=>{const o=outer.cloneNode(true),cd=o.classList.contains('card')?o:o.querySelector('.card'),t=o.querySelector('[data-pvmain]'),w=o.querySelector('[data-pvtw]');t.tBodies[0].innerHTML='';
+    const mk=first=>{const o=outer.cloneNode(true),cd=o.classList.contains('card')?o:o.querySelector('.card'),t=o.querySelector('[data-pvmain]'),w=o.querySelector('[data-pvtw]'),tr=o.querySelector('[data-pvr]');t.tBodies[0].innerHTML='';if(tr)tr.tBodies[0].innerHTML='';
       for(let n=w;n&&n!==cd;n=n.parentElement){let x=n.nextElementSibling;while(x){const y=x.nextElementSibling;x.remove();x=y}
         if(!first){x=n.previousElementSibling;while(x){const y=x.previousElementSibling;if(!(x.classList.contains('ch')&&x.parentElement===cd))x.remove();x=y}}}
       if(!first){const h=cd.querySelector('.ch h3');if(h&&!/lanjutan/.test(h.textContent))h.insertAdjacentText('beforeend',' (lanjutan)');const sb=cd.querySelector('.ch .sub');if(sb)sb.remove()}
-      cur.host.appendChild(o);cur.n++;return{o,b:t.tBodies[0]}};
+      cur.host.appendChild(o);cur.n++;return{o,b:t.tBodies[0],rb:tr?tr.tBodies[0]:null}};
     let ch=mk(true),i=0;
     if(!fits(ch.o)&&cur.n>1){ch.o.remove();cur.n--;newSheet(s);ch=mk(true)}
-    while(i<rows.length){ch.b.appendChild(rows[i]);if(fits(ch.o)){i++;continue}
+    if(two){let side=0;
+      while(i<rows.length){const body=side?ch.rb:ch.b;body.appendChild(rows[i]);if(fits(ch.o)){i++;continue}
+        rows[i].remove();
+        if(side===0&&ch.b.rows.length>0){side=1;continue}
+        if(ch.b.rows.length+ch.rb.rows.length>0){newSheet(s);ch=mk(false);side=0;continue}
+        body.appendChild(rows[i]);i++}
+      /* lembar terakhir: bagi rata kiri-kanan */
+      if(ch.rb.rows.length<ch.b.rows.length-1){const all=[...ch.b.rows,...ch.rb.rows],k=Math.ceil(all.length/2);all.forEach((r,j)=>(j<k?ch.b:ch.rb).appendChild(r))}}
+    else while(i<rows.length){ch.b.appendChild(rows[i]);if(fits(ch.o)){i++;continue}
       if(ch.b.rows.length>1){rows[i].remove();newSheet(s);ch=mk(false);continue}
       i++}
     /* bagian sesudah tabel (catatan, rekonsiliasi) */
     const after=[];for(let n=outer.querySelector('[data-pvtw]');n&&!n.classList.contains('card');n=n.parentElement){let x=n.nextElementSibling;while(x){after.push(x);x=x.nextElementSibling}}
     after.forEach(x=>{const host=x.parentElement===outer.querySelector('.card')||x.parentElement===outer?ch.o.classList.contains('card')?ch.o:ch.o.querySelector('.card'):ch.o.querySelector('.card')||ch.o;host.appendChild(x);if(!fits(ch.o)){x.remove();const shell=(ch.o.classList.contains('card')?ch.o:ch.o.querySelector('.card')).cloneNode(false);shell.appendChild(x);newSheet(s);place(s,shell,3);ch={o:shell,b:null}}});
     return true};
-  secs.forEach((s,i)=>{if(!cur||s.brk)newSheet(s);else ensureHost(s);s.items.forEach(it=>place(s,it,0))});
+  secs.forEach((s,i)=>{if(!cur||s.brk)newSheet(s);else ensureHost(s);cur.leadSec=s;cur.lead=[];s.items.forEach(it=>{const c0=cur;place(s,it,0);if(cur===c0&&cur.leadSec===s&&cur.lead)cur.lead.push(it)})});
   drawCharts();
   if(PV.which==='exec'&&sheets.length>1&&PVEX>0.45&&(pvApply.tries||0)<3){const tot=sheets.reduce((t,c)=>t+c.pvz.getBoundingClientRect().height,0),av=(D.H-1-F)*fitScale();
     PVEX=Math.max(0.45,PVEX*Math.min(0.97,av/tot*0.97));pvApply.tries=(pvApply.tries||0)+1;pvApply.keep=1;pvRender();return}
