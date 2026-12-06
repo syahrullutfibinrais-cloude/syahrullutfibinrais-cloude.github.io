@@ -20,7 +20,8 @@ const KOLOM = {
   Transaksi: ['id', 'no', 'waktu', 'kasir', 'metode', 'pelanggan', 'subtotal', 'diskon', 'total', 'dibayar', 'kembalian', 'status', 'alasan_batal'],
   DetailTransaksi: ['trx_id', 'no', 'waktu', 'produk_id', 'nama', 'qty', 'harga', 'modal', 'subtotal'],
   Pelanggan: ['id', 'nama', 'hp', 'sisa_kasbon', 'diubah'],
-  StokMasuk: ['id', 'waktu', 'pemasok', 'oleh', 'produk_id', 'nama', 'qty', 'harga_modal', 'subtotal']
+  StokMasuk: ['id', 'waktu', 'pemasok', 'oleh', 'produk_id', 'nama', 'qty', 'harga_modal', 'subtotal'],
+  StokOpname: ['id', 'waktu', 'oleh', 'produk_id', 'nama', 'stok_tercatat', 'stok_di_rak', 'selisih', 'nilai_selisih']
 };
 
 function sheet_(name) {
@@ -77,6 +78,10 @@ function doPost(e) {
       const st = [];
       (d.stockins || []).forEach(s => s.items.forEach(i => st.push([s.id, tgl_(s.time), s.supplier || '', s.by || '', i.pid, i.name, i.qty, i.cost || 0, i.qty * (i.cost || 0)])));
       append_('StokMasuk', st);
+
+      const op = [];
+      (d.opnames || []).forEach(o => o.items.forEach(i => op.push([o.id, tgl_(o.time), o.by || '', i.pid, i.name, i.system, i.physical, i.diff, i.diff * (i.cost || 0)])));
+      append_('StokOpname', op);
       return json_({ ok: true });
     }
 

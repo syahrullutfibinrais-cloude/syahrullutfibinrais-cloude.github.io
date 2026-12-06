@@ -37,7 +37,7 @@ File-nya ada di folder `kasir-warung/` pada repository `syahrullutfibinrais-clou
 5. Salin URL yang berakhiran `/exec`.
 6. Di aplikasi, buka **Akun → Google Spreadsheet**. Tempel URL tadi, isi kunci rahasia yang sama, lalu ketuk **Sinkron sekarang**.
 
-Sheet yang dibuat otomatis: **Produk, Transaksi, DetailTransaksi, Pelanggan, StokMasuk**. Foto produk masuk ke folder Google Drive *Foto Produk Kasir Warung*; linknya tersimpan di kolom `foto_url`.
+Sheet yang dibuat otomatis: **Produk, Transaksi, DetailTransaksi, Pelanggan, StokMasuk, StokOpname**. Foto produk masuk ke folder Google Drive *Foto Produk Kasir Warung*; linknya tersimpan di kolom `foto_url`.
 
 **Isi produk dari laptop:** isi sheet *Produk* (kolom `nama`, `kategori`, `barcode`, `harga_modal`, `harga_jual`, `stok`, `stok_min`; kolom `id` boleh kosong), lalu di aplikasi ketuk **Ambil produk**.
 
@@ -74,6 +74,11 @@ Kalau nanti `index.html` diubah, cukup upload ulang ke GitHub. APK otomatis mema
 - Kasbon pelanggan: catat utang/bayar dan kirim pengingat WA
 - Laporan harian, 7 hari, dan bulanan: omzet, laba kotor, grafik, produk terlaris, ekspor CSV
 - Riwayat transaksi dan pembatalan (stok dikembalikan)
+- Cek stok (stok opname): hitung barang di rak, selisih dihitung otomatis, stok disesuaikan, pengingat tiap 30 hari
+- Rahasia modal: kasir (login PIN) tidak bisa melihat harga modal dan laba
+- Stok masuk bisa sekaligus memperbarui harga modal dan harga jual
+- Cetak struk ke printer thermal Bluetooth (Chrome Android) atau lewat aplikasi RawBT, kertas 58/80 mm
+- Laporan bisa dicetak atau disimpan sebagai PDF
 - Cadangan dan pemulihan data lewat file JSON
 
 ## Catatan keamanan

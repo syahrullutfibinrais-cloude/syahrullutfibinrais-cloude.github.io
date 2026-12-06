@@ -179,7 +179,8 @@ body[data-view=kasir] .cartbar{display:none}
 .scanbox .fr{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid var(--a);border-radius:14px}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .prog div{height:100%;background:var(--g);border-radius:4px}
-@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:58mm;box-shadow:none;padding:0}}
+@media print{body:not(.pr) *{visibility:hidden}body:not(.pr) #receipt,body:not(.pr) #receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:58mm;box-shadow:none;padding:0}
+body.pr .nav,body.pr .top,body.pr .noprint,body.pr #layer{display:none!important}body.pr .printonly{display:block!important}body.pr .main{padding:0!important}body.pr .card{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -330,9 +331,9 @@ const DB = {
 };
 
 // ===== Data aplikasi =====
-const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins'];
-const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [] };
-const DEF_SET = { storeName: 'Warung Saya', address: '', phone: '', note: 'Terima kasih, sampai jumpa lagi!', counter: 0, setupDone: false, sheetUrl: '', sheetKey: '', ghRepo: '', ghToken: '', ghBranch: 'main', ghAuto: false, lastSync: 0, lastGh: 0, syncErr: '' };
+const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins', 'opnames'];
+const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [], opnames: [] };
+const DEF_SET = { storeName: 'Warung Saya', address: '', phone: '', note: 'Terima kasih, sampai jumpa lagi!', counter: 0, setupDone: false, sheetUrl: '', sheetKey: '', ghRepo: '', ghToken: '', ghBranch: 'main', ghAuto: false, lastSync: 0, lastGh: 0, syncErr: '', printer: 'browser', paper: '58', btName: '', lastOpname: 0 };
 const save = (...ks) => Promise.all(ks.map(k => DB.set(k, S[k])));
 
 // ===== Status tampilan =====
@@ -379,7 +380,7 @@ const sellable = p => !p.hidden && p.price > 0;
 const balance = c => (c.ledger || []).reduce((s, l) => s + (l.type === 'utang' ? l.amount : -l.amount), 0);
 const validTrx = () => S.trx.filter(t => !t.void);
 const trxProfit = t => t.items.reduce((s, i) => s + (i.price - (i.cost || 0)) * i.qty, 0) - (t.discount || 0);
-const pendingCount = () => S.trx.filter(t => !t.synced).length + S.products.filter(p => p.dirty).length + S.customers.filter(c => c.dirty).length + S.stockins.filter(s => !s.synced).length;
+const pendingCount = () => S.trx.filter(t => !t.synced).length + S.products.filter(p => p.dirty).length + S.customers.filter(c => c.dirty).length + S.stockins.filter(s => !s.synced).length + S.opnames.filter(s => !s.synced).length;
 const cartItems = () => U.cart.map(c => ({ ...c, p: prod(c.pid) })).filter(c => c.p);
 const cartTotal = () => cartItems().reduce((s, c) => s + c.p.price * c.qty, 0);
 const cartQty = () => U.cart.reduce((s, c) => s + c.qty, 0);
@@ -539,8 +540,9 @@ VIEWS.home = () => {
     </div>
     <button class="btn a" data-a="go" data-v="kasir" style="font-weight:800">${ic('plus')}Mulai transaksi baru</button>
     <div class="g3c" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-      ${qa('stok', 'down', 'Stok masuk')}${qa('kasbon', 'people', 'Kasbon')}${qa('riwayat', 'list', 'Riwayat')}${qa('scan', 'scan', 'Scan', 'data-for="kasir"')}
+      ${qa('stok', 'down', 'Stok masuk')}${qa('kasbon', 'people', 'Kasbon')}${qa('riwayat', 'list', 'Riwayat')}${qa('opname', 'check', 'Cek stok')}
     </div>
+    ${isOwner() && S.products.some(sellable) && Date.now() - (S.settings.lastOpname || S.settings.firstUse || Date.now()) > 30 * 864e5 ? `<button class="warn" data-a="go" data-v="opname">${ic('check')}<span class="col" style="flex:1"><b>Sudah lebih dari 30 hari belum cek stok</b><span style="color:var(--at);font-size:12px">Hitung barang di rak supaya stok tetap cocok</span></span>${ic('next', 18)}</button>` : ''}
     ${noPrice && isOwner() ? `<button class="warn" data-a="pfilter" data-f="tanpaharga">${ic('alert')}<span class="col" style="flex:1"><b>${noPrice} barang belum ada harga</b><span style="color:var(--at);font-size:12px">Ketuk untuk merapikan daftar barang</span></span>${ic('next', 18)}</button>` : ''}
     <section class="card" style="padding-bottom:4px">
       <div class="row sb"><h2>Stok menipis</h2><button class="link" data-a="pfilter" data-f="menipis">Lihat semua</button></div>
@@ -724,7 +726,7 @@ VIEWS.struk = () => {
     <div style="text-align:center">${t.synced ? `<span class="pill bg">${ic('cloud', 14)}Sudah tersinkron</span>` : `<span class="pill ba">${ic('clock', 14)}Tersimpan di HP · sinkron saat online</span>`}</div>
   </div>
   <div class="foot" style="flex-direction:column">
-    <div class="g2c"><button class="btn n" data-a="print">${ic('print', 20)}Cetak</button><a class="btn n" href="https://wa.me/?text=${encodeURIComponent(receiptText(t))}" target="_blank" rel="noopener">${ic('chat', 20)}Kirim WA</a></div>
+    <div class="g2c"><button class="btn n" data-a="print">${ic('print', 20)}${S.settings.printer === 'bt' ? 'Cetak Bluetooth' : 'Cetak'}</button><a class="btn n" href="https://wa.me/?text=${encodeURIComponent(receiptText(t))}" target="_blank" rel="noopener">${ic('chat', 20)}Kirim WA</a></div>
     <button class="btn" data-a="go" data-v="kasir">Transaksi baru</button>
   </div>`;
 };
@@ -739,7 +741,7 @@ VIEWS.produk = () => {
   const ready = S.products.filter(sellable).length;
   const value = S.products.filter(p => p.stock > 0).reduce((s, p) => s + (p.cost || 0) * p.stock, 0);
   const noPrice = S.products.filter(pfTest.tanpaharga).length;
-  return `${top('Produk & Stok', `${n} produk${isOwner() ? ' · nilai stok ' + rp(value) : ''}`, '', `<button class="ib" data-a="go" data-v="stok" aria-label="Catat stok masuk">${ic('down', 20)}</button><button class="btn s" data-a="newp">${ic('plus', 18)}Tambah</button>`)}
+  return `${top('Produk & Stok', `${n} produk${isOwner() ? ' · nilai stok ' + rp(value) : ''}`, '', `<button class="ib" data-a="go" data-v="opname" aria-label="Cek stok (opname)">${ic('check', 20)}</button><button class="ib" data-a="go" data-v="stok" aria-label="Catat stok masuk">${ic('down', 20)}</button><button class="btn s" data-a="newp">${ic('plus', 18)}Tambah</button>`)}
   <div class="main">
     ${noPrice ? `<div class="card col" style="gap:8px"><div class="row sb" style="font-size:13px"><b>${ready} dari ${ready + noPrice} barang siap dijual</b><span class="mut">${Math.round(ready / (ready + noPrice) * 100)}%</span></div><div class="prog"><div style="width:${ready / (ready + noPrice) * 100}%"></div></div><span class="mut">Barang tanpa harga tidak muncul di layar kasir. Sembunyikan yang tidak dijual.</span></div>` : ''}
     <label class="srch"><span class="sr">Cari produk</span>${ic('search', 20)}<input class="inp" type="search" data-i="pq" value="${esc(U.pq)}" placeholder="Cari nama atau barcode…"></label>
@@ -755,7 +757,7 @@ function plistHTML() {
   const showSw = U.pf === 'tanpaharga' || U.pf === 'sembunyi';
   return list.map(p => `<div class="li">
     <button data-a="editp" data-id="${p.id}" class="row" style="flex:1;border:0;background:none;text-align:left;padding:0;cursor:pointer;color:inherit">${thumb(p)}
-      <span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">${esc(p.cat)}${p.cost ? ' · modal ' + rp(p.cost) : ''}</span></span>
+      <span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">${esc(p.cat)}${p.cost && isOwner() ? ' · modal ' + rp(p.cost) : ''}</span></span>
       <span class="col" style="align-items:flex-end;gap:4px">${p.price ? `<span class="amt" style="font-size:14px">${rp(p.price)}</span>${p.hidden ? '<span class="badge bb">Disembunyikan</span>' : stockBadge(p)}` : '<span class="badge ba">Isi harga</span>'}</span>
     </button>
     ${showSw ? `<button class="sw" role="switch" aria-checked="${!p.hidden}" aria-label="Jual ${esc(p.name)}" data-a="togglehide" data-id="${p.id}"></button>` : ''}
@@ -773,8 +775,8 @@ VIEWS.pform = () => {
       <label class="f">Kategori<select class="inp" data-i="pf:cat">${CATS.map(c => `<option ${c.id === p.cat ? 'selected' : ''}>${esc(c.id)}</option>`).join('')}</select></label>
       <label class="f">Barcode<span style="position:relative;display:block"><input class="inp" data-i="pf:barcode" inputmode="numeric" value="${esc(p.barcode || '')}" placeholder="opsional" style="padding-right:46px"><button type="button" class="back" data-a="go" data-v="scan" data-for="form" aria-label="Scan barcode" style="position:absolute;right:2px;top:2px;margin:0;color:var(--g)">${ic('scan', 20)}</button></span></label>
     </div>
-    <div class="g2c">${fld('cost', 'Harga modal', 'Rp0')}${fld('price', 'Harga jual', 'Rp0', 'numeric', 'style="border:2px solid var(--g);font-weight:700"')}</div>
-    <div id="profit">${profitLine()}</div>
+    ${isOwner() ? `<div class="g2c">${fld('cost', 'Harga modal', 'Rp0')}${fld('price', 'Harga jual', 'Rp0', 'numeric', 'style="border:2px solid var(--g);font-weight:700"')}</div>
+    <div id="profit">${profitLine()}</div>` : fld('price', 'Harga jual', 'Rp0', 'numeric', 'style="border:2px solid var(--g);font-weight:700"')}
     <div class="g2c">${fld('stock', 'Stok sekarang', '0')}${fld('min', 'Ingatkan jika sisa', '5')}</div>
     <div class="card row sb"><span class="col"><b style="font-size:14px">Tampil di layar kasir</b><span class="mut">Matikan untuk barang yang tidak dijual</span></span><button type="button" class="sw" role="switch" aria-checked="${!p.hidden}" aria-label="Tampil di kasir" data-a="pfhide"></button></div>
     ${p.id && isOwner() ? `<button type="button" class="btn d" data-a="delp">${ic('trash', 20)}Hapus produk</button>` : ''}
@@ -922,7 +924,7 @@ VIEWS.stok = () => {
     <button class="ib g" data-a="go" data-v="scan" data-for="stok" aria-label="Scan barcode" style="width:48px;height:48px">${ic('scan')}</button></div>
     <div id="sres">${sresHTML()}</div>
     <section class="card" style="padding:12px 14px 6px"><h2>Barang yang dibeli</h2><div id="sitems">${sitemsHTML()}</div></section>
-    <label class="card row" style="cursor:pointer"><input type="checkbox" data-i="supd" ${st.upd ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--g)"><span style="font-size:13px">Perbarui harga modal produk sesuai belanja ini</span></label>
+    ${isOwner() ? '' : '<!--'}<label class="card row" style="cursor:pointer"><input type="checkbox" data-i="supd" ${st.upd ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--g)"><span style="font-size:13px">Perbarui harga modal produk sesuai belanja ini</span></label>${isOwner() ? '' : '-->'}
     ${S.stockins.length ? `<section class="card" style="padding-bottom:4px"><h2>Riwayat stok masuk</h2>${S.stockins.slice(0, 5).map(s => `<div class="li"><span class="col" style="flex:1"><b style="font-size:14px">${esc(s.supplier || 'Tanpa nama toko')}</b><span class="mut">${esc(fshort(s.time))} ${ftime(s.time)} · ${s.items.length} barang</span></span><span class="amt">${rp(s.total)}</span></div>`).join('')}</section>` : ''}
   </div>
   <div class="foot"><button class="btn" data-a="savestock" ${st.items.length ? '' : 'disabled'} id="savestock">Simpan & tambah stok</button></div>`;
@@ -935,15 +937,15 @@ function sresHTML() {
 function sitemsHTML() {
   const st = U.stock;
   if (!st.items.length) return '<p class="mut" style="margin:6px 0 10px">Cari atau scan barang di atas untuk menambahkan.</p>';
-  const total = st.items.reduce((s, i) => s + i.qty * i.cost, 0);
+  const total = st.items.reduce((s, i) => s + i.qty * i.cost, 0); const own = isOwner();
   return st.items.map(i => { const p = prod(i.pid); if (!p) return ''; return `<div class="li" style="flex-wrap:wrap">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Stok ${p.stock} → ${p.stock + i.qty}</span></span><button class="back" data-a="stkrm" data-id="${i.pid}" aria-label="Hapus ${esc(p.name)}" style="margin:0">${ic('x', 18)}</button>
-    <span class="g2c" style="width:100%;gap:8px"><label class="f" style="font-size:12px">Jumlah<input class="inp" data-i="sqty" data-id="${i.pid}" inputmode="numeric" value="${i.qty}"></label><label class="f" style="font-size:12px">Modal per item<input class="inp" data-i="scost" data-id="${i.pid}" inputmode="numeric" value="${i.cost ? i.cost.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label></span></div>`; }).join('')
-    + `<div class="row sb" style="border-top:1px solid var(--line);padding:12px 0 8px"><b>Total belanja</b><b id="stotal" style="font-size:20px">${rp(total)}</b></div>`;
+    <span class="g3c" style="width:100%;gap:8px;${own ? '' : 'grid-template-columns:1fr'}"><label class="f" style="font-size:12px">Jumlah<input class="inp" data-i="sqty" data-id="${i.pid}" inputmode="numeric" value="${i.qty}"></label>${own ? `<label class="f" style="font-size:12px">Modal/item<input class="inp" data-i="scost" data-id="${i.pid}" inputmode="numeric" value="${i.cost ? i.cost.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label><label class="f" style="font-size:12px">Harga jual<input class="inp" data-i="sprice" data-id="${i.pid}" inputmode="numeric" value="${i.price ? i.price.toLocaleString('id-ID') : ''}" placeholder="${p.price ? p.price.toLocaleString('id-ID') : 'Rp0'}"></label>` : ''}</span></div>`; }).join('')
+    + (own ? `<div class="row sb" style="border-top:1px solid var(--line);padding:12px 0 8px"><b>Total belanja</b><b id="stotal" style="font-size:20px">${rp(total)}</b></div>` : '');
 }
 async function saveStock() {
   const st = U.stock; if (!st || !st.items.length) return;
   const items = [];
-  st.items.forEach(i => { const p = prod(i.pid); if (!p || i.qty <= 0) return; p.stock += i.qty; if (st.upd && i.cost > 0) p.cost = i.cost; p.dirty = true; p.updatedAt = Date.now(); items.push({ pid: p.id, name: p.name, qty: i.qty, cost: i.cost }); });
+  st.items.forEach(i => { const p = prod(i.pid); if (!p || i.qty <= 0) return; p.stock += i.qty; if (st.upd && i.cost > 0) p.cost = i.cost; if (i.price > 0) p.price = i.price; p.dirty = true; p.updatedAt = Date.now(); items.push({ pid: p.id, name: p.name, qty: i.qty, cost: i.cost }); });
   S.stockins.unshift({ id: uid(), time: Date.now(), supplier: st.supplier.trim(), items, total: items.reduce((s, i) => s + i.qty * i.cost, 0), by: U.user.name, synced: false });
   await save('products', 'stockins');
   U.stock = null; toast('Stok berhasil ditambahkan'); go('produk'); autoSync();
@@ -1022,7 +1024,7 @@ VIEWS.laporan = () => {
   const kas = S.customers.reduce((s, c) => s + Math.max(0, balance(c)), 0);
   const few = buckets.length <= 9;
   return `${top('Laporan', esc(fshort(a)) + (U.period === 'hari' ? '' : ' – ' + esc(fshort(Date.now()))), '')}
-  <div class="main">
+  <div class="main" id="report"><div class="printonly" style="display:none"><h2 style="margin:0">${esc(S.settings.storeName)} · Laporan ${U.period === 'hari' ? 'hari ini' : U.period === 'minggu' ? '7 hari' : 'bulan ini'}</h2><span class="mut">${esc(fdate(a))} – ${esc(fdate(Date.now()))}</span></div>
     <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);padding:4px;border-radius:12px;gap:4px">${[['hari', 'Hari ini'], ['minggu', '7 hari'], ['bulan', 'Bulan ini']].map(([k, l]) => `<button class="${U.period === k ? 'on' : ''}" data-a="period" data-p="${k}" style="height:40px;border:0;${U.period === k ? 'background:var(--card);color:var(--ink)' : 'background:transparent'}">${l}</button>`).join('')}</div>
     <section class="card col" style="gap:10px"><span class="mut" style="font-size:13px">Omzet</span><b style="font-size:28px;letter-spacing:-.5px;margin-top:-8px">${rp(omzet)}</b>
       <div class="g3c" style="border-top:1px solid var(--line);padding-top:10px;gap:8px"><span class="col"><span class="mut" style="font-size:11px">Laba kotor</span><b style="font-size:14px;color:var(--gt)">${rp(laba)}</b></span><span class="col"><span class="mut" style="font-size:11px">Transaksi</span><b style="font-size:14px">${tt.length}</b></span><span class="col"><span class="mut" style="font-size:11px">Rata-rata</span><b style="font-size:14px">${rp(tt.length ? omzet / tt.length : 0)}</b></span></div></section>
@@ -1032,7 +1034,8 @@ VIEWS.laporan = () => {
     <section class="card" style="padding-bottom:4px"><h2>Produk terlaris</h2>${topP.length ? topP.map((p, i) => `<div class="li" style="min-height:44px"><b style="width:22px;color:var(--g)">${i + 1}</b><span style="flex:1;font-size:14px">${esc(p.name)}</span><span class="mut" style="font-size:13px">${p.q} terjual</span><b style="font-size:13px;width:84px;text-align:right">${rp(p.v)}</b></div>`).join('') : '<p class="mut">Belum ada penjualan di periode ini.</p>'}</section>
     ${byM.length ? `<section class="card" style="padding-bottom:4px"><h2>Metode pembayaran</h2>${byM.map(x => `<div class="li" style="min-height:44px"><span style="flex:1;font-size:14px">${METHOD[x.m]}</span><span style="width:40%" class="prog"><div style="width:${x.v / omzet * 100}%"></div></span><b style="font-size:13px;width:84px;text-align:right">${rp(x.v)}</b></div>`).join('')}</section>` : ''}
     <button class="card row sb" data-a="go" data-v="kasbon" style="cursor:pointer;color:var(--ink)"><span class="col" style="align-items:flex-start"><span class="mut">Total kasbon belum lunas</span><b style="color:var(--r);font-size:16px">${rp(kas)}</b></span>${ic('next', 20)}</button>
-    <div class="g2c"><button class="btn n" data-a="csv" data-m="dl">${ic('down', 20)}Unduh CSV</button><button class="btn n" data-a="csv" data-m="copy">${ic('copy', 20)}Salin data</button></div>
+    <button class="btn n noprint" data-a="printrep">${ic('print', 20)}Cetak / simpan PDF</button>
+    <div class="g2c noprint"><button class="btn n" data-a="csv" data-m="dl">${ic('down', 20)}Unduh CSV</button><button class="btn n" data-a="csv" data-m="copy">${ic('copy', 20)}Salin data</button></div>
   </div>${nav('laporan')}`;
 };
 function csvFor(p) {
@@ -1082,6 +1085,116 @@ function trxSheet(id) {
     }
   });
 }
+// ===== Cek stok (stok opname) =====
+VIEWS.opname = () => {
+  if (!U.opn) U.opn = { q: '', cat: 'Semua', counts: {} };
+  const o = U.opn;
+  const cats = ['Semua', ...CATS.map(c => c.id).filter(c => S.products.some(p => !p.hidden && p.cat === c))];
+  const last = S.opnames[0];
+  return `${top('Cek stok (opname)', last ? 'Terakhir ' + esc(fshort(last.time)) + ' oleh ' + esc(last.by) : 'Hitung barang di rak, cocokkan dengan catatan', 'produk')}
+  <div class="main nonav">
+    <div class="card" style="background:var(--b2);border:0;font-size:13px">Hitung jumlah barang yang ada di rak, lalu ketik di kolom <b>Jumlah di rak</b>. Barang yang tidak diisi tidak diubah.</div>
+    <label class="srch"><span class="sr">Cari barang</span>${ic('search', 20)}<input class="inp" type="search" data-i="oq" value="${esc(o.q)}" placeholder="Cari barang…"></label>
+    <div class="chips">${cats.map(c => `<button class="chip ${o.cat === c ? 'on' : ''}" data-a="ocat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <section class="card" style="padding:4px 14px" id="olist">${olistHTML()}</section>
+    ${S.opnames.length ? `<section class="card" style="padding-bottom:4px"><h2>Riwayat cek stok</h2>${S.opnames.slice(0, 5).map(x => `<div class="li"><span class="col" style="flex:1"><b style="font-size:14px">${esc(fshort(x.time))} ${ftime(x.time)} · ${esc(x.by)}</b><span class="mut">${x.items.length} barang dicek · ${x.items.filter(i => i.diff).length} selisih</span></span>${isOwner() ? `<span class="amt" style="color:${x.valueDiff < 0 ? 'var(--r)' : 'var(--gt)'}">${x.valueDiff ? rp(x.valueDiff) : 'Cocok'}</span>` : ''}</div>`).join('')}</section>` : ''}
+  </div>
+  <div class="foot" id="ofoot">${ofootHTML()}</div>`;
+};
+function olistHTML() {
+  const o = U.opn; const q = o.q.trim().toLowerCase();
+  const list = S.products.filter(p => !p.hidden && (o.cat === 'Semua' || p.cat === o.cat) && (!q || p.name.toLowerCase().includes(q) || (p.barcode || '').includes(q)))
+    .sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  if (!list.length) return '<div class="empty">Tidak ada barang.</div>';
+  return list.map(p => {
+    const v = o.counts[p.id];
+    const d = v === undefined || v === '' ? null : num(v) - p.stock;
+    return `<div class="li">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Tercatat ${p.stock}</span><span id="od-${p.id}" style="font-size:12px;font-weight:700;color:${d === null ? 'var(--mut)' : d === 0 ? 'var(--gt)' : 'var(--r)'}">${d === null ? '' : d === 0 ? 'Cocok' : (d > 0 ? 'Lebih ' + d : 'Kurang ' + -d)}</span></span>
+      <label class="f" style="font-size:11px;width:92px;align-items:center">Jumlah di rak<input class="inp" data-i="ocount" data-id="${p.id}" inputmode="numeric" value="${v === undefined ? '' : esc(v)}" placeholder="${p.stock}" style="text-align:center;font-weight:800;height:44px"></label></div>`;
+  }).join('');
+}
+function ofootHTML() {
+  const ids = Object.keys(U.opn.counts).filter(k => U.opn.counts[k] !== '');
+  const diff = ids.filter(id => { const p = prod(id); return p && num(U.opn.counts[id]) !== p.stock; }).length;
+  return `<button class="btn" data-a="saveopname" ${ids.length ? '' : 'disabled'}>${ids.length ? `Simpan cek stok · ${ids.length} barang${diff ? ', ' + diff + ' selisih' : ''}` : 'Isi jumlah di rak dulu'}</button>`;
+}
+async function saveOpname() {
+  const o = U.opn; const items = [];
+  Object.keys(o.counts).forEach(id => {
+    if (o.counts[id] === '') return; const p = prod(id); if (!p) return;
+    const physical = num(o.counts[id]); const diff = physical - p.stock;
+    items.push({ pid: p.id, name: p.name, system: p.stock, physical, diff, cost: p.cost || 0 });
+    if (diff) { p.stock = physical; p.dirty = true; p.updatedAt = Date.now(); }
+  });
+  if (!items.length) return;
+  const valueDiff = items.reduce((s, i) => s + i.diff * i.cost, 0);
+  S.opnames.unshift({ id: uid(), time: Date.now(), by: U.user.name, items, valueDiff, synced: false });
+  S.settings.lastOpname = Date.now();
+  await save('products', 'opnames', 'settings');
+  U.opn = null;
+  toast(`Cek stok disimpan · ${items.filter(i => i.diff).length} barang disesuaikan`);
+  go('produk'); autoSync();
+}
+
+// ===== Printer struk Bluetooth (ESC/POS) =====
+const BT_SERVICES = ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ff00-0000-1000-8000-00805f9b34fb', '0000fee7-0000-1000-8000-00805f9b34fb', '0000ae30-0000-1000-8000-00805f9b34fb'];
+let btChar = null, btDev = null;
+async function btConnect() {
+  if (!navigator.bluetooth) throw new Error('Browser ini belum mendukung Bluetooth. Pakai Chrome di Android, atau pilih "Lewat aplikasi RawBT".');
+  if (btChar && btDev && btDev.gatt.connected) return btChar;
+  btDev = btDev || await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SERVICES });
+  const srv = await btDev.gatt.connect();
+  const services = await srv.getPrimaryServices();
+  for (const s of services) {
+    for (const c of await s.getCharacteristics()) {
+      if (c.properties.write || c.properties.writeWithoutResponse) { btChar = c; S.settings.btName = btDev.name || 'Printer'; save('settings'); return c; }
+    }
+  }
+  throw new Error('Printer tersambung tapi tidak bisa dikirimi data. Coba pilih "Lewat aplikasi RawBT".');
+}
+const ascii = s => String(s ?? '').normalize('NFKD').replace(/[¼]/g, '1/4').replace(/[½]/g, '1/2').replace(/[^\x20-\x7E\n]/g, '');
+function receiptBytes(t, test) {
+  const W = S.settings.paper === '80' ? 48 : 32;
+  const lr = (a, b) => { a = ascii(a); b = ascii(b); const sp = W - a.length - b.length; return sp >= 1 ? a + ' '.repeat(sp) + b : a.slice(0, W - b.length - 1) + ' ' + b; };
+  const line = '-'.repeat(W);
+  const out = []; const push = (...b) => out.push(...b); const txt = s => { for (const ch of ascii(s)) out.push(ch.charCodeAt(0)); };
+  push(0x1B, 0x40); push(0x1B, 0x61, 1); push(0x1B, 0x45, 1); txt(S.settings.storeName.toUpperCase() + '\n'); push(0x1B, 0x45, 0);
+  if (S.settings.address) txt(S.settings.address + '\n'); if (S.settings.phone) txt(S.settings.phone + '\n');
+  push(0x1B, 0x61, 0); txt(line + '\n');
+  if (test) { txt('Tes cetak berhasil.\nPrinter siap dipakai.\n'); }
+  else {
+    txt(lr('No ' + t.no, fshort(t.time) + ' ' + ftime(t.time)) + '\n'); txt('Kasir: ' + t.cashier + '\n'); txt(line + '\n');
+    t.items.forEach(i => { txt(i.name + '\n'); txt(lr('  ' + i.qty + ' x ' + i.price.toLocaleString('id-ID'), (i.qty * i.price).toLocaleString('id-ID')) + '\n'); });
+    txt(line + '\n');
+    if (t.discount) txt(lr('Diskon', '-' + t.discount.toLocaleString('id-ID')) + '\n');
+    push(0x1B, 0x45, 1); txt(lr('TOTAL', rp(t.total)) + '\n'); push(0x1B, 0x45, 0);
+    if (t.method === 'tunai') { txt(lr('Tunai', rp(t.paid)) + '\n'); txt(lr('Kembali', rp(t.change)) + '\n'); }
+    else txt(lr(METHOD[t.method], t.custName || rp(t.total)) + '\n');
+    if (t.void) txt('*** DIBATALKAN ***\n');
+    txt(line + '\n');
+  }
+  push(0x1B, 0x61, 1); txt((S.settings.note || '') + '\n'); push(0x1B, 0x61, 0);
+  push(0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x42, 0x00);
+  return new Uint8Array(out);
+}
+async function printReceipt(t, test) {
+  const mode = S.settings.printer || 'browser';
+  if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; }
+  if (mode === 'bt') {
+    try {
+      const c = await btConnect(); const data = receiptBytes(t, test);
+      for (let i = 0; i < data.length; i += 100) {
+        const chunk = data.slice(i, i + 100);
+        if (c.properties.writeWithoutResponse) await c.writeValueWithoutResponse(chunk); else await c.writeValue(chunk);
+      }
+      toast('Struk dicetak');
+    } catch (e) { btChar = null; if (e && e.name === 'NotFoundError') toast('Tidak ada printer dipilih'); else toast(e.message || 'Gagal mencetak'); }
+  } else if (mode === 'rawbt') {
+    const data = receiptBytes(t, test); let bin = ''; data.forEach(b => { bin += String.fromCharCode(b); });
+    location.href = 'rawbt:base64,' + btoa(bin);
+  } else if (test) { toast('Mode Biasa/PDF: buka struk transaksi lalu ketuk Cetak'); }
+  else { try { window.print(); } catch (e) { toast('Cetak tidak tersedia di sini'); } }
+}
 // ===== Akun, pengguna, sinkron, cadangan =====
 let installEvt = null;
 VIEWS.akun = () => {
@@ -1095,6 +1208,12 @@ VIEWS.akun = () => {
       ${U.user.username ? `<button class="btn s n" data-a="chpass">Ganti sandi</button>` : ''}</section>
     ${U.user.defaultPass ? `<div class="warn" style="cursor:default">${ic('alert')}<span>Anda masih memakai sandi awal <b>admin123</b>. Ganti sekarang supaya aman.</span></div>` : ''}
     ${PREVIEW ? `<div class="card" style="background:var(--b2);border:0;font-size:13px;color:var(--ink)"><b>Mode pratinjau.</b> Sinkron Spreadsheet, backup GitHub, kamera, cetak, dan unduh file baru aktif setelah aplikasi dipasang dari GitHub Pages. Data pratinjau hanya tersimpan di browser ini.</div>` : ''}
+    <section class="card col" style="gap:10px"><div class="row"><span class="th bb">${ic('print', 20)}</span><span class="col" style="flex:1"><h2>Printer struk</h2><span class="mut">${s.printer === 'bt' ? (s.btName ? 'Bluetooth · ' + esc(s.btName) : 'Bluetooth · belum dipilih') : s.printer === 'rawbt' ? 'Lewat aplikasi RawBT' : 'Printer biasa / simpan PDF'}</span></span></div>
+      <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['bt', 'Bluetooth'], ['rawbt', 'RawBT'], ['browser', 'Biasa/PDF']].map(([k, l]) => `<button class="${(s.printer || 'browser') === k ? 'on' : ''}" data-a="setprinter" data-p="${k}" style="font-size:13px">${l}</button>`).join('')}</div>
+      <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['58', 'Kertas 58 mm'], ['80', 'Kertas 80 mm']].map(([k, l]) => `<button class="${(s.paper || '58') === k ? 'on' : ''}" data-a="setpaper" data-p="${k}" style="font-size:13px">${l}</button>`).join('')}</div>
+      <button class="btn s n" data-a="testprint" style="width:100%">${ic('print', 18)}Tes cetak</button>
+      <span class="mut">Bluetooth: untuk printer thermal BLE, pakai Chrome Android. Kalau printer tidak muncul, pasang aplikasi <b>RawBT</b> dari Play Store lalu pilih RawBT.</span>
+    </section>
     ${installEvt ? `<button class="btn a" data-a="install">${ic('down', 20)}Pasang aplikasi di HP</button>` : ''}
     ${own ? `
     <section class="card col" style="gap:12px"><h2>Info warung (tampil di struk)</h2>
@@ -1173,7 +1292,8 @@ async function syncSheet(manual) {
       products: S.products.filter(p => p.dirty).map(strip),
       trx: S.trx.filter(t => !t.synced),
       customers: S.customers.filter(c => c.dirty).map(c => ({ id: c.id, name: c.name, phone: c.phone, balance: balance(c), ledger: c.ledger })),
-      stockins: S.stockins.filter(x => !x.synced)
+      stockins: S.stockins.filter(x => !x.synced),
+      opnames: S.opnames.filter(x => !x.synced)
     };
     const r = await fetch(s.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     const j = await r.json();
@@ -1182,13 +1302,14 @@ async function syncSheet(manual) {
     payload.trx.forEach(x => { const t = S.trx.find(y => y.id === x.id); if (t) t.synced = true; });
     payload.customers.forEach(x => { const c = S.customers.find(y => y.id === x.id); if (c) c.dirty = false; });
     payload.stockins.forEach(x => { const t = S.stockins.find(y => y.id === x.id); if (t) t.synced = true; });
+    payload.opnames.forEach(x => { const t = S.opnames.find(y => y.id === x.id); if (t) t.synced = true; });
     // foto: maksimal 5 per kali sinkron, ke Google Drive
     for (const p of S.products.filter(p => p.img && !p.imgSynced).slice(0, 5)) {
       const ri = await fetch(s.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'image', key: s.sheetKey, id: p.id, name: p.name, data: p.img }) });
       const ji = await ri.json(); if (ji.ok) { p.imgSynced = true; p.imgUrl = ji.url; }
     }
     s.lastSync = Date.now(); s.syncErr = '';
-    await save('products', 'trx', 'customers', 'stockins', 'settings');
+    await save('products', 'trx', 'customers', 'stockins', 'opnames', 'settings');
     if (manual) toast('Sinkron berhasil');
   } catch (e) {
     s.syncErr = 'Sinkron gagal: ' + (e.message || e) + '. Periksa link Web App, kunci rahasia, dan internet.';
@@ -1216,7 +1337,7 @@ async function pullProducts() {
 // ===== Backup GitHub =====
 function backupData(withImg) {
   const set = { ...S.settings }; delete set.ghToken; delete set.sheetKey;
-  return { app: 'kasir-warung', version: 1, exportedAt: new Date().toISOString(), settings: set, products: withImg ? S.products : S.products.map(strip), trx: S.trx, customers: S.customers, stockins: S.stockins, users: withImg ? S.users : undefined };
+  return { app: 'kasir-warung', version: 1, exportedAt: new Date().toISOString(), settings: set, products: withImg ? S.products : S.products.map(strip), trx: S.trx, customers: S.customers, stockins: S.stockins, opnames: S.opnames, users: withImg ? S.users : undefined };
 }
 const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(bin); };
 async function ghBackup(manual) {
@@ -1248,7 +1369,7 @@ async function importBackup(file) {
     const d = JSON.parse(await file.text());
     if (d.app !== 'kasir-warung') throw new Error('Bukan file cadangan Kasir Warung');
     ask('Pulihkan cadangan?', `Data di HP ini akan diganti dengan cadangan tanggal ${String(d.exportedAt || '').slice(0, 10)}.`, 'Pulihkan', async () => {
-      ['products', 'trx', 'customers', 'stockins'].forEach(k => { S[k] = d[k] || []; });
+      ['products', 'trx', 'customers', 'stockins', 'opnames'].forEach(k => { S[k] = d[k] || []; });
       if (d.users && d.users.length) S.users = d.users;
       S.settings = { ...DEF_SET, ...S.settings, ...d.settings, ghToken: S.settings.ghToken, sheetKey: S.settings.sheetKey };
       await save(...KEYS); toast('Cadangan dipulihkan'); render();
@@ -1257,7 +1378,7 @@ async function importBackup(file) {
 }
 // ===== Aksi tombol =====
 const A = {
-  go: el => { if (el.dataset.for) U.scanFor = el.dataset.for; if (el.dataset.v === 'setup') U.setup = null; go(el.dataset.v); },
+  go: el => { if (el.dataset.for) U.scanFor = el.dataset.for; if (el.dataset.v === 'setup') U.setup = null; if (el.dataset.v === 'opname' && U.view !== 'opname') U.opn = null; go(el.dataset.v); },
   close: () => closeSheet(),
   sheetbg: (el, e) => { if (e.target === el) closeSheet(); },
   togglepass: () => { const p = $('#lp'); if (p) p.type = p.type === 'password' ? 'text' : 'password'; },
@@ -1309,7 +1430,13 @@ const A = {
   paid: el => { U.pay.paid = el.dataset.v; const i = $('#paid'); if (i) i.value = num(el.dataset.v).toLocaleString('id-ID'); updatePay(); },
   newcust: el => custSheet(el.dataset.from),
   finish: () => { if (U.view === 'kasir') U.pay.method = 'tunai'; finishPay(); },
-  print: () => { if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; } try { window.print(); } catch (e) { toast('Cetak tidak tersedia di sini'); } },
+  print: () => printReceipt(U.last),
+  testprint: () => printReceipt(null, true),
+  setprinter: async el => { S.settings.printer = el.dataset.p; await save('settings'); render(); },
+  setpaper: async el => { S.settings.paper = el.dataset.p; await save('settings'); render(); },
+  printrep: () => { if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; } document.body.classList.add('pr'); try { window.print(); } catch (e) { } setTimeout(() => document.body.classList.remove('pr'), 1000); },
+  ocat: el => { U.opn.cat = el.dataset.c; render(); },
+  saveopname: () => saveOpname(),
   trx: el => trxSheet(el.dataset.id),
   pfilter: el => { U.pf = el.dataset.f; U.pq = ''; go('produk'); },
   pf: el => { U.pf = el.dataset.f; render(); },
@@ -1374,10 +1501,16 @@ document.addEventListener('input', e => {
     if (f === 'cost' || f === 'price') $('#profit').innerHTML = profitLine();
   }
   else if (k === 'ssup') U.stock.supplier = el.value;
+  else if (k === 'oq') { U.opn.q = el.value; $('#olist').innerHTML = olistHTML(); }
+  else if (k === 'ocount') {
+    U.opn.counts[el.dataset.id] = el.value.replace(/\D/g, ''); const p = prod(el.dataset.id); const d = el.value === '' ? null : num(el.value) - p.stock;
+    const sp = $('#od-' + el.dataset.id); if (sp) { sp.textContent = d === null ? '' : d === 0 ? 'Cocok' : (d > 0 ? 'Lebih ' + d : 'Kurang ' + -d); sp.style.color = d === null ? 'var(--mut)' : d === 0 ? 'var(--gt)' : 'var(--r)'; }
+    $('#ofoot').innerHTML = ofootHTML();
+  }
   else if (k === 'sq') { U.stock.q = el.value; $('#sres').innerHTML = sresHTML(); }
-  else if (k === 'sqty' || k === 'scost') {
+  else if (k === 'sqty' || k === 'scost' || k === 'sprice') {
     const it = U.stock.items.find(i => i.pid === el.dataset.id); if (!it) return;
-    if (k === 'sqty') it.qty = num(el.value); else it.cost = num(el.value);
+    if (k === 'sqty') it.qty = num(el.value); else if (k === 'scost') it.cost = num(el.value); else it.price = num(el.value);
     const t = $('#stotal'); if (t) t.textContent = rp(U.stock.items.reduce((s, i) => s + i.qty * i.cost, 0));
   }
 });
@@ -1417,6 +1550,7 @@ async function ensureAdmin() {
   await DB.open();
   for (const k of KEYS) { const v = await DB.get(k); if (v !== undefined && v !== null) S[k] = v; }
   S.settings = { ...DEF_SET, ...S.settings };
+  if (!S.settings.firstUse) S.settings.firstUse = Date.now();
   await ensureAdmin(); await save('users', 'settings');
   let sid = null; try { sid = sessionStorage.getItem('kw-user'); } catch (e) { }
   const su = sid && S.users.find(u => u.id === sid);
