@@ -13,11 +13,9 @@
 /* VOICE: ramah, jelas, cepat dipakai pemilik warung
    IDEA: buku kas warung yang hidup di HP
    PICTURE: layar kasir dengan foto produk dan keranjang
-   COLOUR and TYPE: hijau daun #0B6B47, kuning kunyit #F5A524, Plus Jakarta Sans
+   COLOUR and TYPE: serba putih, hijau daun #0B6B47, kuning kunyit #F5A524, Plus Jakarta Sans
    LAYOUT: aplikasi HP satu kolom, menu bawah, maks 480px */
 :root{--bg:#F4F6F3;--card:#fff;--ink:#17201B;--ink2:#3A4540;--mut:#5B665F;--line:#E3E7E2;--line2:#CBD3CD;--g:#0B6B47;--gh:#08523A;--g2:#E2F2EA;--gt:#0B5A3C;--a:#F5A524;--a2:#FDF0D5;--at:#7A4A00;--r:#B42318;--r2:#FDE8E6;--b2:#E0EEFB;--bt:#1E5A96;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1412;--card:#18201C;--ink:#E8EEEA;--ink2:#C3CDC7;--mut:#9CA8A1;--line:#26302B;--line2:#3A4640;--g2:#163A2A;--gt:#8FD9B5;--a2:#3A2E12;--at:#F2C46B;--r:#FF8A80;--r2:#3D1A17;--b2:#16283A;--bt:#9CC8F2;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0F1412;--card:#18201C;--ink:#E8EEEA;--ink2:#C3CDC7;--mut:#9CA8A1;--line:#26302B;--line2:#3A4640;--g2:#163A2A;--gt:#8FD9B5;--a2:#3A2E12;--at:#F2C46B;--r:#FF8A80;--r2:#3D1A17;--b2:#16283A;--bt:#9CC8F2;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -49,6 +47,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn.a{background:var(--a);color:#17201B}
 .btn.d{background:var(--card);color:var(--r);border:1.5px solid var(--r)}
 .btn.s{height:44px;font-size:14px;border-radius:12px;width:auto}
+.btn.busy{opacity:.6;pointer-events:none}
 .btn:disabled{background:var(--line);color:var(--mut);border-color:var(--line);cursor:not-allowed}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--ink)}
 .ib.g{background:var(--g);color:#fff;border:0}
@@ -56,7 +55,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;flex-shrink:0}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.chip.on{background:var(--g2);color:var(--gt);border:2px solid var(--g);font-weight:800}
 .inp{height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);width:100%}
 textarea.inp{height:auto;padding:10px 14px}
 .f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}
@@ -74,9 +73,9 @@ textarea.inp{height:auto;padding:10px 14px}
 .sw{width:46px;height:28px;border-radius:14px;border:0;background:var(--line2);position:relative;cursor:pointer;flex-shrink:0;padding:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .sw[aria-checked=true]{background:var(--g)}.sw[aria-checked=true]::after{left:21px}
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:70px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px 8px;z-index:20}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer}
-.nav button.on{color:var(--g);font-weight:800}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:70px;background:var(--g);border-top:0;box-shadow:0 -4px 16px rgba(11,107,71,.18);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px 8px;z-index:20}
+.nav button{border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#D6EDE2;cursor:pointer}
+.nav button.on{color:#fff;background:var(--gh);font-weight:800}
 .foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);padding:12px 20px 18px;z-index:20;display:flex;gap:10px}
 .ov{position:fixed;inset:0;background:rgba(10,15,12,.5);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .sh{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:10px 20px 22px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -96,13 +95,28 @@ textarea.inp{height:auto;padding:10px 14px}
 .login-hero{background:var(--g);color:#fff;padding:48px 28px 56px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;gap:12px}
 .logo{width:56px;height:56px;border-radius:16px;background:var(--a);color:#17201B;display:flex;align-items:center;justify-content:center}
 .login-card{margin:-30px 20px 0;background:var(--card);border-radius:20px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(23,32,27,.1)}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pc{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;cursor:pointer;color:var(--ink)}
-.pc.in{border:2px solid var(--g);padding:7px}
-.pc .ph{width:100%;aspect-ratio:1.6;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;margin-bottom:3px}
-.pc .nm{font-size:13px;font-weight:600;line-height:1.3;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pc .pr{font-size:14px;font-weight:800}
-.pc .qt{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--a);color:#17201B;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--card);padding:0 5px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--ink);text-align:center;box-shadow:0 1px 3px rgba(23,32,27,.06)}
+.pc:active{transform:scale(.98)}
+.pc.in{border:2px solid var(--g);padding:11px 9px 13px;background:var(--g2)}
+.pc .ph{width:100%;max-width:140px;aspect-ratio:1;border-radius:12px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px}
+.pc .nm{font-size:15px;font-weight:600;line-height:1.3;min-height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .pr{background:var(--g);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:800;white-space:nowrap}
+.pc .stk{font-size:12px;font-weight:600;color:var(--mut);margin-top:-2px}
+.pc .qt{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;border-radius:15px;background:var(--a);color:#17201B;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--card);padding:0 6px}
+.kr{display:none}
+.kr .kh{padding:16px 18px;border-bottom:1px solid var(--line)}
+.kr .ki{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 18px}
+.kr .kt{padding:14px 18px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+@media (min-width:900px){
+body[data-view=kasir] .app,body[data-view=kasir] .nav{max-width:1280px}
+body[data-view=kasir] .main{padding-bottom:96px}
+body[data-view=kasir] .cartbar{display:none}
+.kas{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.kl{display:flex;flex-direction:column;gap:12px}
+.kr{display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 100px);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+}
+.kl{display:flex;flex-direction:column;gap:12px}
 .cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;width:calc(100% - 32px);max-width:448px;height:60px;border-radius:16px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:0;cursor:pointer;box-shadow:0 8px 20px rgba(11,107,71,.3);z-index:15;font-weight:700}
 .step{display:flex;align-items:center;background:var(--bg);border-radius:12px}
 .step button{width:44px;height:44px;border:0;background:none;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
@@ -335,6 +349,7 @@ let lastView = '';
 function render() {
   const keep = lastView === U.view ? window.scrollY : 0;
   const fn = VIEWS[U.view] || VIEWS.home;
+  document.body.dataset.view = U.view;
   $('#app').innerHTML = fn();
   lastView = U.view;
   window.scrollTo(0, keep);
@@ -482,14 +497,14 @@ VIEWS.kasir = () => {
   const cats = ['Semua', ...CATS.map(c => c.id).filter(c => S.products.some(p => sellable(p) && p.cat === c))];
   if (!cats.includes(U.cat)) U.cat = 'Semua';
   return `${top('Kasir', 'Kasir: ' + esc(U.user.name), '', syncPill())}
-  <div class="main">
+  <div class="main"><div class="kas"><div class="kl">
     <div class="row" style="gap:10px">
       <label class="srch"><span class="sr">Cari produk</span>${ic('search', 20)}<input class="inp" type="search" data-i="q" value="${esc(U.q)}" placeholder="Cari nama atau barcode…"></label>
       <button class="ib g" data-a="go" data-v="scan" data-for="kasir" aria-label="Scan barcode" style="width:48px;height:48px">${ic('scan')}</button>
     </div>
     <div class="chips">${cats.map(c => `<button class="chip ${U.cat === c ? 'on' : ''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div id="grid">${gridHTML()}</div>
-  </div>
+  </div><aside class="kr" id="cpanel" aria-label="Keranjang">${cartPanel()}</aside></div></div>
   <div id="cbar">${cartBar()}</div>${nav('kasir')}`;
 };
 function gridHTML() {
@@ -500,14 +515,31 @@ function gridHTML() {
   return `<div class="pgrid">${list.map(p => {
     const inC = U.cart.find(c => c.pid === p.id);
     const ph = p.img ? `<img class="ph" src="${esc(p.img)}" alt="">` : `<span class="ph" style="background:${catColor(p.cat)[0]};color:${catColor(p.cat)[1]}">${esc(initials(p.name))}</span>`;
-    return `<button class="pc ${inC ? 'in' : ''}" data-a="add" data-id="${p.id}" aria-label="Tambah ${esc(p.name)}">${ph}<span class="nm">${esc(p.name)}</span><span class="pr">${rp(p.price)}</span><span style="font-size:11px;font-weight:600;color:${p.stock <= (p.min || 0) ? 'var(--r)' : 'var(--mut)'}">Stok ${p.stock}</span>${inC ? `<span class="qt">${inC.qty}</span>` : ''}</button>`;
+    return `<button class="pc ${inC ? 'in' : ''}" data-a="add" data-id="${p.id}" aria-label="Tambah ${esc(p.name)}">${ph}<span class="nm">${esc(p.name)}</span><span class="pr">${rp(p.price)}</span><span class="stk" style="${p.stock <= (p.min || 0) ? 'color:var(--r)' : ''}">Stok ${p.stock}</span>${inC ? `<span class="qt">${inC.qty}</span>` : ''}</button>`;
   }).join('')}</div>`;
 }
 function cartBar() {
   if (!U.cart.length) return '';
   return `<button class="cartbar" data-a="go" data-v="bayar"><span class="col" style="align-items:flex-start"><span style="font-size:12px;color:#D6EDE2;font-weight:600">${cartQty()} item di keranjang</span><span style="font-size:18px;font-weight:800">${rp(cartTotal())}</span></span><span class="row" style="gap:6px">Bayar ${ic('next', 20)}</span></button>`;
 }
-function refreshKasir() { const g = $('#grid'); if (g) g.innerHTML = gridHTML(); const b = $('#cbar'); if (b) b.innerHTML = cartBar(); }
+function cartPanel() {
+  const items = cartItems(), sub = cartTotal(), disc = Math.min(U.pay.discount || 0, sub), total = sub - disc;
+  return `<div class="kh row sb"><span class="col"><b style="font-size:17px">Keranjang</b><span class="mut">${esc(U.user.name)} · ${esc(fdate(Date.now()))}</span></span>${items.length ? `<button class="ib" data-a="clearcart" aria-label="Kosongkan keranjang" style="color:var(--r)">${ic('trash', 20)}</button>` : ''}</div>
+  <div class="ki">${items.length ? items.map(it => `<div class="li" style="flex-wrap:wrap;gap:6px 12px">
+      <span class="col" style="flex:1 1 100%"><b style="font-size:15px">${esc(it.p.name)}</b><span class="mut">${rp(it.p.price)} · stok ${it.p.stock}</span></span>
+      <span class="step"><button data-a="qty" data-id="${it.pid}" data-d="-1" aria-label="Kurangi ${esc(it.p.name)}">−</button><span>${it.qty}</span><button data-a="qty" data-id="${it.pid}" data-d="1" aria-label="Tambah ${esc(it.p.name)}" style="color:var(--g)">+</button></span>
+      <b class="amt" style="margin-left:auto;font-size:15px">${rp(it.p.price * it.qty)}</b></div>`).join('') : '<div class="empty">Ketuk produk di sebelah kiri untuk memasukkan ke keranjang.</div>'}</div>
+  <div class="kt">
+    <div class="row sb"><span class="mut" style="font-size:14px">Subtotal (${cartQty()} item)</span><b>${rp(sub)}</b></div>
+    <div class="row sb"><span class="mut" style="font-size:14px">Diskon</span><button class="link" data-a="discount" style="padding:0;min-height:32px">${disc ? '−' + rp(disc) + ' · ubah' : '+ Tambah diskon'}</button></div>
+    <div class="row sb" style="border-top:1px dashed var(--line2);padding-top:10px"><b style="font-size:16px">Total</b><b style="font-size:26px;color:var(--gt)">${rp(total)}</b></div>
+    ${items.length ? `<label class="f">Uang diterima (kosongkan kalau pas)<input class="inp" data-i="paid" inputmode="numeric" value="${U.pay.paid ? esc(num(U.pay.paid).toLocaleString('id-ID')) : ''}" placeholder="Uang pas ${esc(rp(total))}" style="font-size:17px;font-weight:700"></label>
+    <div class="row sb" style="background:var(--a2);border-radius:12px;padding:10px 14px"><b style="color:var(--at)">Kembalian</b><b id="change" style="font-size:20px">${U.pay.method === 'tunai' ? (payCalc().paid >= total ? rp(payCalc().change) : 'Uang kurang') : '—'}</b></div>
+    <button class="btn" data-a="finish" style="height:60px;font-size:19px">Bayar ${rp(total)}</button>
+    <button class="link" data-a="go" data-v="bayar" style="text-align:center">QRIS, transfer, atau kasbon</button>` : `<button class="btn" disabled style="height:60px;font-size:19px">Bayar</button>`}
+  </div>`;
+}
+function refreshKasir() { const g = $('#grid'); if (g) g.innerHTML = gridHTML(); const b = $('#cbar'); if (b) b.innerHTML = cartBar(); const k = $('#cpanel'); if (k) k.innerHTML = cartPanel(); }
 function addToCart(id, n = 1) {
   const p = prod(id); if (!p) return;
   const c = U.cart.find(x => x.pid === id);
@@ -521,7 +553,7 @@ function payCalc() {
   const disc = Math.min(U.pay.discount || 0, sub);
   const total = sub - disc;
   const m = U.pay.method;
-  const paid = m === 'tunai' ? num(U.pay.paid) : m === 'kasbon' ? 0 : total;
+  const paid = m === 'tunai' ? (String(U.pay.paid).trim() === '' ? total : num(U.pay.paid)) : m === 'kasbon' ? 0 : total;
   const ok = m === 'tunai' ? paid >= total && total > 0 : m === 'kasbon' ? !!U.pay.cust : total > 0;
   return { sub, disc, total, paid, change: m === 'tunai' ? paid - total : 0, ok };
 }
@@ -544,24 +576,28 @@ VIEWS.bayar = () => {
     <h2 class="h2">Metode pembayaran</h2>
     <div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(METHOD).map(([k, l]) => `<button class="${m === k ? 'on' : ''}" data-a="method" data-m="${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
     ${m === 'tunai' ? `
-      <label class="f" style="font-size:14px;font-weight:700;color:var(--ink)">Uang diterima<input class="inp" id="paid" data-i="paid" inputmode="numeric" value="${U.pay.paid ? esc(num(U.pay.paid).toLocaleString('id-ID')) : ''}" placeholder="Ketik jumlah uang" style="font-size:18px;font-weight:700"></label>
+      <label class="f" style="font-size:14px;font-weight:700;color:var(--ink)">Uang diterima<input class="inp" id="paid" data-i="paid" inputmode="numeric" value="${U.pay.paid ? esc(num(U.pay.paid).toLocaleString('id-ID')) : ''}" placeholder="Uang pas ${esc(rp(c.total))}" style="font-size:18px;font-weight:700"></label><span class="mut" style="margin-top:-6px">Kosongkan kalau uangnya pas. Isi kalau perlu hitung kembalian.</span>
       <div class="chips"><button class="chip" data-a="paid" data-v="${c.total}">Uang pas</button>${sugg.map(v => `<button class="chip" data-a="paid" data-v="${v}">${v.toLocaleString('id-ID')}</button>`).join('')}</div>
-      <div class="row sb" style="background:var(--a2);border-radius:14px;padding:12px 16px"><b style="color:var(--at)">Kembalian</b><b id="change" style="font-size:22px">${c.paid >= c.total ? rp(c.change) : '—'}</b></div>` : ''}
+      <div class="row sb" style="background:var(--a2);border-radius:14px;padding:12px 16px"><b style="color:var(--at)">Kembalian</b><b id="change" style="font-size:22px">${c.paid >= c.total ? rp(c.change) : 'Uang kurang'}</b></div>` : ''}
     ${m === 'kasbon' ? `
       <label class="f">Pelanggan yang berutang<select class="inp" data-i="cust"><option value="">Pilih pelanggan…</option>${S.customers.map(cu => `<option value="${cu.id}" ${U.pay.cust === cu.id ? 'selected' : ''}>${esc(cu.name)} · kasbon ${rp(balance(cu))}</option>`).join('')}</select></label>
       <button class="btn n s" data-a="newcust" data-from="bayar" style="width:100%">${ic('plus', 18)}Pelanggan baru</button>` : ''}
     ${m === 'qris' || m === 'transfer' ? `<div class="card" style="background:var(--b2);border:0;font-size:13px">Pastikan uang ${m === 'qris' ? 'QRIS' : 'transfer'} sebesar <b>${rp(c.total)}</b> sudah masuk sebelum menyelesaikan.</div>` : ''}
   </div>
-  <div class="foot"><button class="btn" id="finish" data-a="finish" ${c.ok ? '' : 'disabled'}>${m === 'kasbon' ? 'Simpan sebagai kasbon' : 'Selesaikan pembayaran'}</button></div>`;
+  <div class="foot"><button class="btn" id="finish" data-a="finish" style="height:60px;font-size:18px">${m === 'kasbon' ? 'Simpan sebagai kasbon' : 'Bayar ' + rp(c.total)}</button></div>`;
 };
 function updatePay() {
   const c = payCalc();
-  const ch = $('#change'); if (ch) ch.textContent = c.paid >= c.total ? rp(c.change) : '—';
-  const f = $('#finish'); if (f) f.disabled = !c.ok;
+  const ch = $('#change'); if (ch) ch.textContent = c.paid >= c.total ? rp(c.change) : 'Uang kurang';
 }
 async function finishPay() {
+  if (U.busy) return;
   const items = cartItems(); if (!items.length) return;
-  const c = payCalc(); if (!c.ok) { toast(U.pay.method === 'kasbon' ? 'Pilih pelanggan dulu' : 'Uang diterima kurang'); return; }
+  const c = payCalc(); if (!c.ok) { toast(U.pay.method === 'kasbon' ? 'Pilih pelanggan dulu' : 'Uang diterima kurang dari total'); return; }
+  U.busy = true; document.querySelectorAll('[data-a=finish]').forEach(b => b.classList.add('busy'));
+  try { await doFinish(c, items); } finally { U.busy = false; }
+}
+async function doFinish(c, items) {
   const m = U.pay.method;
   S.settings.counter = (S.settings.counter || 0) + 1;
   const cust = m === 'kasbon' ? S.customers.find(x => x.id === U.pay.cust) : null;
@@ -1191,15 +1227,16 @@ const A = {
   qty: el => {
     const c = U.cart.find(x => x.pid === el.dataset.id); if (!c) return;
     c.qty += +el.dataset.d; if (c.qty <= 0) U.cart = U.cart.filter(x => x !== c);
-    render();
+    if (U.view === 'kasir') refreshKasir(); else render();
   },
+  clearcart: () => ask('Kosongkan keranjang?', 'Semua barang di keranjang akan dihapus.', 'Kosongkan', () => { U.cart = []; U.pay.discount = 0; refreshKasir(); }, true),
   discount: () => openSheet(`<h3>Diskon</h3><label class="f">Potongan harga (Rp)<input class="inp" id="dsc" inputmode="numeric" value="${U.pay.discount || ''}" placeholder="contoh 2000"></label><div class="g2c"><button class="btn n" data-a="sh-rm">Hapus diskon</button><button class="btn" data-a="sh-ok">Terapkan</button></div>`, {
     ok: () => { U.pay.discount = num($('#dsc').value); closeSheet(); render(); }, rm: () => { U.pay.discount = 0; closeSheet(); render(); }
   }),
   method: el => { U.pay.method = el.dataset.m; render(); },
   paid: el => { U.pay.paid = el.dataset.v; const i = $('#paid'); if (i) i.value = num(el.dataset.v).toLocaleString('id-ID'); updatePay(); },
   newcust: el => custSheet(el.dataset.from),
-  finish: () => finishPay(),
+  finish: () => { if (U.view === 'kasir') U.pay.method = 'tunai'; finishPay(); },
   print: () => { if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; } try { window.print(); } catch (e) { toast('Cetak tidak tersedia di sini'); } },
   trx: el => trxSheet(el.dataset.id),
   pfilter: el => { U.pf = el.dataset.f; U.pq = ''; go('produk'); },

@@ -1,6 +1,6 @@
 // Service worker Kasir Warung: menyimpan aplikasi di HP supaya bisa dibuka tanpa internet.
 // Naikkan nomor versi setiap kali index.html diubah agar HP mengambil versi baru.
-const CACHE = 'kasir-warung-v1';
+const CACHE = 'kasir-warung-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
