@@ -37,7 +37,7 @@ File-nya ada di folder `kasir-warung/` pada repository `syahrullutfibinrais-clou
 5. Salin URL yang berakhiran `/exec`.
 6. Di aplikasi, buka **Akun → Google Spreadsheet**. Tempel URL tadi, isi kunci rahasia yang sama, lalu ketuk **Sinkron sekarang**.
 
-Sheet yang dibuat otomatis: **Produk, Transaksi, DetailTransaksi, Pelanggan, StokMasuk, StokOpname**. Foto produk masuk ke folder Google Drive *Foto Produk Kasir Warung*; linknya tersimpan di kolom `foto_url`.
+Sheet yang dibuat otomatis: **Produk, Transaksi, DetailTransaksi, Pelanggan, StokMasuk, StokOpname, TutupKasir**. Foto produk masuk ke folder Google Drive *Foto Produk Kasir Warung*; linknya tersimpan di kolom `foto_url`.
 
 **Isi produk dari laptop:** isi sheet *Produk* (kolom `nama`, `kategori`, `barcode`, `harga_modal`, `harga_jual`, `stok`, `stok_min`; kolom `id` boleh kosong), lalu di aplikasi ketuk **Ambil produk**.
 
@@ -74,6 +74,8 @@ Kalau nanti `index.html` diubah, cukup upload ulang ke GitHub. APK otomatis mema
 - Kasbon pelanggan: catat utang/bayar dan kirim pengingat WA
 - Laporan harian, 7 hari, dan bulanan: omzet, laba kotor, grafik, produk terlaris, ekspor CSV
 - Riwayat transaksi dan pembatalan (stok dikembalikan)
+- Satuan jual: satu barang bisa dijual per satuan dasar (batang, sachet, ¼ kg) dan satuan lain (bungkus, renteng, dus, kg) dengan harga sendiri; stok dihitung otomatis dalam satuan dasar
+- Kas & tutup kasir: buka kasir dengan modal awal, catat uang keluar/masuk laci, saat tutup aplikasi menghitung uang yang seharusnya ada dan menampilkan selisihnya
 - Ada tambahan setelah bayar? Tombol "Ubah transaksi" di struk (transaksi terakhir, maks. 10 menit) membuka lagi barangnya, tambah barang lalu bayar ulang jadi satu struk
 - Cek stok (stok opname): hitung barang di rak, selisih dihitung otomatis, stok disesuaikan, pengingat tiap 30 hari
 - Rahasia modal: kasir (login PIN) tidak bisa melihat harga modal dan laba

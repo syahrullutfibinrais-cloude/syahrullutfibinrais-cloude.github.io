@@ -16,12 +16,13 @@ const KUNCI_RAHASIA = 'ganti-dengan-kunci-anda';
 const FOLDER_FOTO = 'Foto Produk Kasir Warung';
 
 const KOLOM = {
-  Produk: ['id', 'nama', 'kategori', 'barcode', 'harga_modal', 'harga_jual', 'stok', 'stok_min', 'disembunyikan', 'foto_url', 'diubah'],
+  Produk: ['id', 'nama', 'kategori', 'barcode', 'harga_modal', 'harga_jual', 'stok', 'stok_min', 'disembunyikan', 'foto_url', 'diubah', 'satuan', 'satuan_lain'],
   Transaksi: ['id', 'no', 'waktu', 'kasir', 'metode', 'pelanggan', 'subtotal', 'diskon', 'total', 'dibayar', 'kembalian', 'status', 'alasan_batal'],
-  DetailTransaksi: ['trx_id', 'no', 'waktu', 'produk_id', 'nama', 'qty', 'harga', 'modal', 'subtotal'],
+  DetailTransaksi: ['trx_id', 'no', 'waktu', 'produk_id', 'nama', 'qty', 'harga', 'modal', 'subtotal', 'satuan', 'isi'],
   Pelanggan: ['id', 'nama', 'hp', 'sisa_kasbon', 'diubah'],
   StokMasuk: ['id', 'waktu', 'pemasok', 'oleh', 'produk_id', 'nama', 'qty', 'harga_modal', 'subtotal'],
-  StokOpname: ['id', 'waktu', 'oleh', 'produk_id', 'nama', 'stok_tercatat', 'stok_di_rak', 'selisih', 'nilai_selisih']
+  StokOpname: ['id', 'waktu', 'oleh', 'produk_id', 'nama', 'stok_tercatat', 'stok_di_rak', 'selisih', 'nilai_selisih'],
+  TutupKasir: ['id', 'dibuka', 'dibuka_oleh', 'modal_awal', 'ditutup', 'ditutup_oleh', 'penjualan_tunai', 'bayar_kasbon_tunai', 'uang_masuk', 'uang_keluar', 'seharusnya', 'uang_di_laci', 'selisih', 'qris', 'transfer', 'kasbon_baru', 'jumlah_transaksi', 'catatan']
 };
 
 function sheet_(name) {
@@ -32,6 +33,9 @@ function sheet_(name) {
     sh.appendRow(KOLOM[name]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, KOLOM[name].length).setFontWeight('bold');
+  } else if (sh.getLastColumn() < KOLOM[name].length) {
+    // versi baru menambah kolom: lengkapi judul kolom di baris pertama
+    sh.getRange(1, 1, 1, KOLOM[name].length).setValues([KOLOM[name]]).setFontWeight('bold');
   }
   return sh;
 }
@@ -68,12 +72,12 @@ function doPost(e) {
     if (d.key !== KUNCI_RAHASIA) return json_({ ok: false, error: 'Kunci rahasia salah' });
 
     if (d.action === 'sync') {
-      upsert_('Produk', (d.products || []).map(p => [p.id, p.name, p.cat, p.barcode || '', p.cost || 0, p.price || 0, p.stock || 0, p.min || 0, p.hidden ? 'ya' : 'tidak', p.imgUrl || '', tgl_(p.updatedAt || Date.now())]));
+      upsert_('Produk', (d.products || []).map(p => [p.id, p.name, p.cat, p.barcode || '', p.cost || 0, p.price || 0, p.stock || 0, p.min || 0, p.hidden ? 'ya' : 'tidak', p.imgUrl || '', tgl_(p.updatedAt || Date.now()), p.unit || 'pcs', (p.units || []).map(u => u.name + '=' + u.mult + '@' + (u.price || 0)).join('; ')]));
 
       const trx = d.trx || [];
       const known = ids_(sheet_('Transaksi'));
       const detail = [];
-      trx.forEach(t => { if (known.indexOf(String(t.id)) < 0) t.items.forEach(i => detail.push([t.id, t.no, tgl_(t.time), i.pid || '', i.name, i.qty, i.price, i.cost || 0, i.qty * i.price])); });
+      trx.forEach(t => { if (known.indexOf(String(t.id)) < 0) t.items.forEach(i => detail.push([t.id, t.no, tgl_(t.time), i.pid || '', i.name, i.qty, i.price, i.cost || 0, i.qty * i.price, i.unit || '', i.mult || 1])); });
       upsert_('Transaksi', trx.map(t => [t.id, t.no, tgl_(t.time), t.cashier, t.method, t.custName || '', t.subtotal, t.discount || 0, t.total, t.paid || 0, t.change || 0, t.void ? 'batal' : 'ok', t.voidReason || '']));
       append_('DetailTransaksi', detail);
 
@@ -86,6 +90,8 @@ function doPost(e) {
       const op = [];
       (d.opnames || []).forEach(o => o.items.forEach(i => op.push([o.id, tgl_(o.time), o.by || '', i.pid, i.name, i.system, i.physical, i.diff, i.diff * (i.cost || 0)])));
       append_('StokOpname', op);
+
+      upsert_('TutupKasir', (d.shifts || []).map(x => { const c = x.calc || {}; return [x.id, tgl_(x.openAt), x.openBy || '', x.openCash || 0, x.closeAt ? tgl_(x.closeAt) : '(masih buka)', x.closeBy || '', c.tunai || 0, c.kasbonPaid || 0, c.cin || 0, c.cout || 0, c.expected || 0, x.closeAt ? x.counted : '', x.closeAt ? x.diff : '', c.qris || 0, c.transfer || 0, c.kasbon || 0, c.count || 0, x.note || '']; }));
       return json_({ ok: true });
     }
 

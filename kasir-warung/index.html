@@ -239,6 +239,8 @@ async function addDemo() {
     if (ex) { if (!ex.price) { Object.assign(ex, d); n++; } }
     else { S.products.push({ ...blankProduct(), ...d, id: uid(), name, createdAt: Date.now() }); n++; }
   });
+  const DU = { 'Kopi bubuk sachet': ['sachet', [{ id: 'renteng', name: 'renteng', mult: 10, price: 18000 }]], 'Air mineral 600 ml': ['botol', [{ id: 'dus', name: 'dus', mult: 24, price: 60000 }]], 'Telur ayam ¼ kg': ['¼ kg', [{ id: 'kg', name: '1 kg', mult: 4, price: 29000 }]], 'Mi instan goreng': ['bungkus', [{ id: 'dus', name: 'dus', mult: 40, price: 125000 }]] };
+  S.products.forEach(p => { if (p.demo && DU[p.name] && !hasUnits(p)) { p.unit = DU[p.name][0]; p.units = DU[p.name][1]; } });
   if (!S.customers.some(c => c.name === 'Pak Joko (contoh)')) S.customers.push({ id: uid(), name: 'Pak Joko (contoh)', phone: '', ledger: [], demo: true, dirty: false });
   await save('products', 'customers');
   return n;
@@ -331,8 +333,8 @@ const DB = {
 };
 
 // ===== Data aplikasi =====
-const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins', 'opnames', 'ai'];
-const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [], opnames: [], ai: {} };
+const KEYS = ['products', 'trx', 'customers', 'users', 'settings', 'stockins', 'opnames', 'ai', 'shifts'];
+const S = { products: [], trx: [], customers: [], users: [], settings: {}, stockins: [], opnames: [], ai: {}, shifts: [] };
 const DEF_SET = { storeName: 'Warung Saya', address: '', phone: '', note: 'Terima kasih, sampai jumpa lagi!', counter: 0, setupDone: false, sheetUrl: '', sheetKey: '', ghRepo: '', ghToken: '', ghBranch: 'main', ghAuto: false, lastSync: 0, lastGh: 0, syncErr: '', printer: 'browser', paper: '58', btName: '', lastOpname: 0, aiOn: true, aiSmart: true };
 const save = (...ks) => Promise.all(ks.map(k => DB.set(k, S[k])));
 
@@ -381,9 +383,19 @@ const isTrxLedger = (l, t) => l.type === 'utang' && (l.refId ? l.refId === t.id 
 const balance = c => (c.ledger || []).reduce((s, l) => s + (l.type === 'utang' ? l.amount : -l.amount), 0);
 const validTrx = () => S.trx.filter(t => !t.void);
 const trxProfit = t => t.items.reduce((s, i) => s + (i.price - (i.cost || 0)) * i.qty, 0) - (t.discount || 0);
-const pendingCount = () => S.trx.filter(t => !t.synced).length + S.products.filter(p => p.dirty).length + S.customers.filter(c => c.dirty).length + S.stockins.filter(s => !s.synced).length + S.opnames.filter(s => !s.synced).length;
-const cartItems = () => U.cart.map(c => ({ ...c, p: prod(c.pid) })).filter(c => c.p);
-const cartTotal = () => cartItems().reduce((s, c) => s + c.p.price * c.qty, 0);
+const pendingCount = () => S.trx.filter(t => !t.synced).length + S.products.filter(p => p.dirty).length + S.customers.filter(c => c.dirty).length + S.stockins.filter(s => !s.synced).length + S.opnames.filter(s => !s.synced).length + S.shifts.filter(s => !s.synced).length;
+// Satuan: stok selalu dihitung dalam satuan dasar (terkecil); satuan lain = isi x satuan dasar
+const baseUnit = p => ({ id: '', name: p.unit || 'pcs', mult: 1, price: p.price || 0 });
+const hasUnits = p => (p.units || []).some(u => u && u.name && u.mult > 0);
+const unitsOf = p => [baseUnit(p), ...(p.units || []).filter(u => u && u.name && u.mult > 0).map(u => ({ id: u.id, name: u.name, mult: u.mult, price: u.price || Math.round((p.price || 0) * u.mult) }))];
+const unitOf = (p, id) => unitsOf(p).find(u => u.id === (id || '')) || baseUnit(p);
+const lineKey = c => c.pid + '|' + (c.uid || '');
+const imult = i => i.mult || 1;
+const cartItems = () => U.cart.map(c => {
+  const p = prod(c.pid); if (!p) return null; const u = unitOf(p, c.uid);
+  return { ...c, p, u, price: u.price, mult: u.mult, key: lineKey(c), label: p.name + (hasUnits(p) ? ' (' + u.name + ')' : '') };
+}).filter(Boolean);
+const cartTotal = () => cartItems().reduce((s, c) => s + c.price * c.qty, 0);
 const cartQty = () => U.cart.reduce((s, c) => s + c.qty, 0);
 function thumb(p, cls = 'th') {
   if (p.img) return `<img class="${cls}" src="${esc(p.img)}" alt="">`;
@@ -543,6 +555,7 @@ VIEWS.home = () => {
     <div class="g3c" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
       ${qa('stok', 'down', 'Stok masuk')}${qa('kasbon', 'people', 'Kasbon')}${qa('riwayat', 'list', 'Riwayat')}${qa('opname', 'check', 'Cek stok')}
     </div>
+    ${kasCard()}
     ${isOwner() && S.products.some(sellable) && Date.now() - (S.settings.lastOpname || S.settings.firstUse || Date.now()) > 30 * 864e5 ? `<button class="warn" data-a="go" data-v="opname">${ic('check')}<span class="col" style="flex:1"><b>Sudah lebih dari 30 hari belum cek stok</b><span style="color:var(--at);font-size:12px">Hitung barang di rak supaya stok tetap cocok</span></span>${ic('next', 18)}</button>` : ''}
     ${noPrice && isOwner() ? `<button class="warn" data-a="pfilter" data-f="tanpaharga">${ic('alert')}<span class="col" style="flex:1"><b>${noPrice} barang belum ada harga</b><span style="color:var(--at);font-size:12px">Ketuk untuk merapikan daftar barang</span></span>${ic('next', 18)}</button>` : ''}
     <section class="card" style="padding-bottom:4px">
@@ -584,9 +597,9 @@ function gridHTML() {
   if (!S.products.some(sellable)) return `<div class="card empty" style="display:flex;flex-direction:column;gap:12px;align-items:center"><b style="font-size:16px;color:var(--ink)">Belum ada barang yang siap dijual</b><span>Isi harga barang di menu Produk, atau coba dulu dengan contoh barang supaya bisa melihat cara kerjanya.</span><button class="btn" data-a="demo" style="max-width:320px">Coba dengan contoh barang</button><button class="btn n s" data-a="pfilter" data-f="tanpaharga" style="max-width:320px;width:100%">Isi harga barang sendiri</button></div>`;
   if (!list.length) return `<div class="card empty">Barang tidak ditemukan.<div style="margin-top:12px"><button class="btn s o" data-a="quickadd" style="margin:0 auto">${ic('plus', 18)}Tambah cepat "${esc(U.q)}"</button></div></div>`;
   return `<div class="pgrid">${list.map(p => {
-    const inC = U.cart.find(c => c.pid === p.id);
+    const inQ = U.cart.filter(c => c.pid === p.id).reduce((s, c) => s + c.qty, 0); const inC = inQ ? { qty: inQ } : null;
     const ph = p.img ? `<img class="ph" src="${esc(p.img)}" alt="">` : `<span class="ph" style="background:${catColor(p.cat)[0]};color:${catColor(p.cat)[1]}">${esc(initials(p.name))}</span>`;
-    return `<button class="pc ${inC ? 'in' : ''}" data-a="add" data-id="${p.id}" aria-label="Tambah ${esc(p.name)}">${ph}<span class="nm">${esc(p.name)}</span><span class="pr">${rp(p.price)}</span><span class="stk" style="${p.stock <= (p.min || 0) ? 'color:var(--r)' : ''}">Stok ${p.stock}</span>${inC ? `<span class="qt">${inC.qty}</span>` : ''}</button>`;
+    return `<button class="pc ${inC ? 'in' : ''}" data-a="add" data-id="${p.id}" aria-label="Tambah ${esc(p.name)}">${ph}<span class="nm">${esc(p.name)}</span><span class="pr">${rp(p.price)}</span><span class="stk" style="${p.stock <= (p.min || 0) ? 'color:var(--r)' : ''}">Stok ${p.stock}${hasUnits(p) ? ' ' + esc(p.unit || 'pcs') + ' · ' + (p.units.length + 1) + ' satuan' : ''}</span>${inC ? `<span class="qt">${inC.qty}</span>` : ''}</button>`;
   }).join('')}</div>`;
 }
 // Di HP, rincian belanja (split) menggantikan bar keranjang; tombol Bayar ada di rincian.
@@ -597,8 +610,9 @@ function cartPanel() {
   const ro = U.reopen ? `<div style="background:var(--a2);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap"><b style="flex:1;min-width:120px">Mengubah transaksi ${esc(U.reopen.no)}. Tambah barang lalu Bayar.</b><button class="link" data-a="undoreopen" style="padding:0;min-height:30px;font-size:12px;color:var(--r)">Batal ubah</button></div>` : '';
   return `${ro}<div class="kh row sb"><span class="col"><b style="font-size:16px">Rincian · ${cartQty()} item</b><span class="mut">${esc(U.user.name)} · ${esc(fdate(Date.now()))}</span></span>${items.length ? `<button class="ib" data-a="clearcart" aria-label="Kosongkan keranjang" style="color:var(--r);width:40px;height:40px">${ic('trash', 18)}</button>` : ''}</div>
   <div class="ki">${items.length ? items.map(it => `<div class="ci">
-      <span class="cn"><b>${esc(it.p.name)}</b><span class="row sb" style="gap:6px"><span class="mut">${rp(it.p.price)}</span><b class="amt" style="font-size:14px">${rp(it.p.price * it.qty)}</b></span></span>
-      <span class="cq"><span class="qs"><button data-a="qty" data-id="${it.pid}" data-d="-1" aria-label="Kurangi ${esc(it.p.name)}">−</button><input class="qin" data-i="cqty" data-id="${it.pid}" inputmode="numeric" value="${it.qty}" aria-label="Jumlah ${esc(it.p.name)}"><button data-a="qty" data-id="${it.pid}" data-d="1" aria-label="Tambah ${esc(it.p.name)}">+</button></span></span></div>`).join('') : '<div class="empty">Ketuk produk untuk memasukkan ke rincian belanja.</div>'}</div>
+      <span class="cn"><b>${esc(it.p.name)}</b><span class="row sb" style="gap:6px"><span class="mut">${rp(it.price)}${hasUnits(it.p) ? '/' + esc(it.u.name) : ''}</span><b class="amt" style="font-size:14px">${rp(it.price * it.qty)}</b></span></span>
+      ${hasUnits(it.p) ? `<select class="inp" data-i="cunit" data-id="${esc(it.key)}" aria-label="Satuan ${esc(it.p.name)}" style="height:38px;font-size:14px;padding:0 8px">${unitsOf(it.p).map(u => `<option value="${esc(u.id)}" ${u.id === (it.uid || '') ? 'selected' : ''}>${esc(u.name)}${u.mult > 1 ? ' (x' + u.mult + ')' : ''}</option>`).join('')}</select>` : ''}
+      <span class="cq"><span class="qs"><button data-a="qty" data-id="${esc(it.key)}" data-d="-1" aria-label="Kurangi ${esc(it.p.name)}">−</button><input class="qin" data-i="cqty" data-id="${esc(it.key)}" inputmode="numeric" value="${it.qty}" aria-label="Jumlah ${esc(it.p.name)}"><button data-a="qty" data-id="${esc(it.key)}" data-d="1" aria-label="Tambah ${esc(it.p.name)}">+</button></span></span></div>`).join('') : '<div class="empty">Ketuk produk untuk memasukkan ke rincian belanja.</div>'}</div>
   <div class="kt">
     <div class="row sb sub"><span class="mut" style="font-size:14px">Subtotal</span><b>${rp(sub)}</b></div>
     <div class="row sb"><span class="mut" style="font-size:13px">Diskon</span><button class="link" data-a="discount" style="padding:0;min-height:30px;font-size:12px">${disc ? '−' + rp(disc) : '+ Tambah'}</button></div>
@@ -610,11 +624,17 @@ function cartPanel() {
   </div>`;
 }
 function refreshKasir() { document.body.classList.toggle('split', U.view === 'kasir' && U.cart.length > 0); const g = $('#grid'); if (g) g.innerHTML = gridHTML(); const b = $('#cbar'); if (b) b.innerHTML = cartBar(); const k = $('#cpanel'); if (k) k.innerHTML = cartPanel(); }
-function addToCart(id, n = 1) {
+function addToCart(id, n = 1, uidU = '') {
   const p = prod(id); if (!p) return;
-  const c = U.cart.find(x => x.pid === id);
-  if (c) c.qty += n; else U.cart.push({ pid: id, qty: n });
-  if (p.stock - (c ? c.qty : n) < 0) toast('Stok ' + p.name + ' tercatat habis, tetap ditambahkan');
+  const c = U.cart.find(x => x.pid === id && (x.uid || '') === (uidU || ''));
+  if (c) c.qty += n; else U.cart.push({ pid: id, uid: uidU || '', qty: n });
+  const used = U.cart.filter(x => x.pid === id).reduce((s, x) => s + x.qty * unitOf(p, x.uid).mult, 0);
+  if (p.stock - used < 0) toast('Stok ' + p.name + ' tercatat habis, tetap ditambahkan');
+}
+function unitSheet(p, after) {
+  openSheet(`<h3>${esc(p.name)}</h3><p class="mut" style="margin:0">Pilih satuan yang dibeli</p>
+    <div style="display:flex;flex-direction:column;gap:10px">${unitsOf(p).map(u => `<button class="btn n" data-a="sh-u${u.id || 'base'}" style="height:60px;justify-content:space-between;font-size:17px"><span>${esc(u.name)}${u.mult > 1 ? ` <span class="mut" style="font-weight:600">isi ${u.mult} ${esc(p.unit || 'pcs')}</span>` : ''}</span><b style="color:var(--gt)">${rp(u.price)}</b></button>`).join('')}</div>`,
+    Object.fromEntries(unitsOf(p).map(u => ['u' + (u.id || 'base'), () => { closeSheet(); addToCart(p.id, 1, u.id); after(); }])));
 }
 
 // ===== Pembayaran =====
@@ -635,8 +655,8 @@ VIEWS.bayar = () => {
   return `${top('Pembayaran', esc(cartQty() + ' item'), 'kasir')}
   <div class="main nonav">
     <section class="card" style="padding:4px 16px" aria-label="Keranjang">
-      ${items.map(it => `<div class="li">${thumb(it.p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(it.p.name)}</b><span class="mut">${rp(it.p.price)} × ${it.qty} = ${rp(it.p.price * it.qty)}</span></span>
-        <span class="step"><button data-a="qty" data-id="${it.pid}" data-d="-1" aria-label="Kurangi">−</button><span>${it.qty}</span><button data-a="qty" data-id="${it.pid}" data-d="1" aria-label="Tambah" style="color:var(--g)">+</button></span></div>`).join('')}
+      ${items.map(it => `<div class="li">${thumb(it.p)}<span class="col" style="flex:1"><b style="font-size:14px"> ${esc(it.label)}</b><span class="mut">${rp(it.price)} × ${it.qty} = ${rp(it.price * it.qty)}</span></span>
+        <span class="step"><button data-a="qty" data-id="${esc(it.key)}" data-d="-1" aria-label="Kurangi">−</button><span>${it.qty}</span><button data-a="qty" data-id="${esc(it.key)}" data-d="1" aria-label="Tambah" style="color:var(--g)">+</button></span></div>`).join('')}
     </section>
     <section class="card col" style="gap:6px">
       <div class="row sb"><span class="mut" style="font-size:14px">Subtotal</span><b>${rp(c.sub)}</b></div>
@@ -673,11 +693,11 @@ async function doFinish(c, items) {
   const cust = m === 'kasbon' ? S.customers.find(x => x.id === U.pay.cust) : null;
   const t = {
     id: uid(), no: '#' + pad(S.settings.counter, 4), time: Date.now(),
-    items: items.map(it => ({ pid: it.pid, name: it.p.name, qty: it.qty, price: it.p.price, cost: it.p.cost || 0 })),
+    items: items.map(it => ({ pid: it.pid, uid: it.uid || '', unit: it.u.name, mult: it.mult, name: it.label, qty: it.qty, price: it.price, cost: Math.round((it.p.cost || 0) * it.mult) })),
     subtotal: c.sub, discount: c.disc, total: c.total, method: m, paid: c.paid, change: c.change,
     cust: cust ? cust.id : '', custName: cust ? cust.name : '', cashier: U.user.name, void: false, synced: false, replaces: U.reopen ? U.reopen.no : ''
   };
-  items.forEach(it => { it.p.stock -= it.qty; it.p.dirty = true; it.p.updatedAt = Date.now(); });
+  items.forEach(it => { it.p.stock -= it.qty * it.mult; it.p.dirty = true; it.p.updatedAt = Date.now(); });
   if (cust) { cust.ledger = cust.ledger || []; cust.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no, refId: t.id }); cust.dirty = true; }
   S.trx.unshift(t);
   U.last = t; U.lastFrom = 'kasir'; U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
@@ -742,9 +762,9 @@ function canReopen(t) {
 async function reopenTrx(id) {
   const t = S.trx.find(x => x.id === id); if (!canReopen(t)) { toast('Transaksi ini sudah tidak bisa diubah. Buat transaksi baru untuk tambahannya.'); return; }
   t.void = true; t.voidReason = 'Diubah: ada tambahan'; t.synced = false;
-  t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty; p.dirty = true; } });
+  t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty * imult(i); p.dirty = true; } });
   if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => !isTrxLedger(l, t)); c.dirty = true; } }
-  U.cart = t.items.filter(i => prod(i.pid)).map(i => ({ pid: i.pid, qty: i.qty }));
+  U.cart = t.items.filter(i => prod(i.pid)).map(i => ({ pid: i.pid, uid: i.uid || '', qty: i.qty }));
   U.pay = { method: t.method, paid: '', discount: t.discount || 0, cust: t.cust || '' };
   U.reopen = { id: t.id, no: t.no };
   await save('trx', 'products', 'customers');
@@ -756,12 +776,19 @@ async function undoReopen() {
   const t = S.trx.find(x => x.id === U.reopen.id);
   if (t) {
     t.void = false; t.voidReason = ''; t.synced = false;
-    t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock -= i.qty; p.dirty = true; } });
+    t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock -= i.qty * imult(i); p.dirty = true; } });
     if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = c.ledger || []; if (!c.ledger.some(l => isTrxLedger(l, t))) c.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no, refId: t.id }); c.dirty = true; } }
   }
   U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
   await save('trx', 'products', 'customers');
   toast('Perubahan dibatalkan, transaksi lama dipakai lagi'); render();
+}
+
+function kasCard() {
+  const s = openShift();
+  if (!s) return `<button class="card row" data-a="go" data-v="kas" style="cursor:pointer;color:var(--ink);text-align:left"><span class="th ba">${ic('lock', 20)}</span><span class="col" style="flex:1"><b style="font-size:14px">Kasir belum dibuka</b><span class="mut">Ketuk untuk isi modal awal di laci</span></span>${ic('next', 18)}</button>`;
+  const c = shiftCalc(s);
+  return `<button class="card row" data-a="go" data-v="kas" style="cursor:pointer;color:var(--ink);text-align:left"><span class="th bg">${ic('check', 20)}</span><span class="col" style="flex:1"><b style="font-size:14px">Kasir dibuka ${ftime(s.openAt)} · seharusnya di laci ${rp(c.expected)}</b><span class="mut">Ketuk untuk uang keluar/masuk atau tutup kasir</span></span>${ic('next', 18)}</button>`;
 }
 // ===== Produk & stok =====
 const PF = { semua: 'Semua', menipis: 'Menipis', habis: 'Habis', tanpaharga: 'Tanpa harga', sembunyi: 'Disembunyikan' };
@@ -791,7 +818,7 @@ function plistHTML() {
   return list.map(p => `<div class="li">
     <button data-a="editp" data-id="${p.id}" class="row" style="flex:1;border:0;background:none;text-align:left;padding:0;cursor:pointer;color:inherit">${thumb(p)}
       <span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">${esc(p.cat)}${p.cost && isOwner() ? ' · modal ' + rp(p.cost) : ''}</span></span>
-      <span class="col" style="align-items:flex-end;gap:4px">${p.price ? `<span class="amt" style="font-size:14px">${rp(p.price)}</span>${p.hidden ? '<span class="badge bb">Disembunyikan</span>' : stockBadge(p)}` : '<span class="badge ba">Isi harga</span>'}</span>
+      <span class="col" style="align-items:flex-end;gap:4px">${p.price ? `<span class="amt" style="font-size:14px">${rp(p.price)}${hasUnits(p) ? `<span class="mut" style="font-weight:600">/${esc(p.unit || 'pcs')}</span>` : ''}</span>${p.hidden ? '<span class="badge bb">Disembunyikan</span>' : stockBadge(p)}` : '<span class="badge ba">Isi harga</span>'}</span>
     </button>
     ${showSw ? `<button class="sw" role="switch" aria-checked="${!p.hidden}" aria-label="Jual ${esc(p.name)}" data-a="togglehide" data-id="${p.id}"></button>` : ''}
   </div>`).join('');
@@ -811,12 +838,27 @@ VIEWS.pform = () => {
     </div>
     ${isOwner() ? `<div class="g2c">${fld('cost', 'Harga modal', 'Rp0')}${fld('price', 'Harga jual', 'Rp0', 'numeric', 'style="border:2px solid var(--g);font-weight:700"')}</div>
     <div id="profit">${profitLine()}</div>` : fld('price', 'Harga jual', 'Rp0', 'numeric', 'style="border:2px solid var(--g);font-weight:700"')}
-    <div class="g2c">${fld('stock', 'Stok sekarang', '0')}${fld('min', 'Ingatkan jika sisa', '5')}</div>
+    <section class="card col" style="gap:10px"><h2>Satuan jual</h2>
+      <span class="mut">Stok dan harga jual di atas dihitung per <b>satuan dasar</b> (yang terkecil). Tambah satuan lain kalau barang juga dijual per bungkus, renteng, dus, atau kg.</span>
+      ${fld('unit', 'Satuan dasar (terkecil)', 'contoh: pcs, batang, sachet, ¼ kg', 'text')}
+      <div id="ulist" style="display:flex;flex-direction:column;gap:10px">${ulistHTML()}</div>
+      <button type="button" class="btn s n" data-a="unadd" style="width:100%">${ic('plus', 18)}Tambah satuan lain</button>
+    </section>
+    <div class="g2c">${fld('stock', 'Stok sekarang (satuan dasar)', '0')}${fld('min', 'Ingatkan jika sisa', '5')}</div>
     <div class="card row sb"><span class="col"><b style="font-size:14px">Tampil di layar kasir</b><span class="mut">Matikan untuk barang yang tidak dijual</span></span><button type="button" class="sw" role="switch" aria-checked="${!p.hidden}" aria-label="Tampil di kasir" data-a="pfhide"></button></div>
     ${p.id && isOwner() ? `<button type="button" class="btn d" data-a="delp">${ic('trash', 20)}Hapus produk</button>` : ''}
   </form>
   <div class="foot"><button class="btn" data-a="savep">Simpan produk</button></div>`;
 };
+function ulistHTML() {
+  const p = U.edit; const us = p.units || [];
+  if (!us.length) return '';
+  return us.map((u, k) => `<div class="card col" style="gap:8px;padding:10px 12px;background:var(--bg)">
+    <div class="row sb"><b style="font-size:13px">Satuan ${k + 2}</b><button type="button" class="link" data-a="unrm" data-k="${k}" style="padding:0;min-height:30px;color:var(--r)">Hapus</button></div>
+    <div class="g3c" style="gap:8px"><label class="f" style="font-size:12px">Nama<input class="inp" data-i="un:${k}:name" value="${esc(u.name || '')}" placeholder="bungkus"></label>
+    <label class="f" style="font-size:12px">Isi (${esc(p.unit || 'pcs')})<input class="inp" data-i="un:${k}:mult" inputmode="numeric" value="${u.mult || ''}" placeholder="16"></label>
+    <label class="f" style="font-size:12px">Harga jual<input class="inp" data-i="un:${k}:price" inputmode="numeric" value="${u.price ? u.price.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label></div></div>`).join('');
+}
 function photoBox() {
   const p = U.edit;
   const pic = p.img ? `<span style="position:relative;flex-shrink:0"><img src="${esc(p.img)}" alt="Foto produk" style="width:88px;height:88px;border-radius:12px;object-fit:cover;display:block"><span class="badge bg" style="position:absolute;right:-6px;bottom:-6px;border:2px solid var(--card)">${kb(p.img)} KB</span></span>`
@@ -851,6 +893,8 @@ async function saveProduct() {
   const p = U.edit;
   p.name = (p.name || '').trim();
   if (!p.name) { toast('Nama produk wajib diisi'); return; }
+  p.unit = (p.unit || '').trim() || 'pcs';
+  p.units = (p.units || []).map(u => ({ id: u.id || uid(), name: String(u.name || '').trim(), mult: num(u.mult), price: num(u.price) })).filter(u => u.name && u.mult > 1);
   if (p.barcode && S.products.some(x => x.barcode === p.barcode && x.id !== p.id)) { toast('Barcode sudah dipakai produk lain'); return; }
   p.dirty = true; p.updatedAt = Date.now();
   if (!p.id) { p.id = uid(); p.createdAt = Date.now(); S.products.push(p); }
@@ -978,7 +1022,7 @@ function onCode(code, fromCam) {
   if (U.scanFor === 'form') { stopScan(); U.edit.barcode = code; go('pform'); return; }
   if (U.scanFor === 'stok') { stopScan(); if (p) { stockAdd(p.id); go('stok'); } else { go('stok'); quickAdd('', code, 'stok'); } return; }
   if (p) {
-    if (sellable(p)) { addToCart(p.id); scanAdded(p); }
+    if (sellable(p)) { if (hasUnits(p)) unitSheet(p, () => scanAdded(p)); else { addToCart(p.id); scanAdded(p); } }
     else { stopScan(); U.edit = { ...p }; U.afterSave = 'kasir'; toast('Isi harga ' + p.name + ' dulu'); go('pform'); }
   } else { stopScan(); go('kasir'); quickAdd('', code, 'kasir'); }
 }
@@ -987,7 +1031,7 @@ async function aiPick(pid) {
   aiLearn(pid, U.lastFeat);
   if (U.scanFor === 'stok') { stopScan(); stockAdd(pid); toast(p.name + ' ditambahkan · AI ikut belajar'); go('stok'); return; }
   if (!sellable(p)) { stopScan(); U.edit = { ...p }; U.afterSave = 'kasir'; toast('Isi harga ' + p.name + ' dulu'); go('pform'); return; }
-  addToCart(pid); scanAdded(p);
+  if (hasUnits(p)) unitSheet(p, () => scanAdded(p)); else { addToCart(pid); scanAdded(p); }
   const m = $('#mcode'); if (m) m.value = ''; const r = $('#mres'); if (r) r.innerHTML = '';
   const box = $('#aisug'); if (box) box.innerHTML = aiSugHTML(null);
 }
@@ -1029,14 +1073,20 @@ function sitemsHTML() {
   const st = U.stock;
   if (!st.items.length) return '<p class="mut" style="margin:6px 0 10px">Cari atau scan barang di atas untuk menambahkan.</p>';
   const total = st.items.reduce((s, i) => s + i.qty * i.cost, 0); const own = isOwner();
-  return st.items.map(i => { const p = prod(i.pid); if (!p) return ''; return `<div class="li" style="flex-wrap:wrap">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Stok ${p.stock} → ${p.stock + i.qty}</span></span><button class="back" data-a="stkrm" data-id="${i.pid}" aria-label="Hapus ${esc(p.name)}" style="margin:0">${ic('x', 18)}</button>
+  return st.items.map(i => { const p = prod(i.pid); if (!p) return ''; return `<div class="li" style="flex-wrap:wrap">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Stok ${p.stock} → ${p.stock + i.qty * unitOf(p, i.uid).mult} ${esc(p.unit || 'pcs')}</span>${hasUnits(p) ? `<select class="inp" data-i="sunit" data-id="${i.pid}" style="height:38px;font-size:13px;margin-top:4px">${unitsOf(p).map(u => `<option value="${esc(u.id)}" ${u.id === (i.uid || '') ? 'selected' : ''}>Beli per ${esc(u.name)}${u.mult > 1 ? ' (isi ' + u.mult + ')' : ''}</option>`).join('')}</select>` : ''}</span><button class="back" data-a="stkrm" data-id="${i.pid}" aria-label="Hapus ${esc(p.name)}" style="margin:0">${ic('x', 18)}</button>
     <span class="g3c" style="width:100%;gap:8px;${own ? '' : 'grid-template-columns:1fr'}"><label class="f" style="font-size:12px">Jumlah<input class="inp" data-i="sqty" data-id="${i.pid}" inputmode="numeric" value="${i.qty}"></label>${own ? `<label class="f" style="font-size:12px">Modal/item<input class="inp" data-i="scost" data-id="${i.pid}" inputmode="numeric" value="${i.cost ? i.cost.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label><label class="f" style="font-size:12px">Harga jual<input class="inp" data-i="sprice" data-id="${i.pid}" inputmode="numeric" value="${i.price ? i.price.toLocaleString('id-ID') : ''}" placeholder="${p.price ? p.price.toLocaleString('id-ID') : 'Rp0'}"></label>` : ''}</span></div>`; }).join('')
     + (own ? `<div class="row sb" style="border-top:1px solid var(--line);padding:12px 0 8px"><b>Total belanja</b><b id="stotal" style="font-size:20px">${rp(total)}</b></div>` : '');
 }
 async function saveStock() {
   const st = U.stock; if (!st || !st.items.length) return;
   const items = [];
-  st.items.forEach(i => { const p = prod(i.pid); if (!p || i.qty <= 0) return; p.stock += i.qty; if (st.upd && i.cost > 0) p.cost = i.cost; if (i.price > 0) p.price = i.price; p.dirty = true; p.updatedAt = Date.now(); items.push({ pid: p.id, name: p.name, qty: i.qty, cost: i.cost }); });
+  st.items.forEach(i => {
+    const p = prod(i.pid); if (!p || i.qty <= 0) return; const u = unitOf(p, i.uid); const m = u.mult;
+    p.stock += i.qty * m; const baseCost = i.cost > 0 ? Math.round(i.cost / m) : 0;
+    if (st.upd && baseCost > 0) p.cost = baseCost;
+    if (i.price > 0) { if (u.id) { const pu = (p.units || []).find(x => x.id === u.id); if (pu) pu.price = i.price; } else p.price = i.price; }
+    p.dirty = true; p.updatedAt = Date.now(); items.push({ pid: p.id, name: p.name + (m > 1 ? ' (' + i.qty + ' ' + u.name + ')' : ''), qty: i.qty * m, cost: baseCost });
+  });
   S.stockins.unshift({ id: uid(), time: Date.now(), supplier: st.supplier.trim(), items, total: items.reduce((s, i) => s + i.qty * i.cost, 0), by: U.user.name, synced: false });
   await save('products', 'stockins');
   U.stock = null; toast('Stok berhasil ditambahkan'); go('produk'); autoSync();
@@ -1109,7 +1159,7 @@ VIEWS.laporan = () => {
   else { const d = new Date(); for (let i = 1; i <= d.getDate(); i++) { const f = new Date(d.getFullYear(), d.getMonth(), i).getTime(); buckets.push({ l: i % 5 === 0 || i === 1 ? String(i) : '', from: f, to: f + 864e5 }); } }
   buckets.forEach(k => { k.v = tt.filter(t => t.time >= k.from && t.time < k.to).reduce((s, t) => s + t.total, 0); });
   const max = Math.max(1, ...buckets.map(k => k.v));
-  const agg = {}; tt.forEach(t => t.items.forEach(i => { const k = i.pid || i.name; agg[k] = agg[k] || { name: i.name, q: 0, v: 0 }; agg[k].q += i.qty; agg[k].v += i.qty * i.price; }));
+  const agg = {}; tt.forEach(t => t.items.forEach(i => { const k = (i.pid || i.name) + '|' + (i.unit || ''); agg[k] = agg[k] || { name: i.name, q: 0, v: 0 }; agg[k].q += i.qty; agg[k].v += i.qty * i.price; }));
   const topP = Object.values(agg).sort((x, y) => y.q - x.q).slice(0, 5);
   const byM = Object.keys(METHOD).map(m => ({ m, v: tt.filter(t => t.method === m).reduce((s, t) => s + t.total, 0) })).filter(x => x.v);
   const kas = S.customers.reduce((s, c) => s + Math.max(0, balance(c)), 0);
@@ -1168,7 +1218,7 @@ function trxSheet(id) {
       openSheet(`<h3>Batalkan ${esc(t.no)}?</h3><p class="mut" style="margin:0">Stok barang dikembalikan${t.method === 'kasbon' ? ' dan kasbon pelanggan dihapus' : ''}.</p><label class="f">Alasan<input class="inp" id="v-r" placeholder="contoh: salah input"></label><div class="g2c"><button class="btn n" data-a="close">Tidak</button><button class="btn d" data-a="sh-ok">Ya, batalkan</button></div>`, {
         ok: async () => {
           t.void = true; t.voidReason = $('#v-r').value.trim(); t.synced = false;
-          t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty; p.dirty = true; } });
+          t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty * imult(i); p.dirty = true; } });
           if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => !isTrxLedger(l, t)); c.dirty = true; } }
           await save('trx', 'products', 'customers'); closeSheet(); toast('Transaksi dibatalkan'); render(); autoSync();
         }
@@ -1200,7 +1250,7 @@ function olistHTML() {
   return list.map(p => {
     const v = o.counts[p.id];
     const d = v === undefined || v === '' ? null : num(v) - p.stock;
-    return `<div class="li">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Tercatat ${p.stock}</span><span id="od-${p.id}" style="font-size:12px;font-weight:700;color:${d === null ? 'var(--mut)' : d === 0 ? 'var(--gt)' : 'var(--r)'}">${d === null ? '' : d === 0 ? 'Cocok' : (d > 0 ? 'Lebih ' + d : 'Kurang ' + -d)}</span></span>
+    return `<div class="li">${thumb(p)}<span class="col" style="flex:1"><b style="font-size:14px">${esc(p.name)}</b><span class="mut">Tercatat ${p.stock} ${esc(p.unit || 'pcs')}</span><span id="od-${p.id}" style="font-size:12px;font-weight:700;color:${d === null ? 'var(--mut)' : d === 0 ? 'var(--gt)' : 'var(--r)'}">${d === null ? '' : d === 0 ? 'Cocok' : (d > 0 ? 'Lebih ' + d : 'Kurang ' + -d)}</span></span>
       <label class="f" style="font-size:11px;width:92px;align-items:center">Jumlah di rak<input class="inp" data-i="ocount" data-id="${p.id}" inputmode="numeric" value="${v === undefined ? '' : esc(v)}" placeholder="${p.stock}" style="text-align:center;font-weight:800;height:44px"></label></div>`;
   }).join('');
 }
@@ -1285,6 +1335,94 @@ async function printReceipt(t, test) {
     location.href = 'rawbt:base64,' + btoa(bin);
   } else if (test) { toast('Mode Biasa/PDF: buka struk transaksi lalu ketuk Cetak'); }
   else { try { window.print(); } catch (e) { toast('Cetak tidak tersedia di sini'); } }
+}
+
+// ===== Kas & tutup kasir (shift) =====
+const openShift = () => S.shifts.find(s => !s.closeAt);
+function shiftCalc(s) {
+  const to = s.closeAt || Date.now() + 1;
+  const tt = S.trx.filter(t => !t.void && t.time >= s.openAt && t.time < to);
+  const by = m => tt.filter(t => t.method === m).reduce((a, t) => a + t.total, 0);
+  const tunai = by('tunai');
+  const kasbonPaid = S.customers.reduce((a, c) => a + (c.ledger || []).filter(l => l.type === 'bayar' && l.time >= s.openAt && l.time < to).reduce((x, l) => x + l.amount, 0), 0);
+  const mv = s.moves || [];
+  const cin = mv.filter(m => m.type === 'in').reduce((a, m) => a + m.amount, 0), cout = mv.filter(m => m.type === 'out').reduce((a, m) => a + m.amount, 0);
+  return { count: tt.length, tunai, qris: by('qris'), transfer: by('transfer'), kasbon: by('kasbon'), kasbonPaid, cin, cout, expected: (s.openCash || 0) + tunai + kasbonPaid + cin - cout };
+}
+const diffText = d => d === 0 ? 'Cocok' : d > 0 ? 'Lebih ' + rp(d) : 'Kurang ' + rp(-d);
+const diffColor = d => d === 0 ? 'var(--gt)' : 'var(--r)';
+VIEWS.kas = () => {
+  const s = openShift();
+  const hist = S.shifts.filter(x => x.closeAt).slice(0, 7);
+  const histHTML = hist.length ? `<section class="card" style="padding-bottom:4px"><h2>Riwayat tutup kasir</h2>${hist.map(x => `<div class="li"><span class="col" style="flex:1"><b style="font-size:14px">${esc(fshort(x.openAt))} · ${ftime(x.openAt)}–${ftime(x.closeAt)}</b><span class="mut">${esc(x.closeBy)} · di laci ${rp(x.counted)}</span></span><span class="badge ${x.diff === 0 ? 'bg' : 'br'}">${diffText(x.diff)}</span></div>`).join('')}</section>` : '';
+  if (!s) {
+    const last = S.shifts.find(x => x.closeAt);
+    return `${top('Kas & tutup kasir', 'Cocokkan uang di laci dengan penjualan', 'home')}
+    <div class="main nonav">
+      <section class="card col" style="gap:12px">
+        <div class="row"><span class="th ba">${ic('lock', 20)}</span><span class="col" style="flex:1"><h2>Kasir belum dibuka</h2><span class="mut">Hitung uang di laci sebelum mulai jualan</span></span></div>
+        <label class="f">Modal awal di laci<input class="inp" id="kopen" inputmode="numeric" value="${last && last.leave ? last.leave.toLocaleString('id-ID') : ''}" placeholder="contoh 200.000" style="font-size:18px;font-weight:700"></label>
+        <span class="mut">Uang kembalian yang ada di laci saat warung buka. Kalau kosong, isi 0.</span>
+        <button class="btn" data-a="shiftopen">${ic('check', 20)}Buka kasir</button>
+      </section>
+      <div class="card" style="background:var(--b2);border:0;font-size:13px">Saat tutup, aplikasi menghitung berapa uang yang <b>seharusnya</b> ada di laci: modal awal + penjualan tunai + bayar kasbon tunai + uang masuk − uang keluar. Anda tinggal menghitung uang yang ada, selisihnya langsung kelihatan.</div>
+      ${histHTML}
+    </div>`;
+  }
+  const c = shiftCalc(s);
+  const line = (l, v, st = '') => `<div class="row sb" style="min-height:30px;${st}"><span style="font-size:14px">${l}</span><b class="amt">${v}</b></div>`;
+  return `${top('Kas & tutup kasir', 'Dibuka ' + esc(fshort(s.openAt)) + ' ' + ftime(s.openAt) + ' oleh ' + esc(s.openBy), 'home')}
+  <div class="main nonav">
+    <div class="hero"><span class="lt" style="font-size:14px">Seharusnya ada di laci</span><span class="big">${rp(c.expected)}</span><span class="lt">${c.count} transaksi sejak kasir dibuka</span></div>
+    <section class="card col" style="gap:2px">
+      ${line('Modal awal', rp(s.openCash || 0))}${line('Penjualan tunai', '+' + rp(c.tunai))}${line('Bayar kasbon (tunai)', '+' + rp(c.kasbonPaid))}${line('Uang masuk', '+' + rp(c.cin))}${line('Uang keluar', '−' + rp(c.cout))}
+      ${line('<b>Seharusnya di laci</b>', rp(c.expected), 'border-top:1px dashed var(--line2);padding-top:8px;margin-top:4px')}
+    </section>
+    <div class="g2c"><button class="btn n" data-a="kasmove" data-t="out">${ic('up', 20)}Uang keluar</button><button class="btn n" data-a="kasmove" data-t="in">${ic('down', 20)}Uang masuk</button></div>
+    ${(s.moves || []).length ? `<section class="card" style="padding-bottom:4px"><h2>Catatan uang laci</h2>${s.moves.slice().reverse().map(m => `<div class="li" style="min-height:48px"><span class="badge ${m.type === 'in' ? 'bg' : 'br'}">${m.type === 'in' ? 'Masuk' : 'Keluar'}</span><span class="col" style="flex:1"><b style="font-size:13px">${esc(m.note || (m.type === 'in' ? 'Uang masuk' : 'Uang keluar'))}</b><span class="mut">${ftime(m.time)} · ${esc(m.by)}</span></span><span class="amt">${rp(m.amount)}</span></div>`).join('')}</section>` : ''}
+    <section class="card col" style="gap:6px"><h2>Bukan tunai (tidak masuk laci)</h2>${line('QRIS', rp(c.qris))}${line('Transfer', rp(c.transfer))}${line('Kasbon baru', rp(c.kasbon))}</section>
+    <section class="card col" style="gap:10px;border:2px solid var(--g)"><h2>Tutup kasir</h2>
+      <label class="f">Uang yang ada di laci sekarang (hitung)<input class="inp" id="kcount" data-i="kcount" inputmode="numeric" placeholder="contoh ${esc(c.expected.toLocaleString('id-ID'))}" style="font-size:18px;font-weight:700"></label>
+      <div class="row sb" style="background:var(--bg);border-radius:12px;padding:10px 14px"><b>Selisih</b><b id="kdiff" style="font-size:18px">—</b></div>
+      <label class="f">Uang yang ditinggal di laci untuk besok (opsional)<input class="inp" id="kleave" inputmode="numeric" placeholder="contoh 200.000"></label>
+      <label class="f">Catatan (opsional)<input class="inp" id="knote" placeholder="contoh: uang kurang karena salah kembalian"></label>
+      <button class="btn" data-a="shiftclose">${ic('lock', 20)}Tutup kasir</button>
+    </section>
+    ${histHTML}
+  </div>`;
+};
+async function shiftOpen() {
+  if (openShift()) return;
+  const v = $('#kopen') ? num($('#kopen').value) : 0;
+  S.shifts.unshift({ id: uid(), openAt: Date.now(), openBy: U.user.name, openCash: v, moves: [], synced: false });
+  await save('shifts'); toast('Kasir dibuka dengan modal ' + rp(v)); render(); autoSync();
+}
+function moveSheet(type) {
+  openSheet(`<h3>${type === 'in' ? 'Uang masuk ke laci' : 'Uang keluar dari laci'}</h3>
+    <label class="f">Jumlah<input class="inp" id="mv-amt" inputmode="numeric" placeholder="Rp0" style="font-size:18px;font-weight:700"></label>
+    <label class="f">Untuk apa<input class="inp" id="mv-note" placeholder="${type === 'in' ? 'contoh: tambah uang kembalian' : 'contoh: beli es batu, bayar listrik, ambil untuk belanja'}"></label>
+    <button class="btn" data-a="sh-ok">Simpan</button>`, {
+    ok: async () => {
+      const s = openShift(); const a = num($('#mv-amt').value); if (!s) return; if (!a) return toast('Isi jumlahnya dulu');
+      s.moves = s.moves || []; s.moves.push({ id: uid(), time: Date.now(), type, amount: a, note: $('#mv-note').value.trim(), by: U.user.name }); s.synced = false;
+      await save('shifts'); closeSheet(); toast('Tersimpan'); render(); autoSync();
+    }
+  });
+}
+function updateKasDiff() {
+  const s = openShift(); const el = $('#kdiff'); const i = $('#kcount'); if (!s || !el || !i) return;
+  if (i.value.trim() === '') { el.textContent = '—'; el.style.color = ''; return; }
+  const d = num(i.value) - shiftCalc(s).expected; el.textContent = diffText(d); el.style.color = diffColor(d);
+}
+function shiftClose() {
+  const s = openShift(); if (!s) return;
+  const i = $('#kcount'); if (!i || i.value.trim() === '') { toast('Hitung dan isi dulu uang yang ada di laci'); return; }
+  const counted = num(i.value), leave = num($('#kleave').value), note = $('#knote').value.trim();
+  const c = shiftCalc(s); const d = counted - c.expected;
+  ask('Tutup kasir sekarang?', `Seharusnya ${rp(c.expected)}, di laci ${rp(counted)}. ${diffText(d)}.`, 'Tutup kasir', async () => {
+    Object.assign(s, { closeAt: Date.now(), closeBy: U.user.name, counted, leave, note, diff: d, ...c, synced: false });
+    await save('shifts'); toast('Kasir ditutup · ' + diffText(d)); render(); autoSync();
+  });
 }
 // ===== Scan AI gratis (jalan di HP) =====
 // Dua lapis: (1) AI dasar: warna & susunan kemasan, langsung jalan tanpa unduhan.
@@ -1587,7 +1725,8 @@ async function syncSheet(manual) {
       trx: S.trx.filter(t => !t.synced),
       customers: S.customers.filter(c => c.dirty).map(c => ({ id: c.id, name: c.name, phone: c.phone, balance: balance(c), ledger: c.ledger })),
       stockins: S.stockins.filter(x => !x.synced),
-      opnames: S.opnames.filter(x => !x.synced)
+      opnames: S.opnames.filter(x => !x.synced),
+      shifts: S.shifts.filter(x => !x.synced).map(x => ({ ...x, calc: shiftCalc(x) }))
     };
     const r = await fetch(s.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     const j = await r.json();
@@ -1597,13 +1736,14 @@ async function syncSheet(manual) {
     payload.customers.forEach(x => { const c = S.customers.find(y => y.id === x.id); if (c) c.dirty = false; });
     payload.stockins.forEach(x => { const t = S.stockins.find(y => y.id === x.id); if (t) t.synced = true; });
     payload.opnames.forEach(x => { const t = S.opnames.find(y => y.id === x.id); if (t) t.synced = true; });
+    payload.shifts.forEach(x => { const t = S.shifts.find(y => y.id === x.id); if (t && t.closeAt === x.closeAt && (t.moves || []).length === (x.moves || []).length) t.synced = true; });
     // foto: maksimal 5 per kali sinkron, ke Google Drive
     for (const p of S.products.filter(p => p.img && !p.imgSynced).slice(0, 5)) {
       const ri = await fetch(s.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'image', key: s.sheetKey, id: p.id, name: p.name, data: p.img }) });
       const ji = await ri.json(); if (ji.ok) { p.imgSynced = true; p.imgUrl = ji.url; }
     }
     s.lastSync = Date.now(); s.syncErr = '';
-    await save('products', 'trx', 'customers', 'stockins', 'opnames', 'settings');
+    await save('products', 'trx', 'customers', 'stockins', 'opnames', 'shifts', 'settings');
     if (manual) toast('Sinkron berhasil');
   } catch (e) {
     s.syncErr = 'Sinkron gagal: ' + (e.message || e) + '. Periksa link Web App, kunci rahasia, dan internet.';
@@ -1621,7 +1761,7 @@ async function pullProducts() {
     (j.products || []).forEach(x => {
       if (!x.nama) return;
       const ex = S.products.find(p => (x.id && p.id === x.id) || p.name.toLowerCase() === String(x.nama).toLowerCase());
-      const d = { name: String(x.nama), cat: x.kategori || 'Lainnya', barcode: String(x.barcode || ''), cost: num(x.harga_modal), price: num(x.harga_jual), stock: parseInt(x.stok, 10) || 0, min: parseInt(x.stok_min, 10) || 0, hidden: String(x.disembunyikan).toLowerCase() === 'ya' };
+      const d = { name: String(x.nama), cat: x.kategori || 'Lainnya', barcode: String(x.barcode || ''), cost: num(x.harga_modal), price: num(x.harga_jual), stock: parseInt(x.stok, 10) || 0, min: parseInt(x.stok_min, 10) || 0, hidden: String(x.disembunyikan).toLowerCase() === 'ya', unit: String(x.satuan || '').trim() || 'pcs', units: String(x.satuan_lain || '').split(';').map(z => { const m = z.trim().match(/^(.+?)=(\d+)@(\d+)$/); return m ? { id: uid(), name: m[1].trim(), mult: +m[2], price: +m[3] } : null; }).filter(Boolean) };
       if (ex) { Object.assign(ex, d); upd++; } else { S.products.push({ ...blankProduct(), ...d, id: x.id || uid(), createdAt: Date.now() }); add++; }
     });
     await save('products'); toast(`${add} produk baru, ${upd} diperbarui`); render();
@@ -1631,7 +1771,7 @@ async function pullProducts() {
 // ===== Backup GitHub =====
 function backupData(withImg) {
   const set = { ...S.settings }; delete set.ghToken; delete set.sheetKey;
-  return { app: 'kasir-warung', version: 1, exportedAt: new Date().toISOString(), settings: set, products: withImg ? S.products : S.products.map(strip), trx: S.trx, customers: S.customers, stockins: S.stockins, opnames: S.opnames, users: withImg ? S.users : undefined };
+  return { app: 'kasir-warung', version: 1, exportedAt: new Date().toISOString(), settings: set, products: withImg ? S.products : S.products.map(strip), trx: S.trx, customers: S.customers, stockins: S.stockins, opnames: S.opnames, shifts: S.shifts, users: withImg ? S.users : undefined };
 }
 const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(bin); };
 async function ghBackup(manual) {
@@ -1663,7 +1803,7 @@ async function importBackup(file) {
     const d = JSON.parse(await file.text());
     if (d.app !== 'kasir-warung') throw new Error('Bukan file cadangan Kasir Warung');
     ask('Pulihkan cadangan?', `Data di HP ini akan diganti dengan cadangan tanggal ${String(d.exportedAt || '').slice(0, 10)}.`, 'Pulihkan', async () => {
-      ['products', 'trx', 'customers', 'stockins', 'opnames'].forEach(k => { S[k] = d[k] || []; });
+      ['products', 'trx', 'customers', 'stockins', 'opnames', 'shifts'].forEach(k => { S[k] = d[k] || []; });
       if (d.users && d.users.length) S.users = d.users;
       S.settings = { ...DEF_SET, ...S.settings, ...d.settings, ghToken: S.settings.ghToken, sheetKey: S.settings.sheetKey };
       await save(...KEYS); toast('Cadangan dipulihkan'); render();
@@ -1709,10 +1849,12 @@ const A = {
   cat: el => { U.cat = el.dataset.c; render(); },
   demo: async () => { const n = await addDemo(); toast(n + ' contoh barang siap. Silakan coba transaksi.'); U.cat = 'Semua'; go('kasir'); },
   rmdemo: () => ask('Hapus contoh barang?', 'Barang dan pelanggan contoh dihapus. Barang dan transaksi milik Anda tetap ada.', 'Hapus contoh', async () => { S.products = S.products.filter(p => !p.demo); S.customers = S.customers.filter(c => !c.demo); U.cart = []; await save('products', 'customers'); toast('Contoh barang dihapus'); render(); }, true),
-  add: el => { addToCart(el.dataset.id); refreshKasir(); },
+  add: el => { const p = prod(el.dataset.id); if (p && hasUnits(p)) unitSheet(p, refreshKasir); else { addToCart(el.dataset.id); refreshKasir(); } },
+  unadd: () => { U.edit.units = U.edit.units || []; U.edit.units.push({ id: uid(), name: '', mult: '', price: '' }); $('#ulist').innerHTML = ulistHTML(); },
+  unrm: el => { U.edit.units.splice(+el.dataset.k, 1); $('#ulist').innerHTML = ulistHTML(); },
   quickadd: () => quickAdd(U.q, '', 'kasir'),
   qty: el => {
-    const c = U.cart.find(x => x.pid === el.dataset.id); if (!c) return;
+    const c = U.cart.find(x => lineKey(x) === el.dataset.id); if (!c) return;
     c.qty += +el.dataset.d; if (c.qty <= 0) U.cart = U.cart.filter(x => x !== c);
     if (U.view === 'kasir') refreshKasir(); else render();
   },
@@ -1733,6 +1875,9 @@ const A = {
   printrep: () => { if (PREVIEW) { toast('Cetak aktif setelah aplikasi dipasang dari GitHub Pages'); return; } document.body.classList.add('pr'); try { window.print(); } catch (e) { } setTimeout(() => document.body.classList.remove('pr'), 1000); },
   ocat: el => { U.opn.cat = el.dataset.c; render(); },
   saveopname: () => saveOpname(),
+  shiftopen: () => shiftOpen(),
+  shiftclose: () => shiftClose(),
+  kasmove: el => moveSheet(el.dataset.t),
   aipick: el => aiPick(el.dataset.id),
   aireg: () => aiRegister(),
   aion: async el => { S.settings.aiOn = S.settings.aiOn === false; el.setAttribute('aria-checked', String(S.settings.aiOn)); await save('settings'); },
@@ -1796,12 +1941,14 @@ document.addEventListener('input', e => {
   else if (k === 'pq') { U.pq = el.value; $('#plist').innerHTML = plistHTML(); }
   else if (k === 'paid') { U.pay.paid = el.value; updatePay(); }
   else if (k === 'setupName') U.setup.name = el.value;
+  else if (k.startsWith('un:')) { const [, ix, f] = k.split(':'); const u = U.edit.units[+ix]; if (u) u[f] = f === 'name' ? el.value : num(el.value); }
   else if (k.startsWith('pf:')) {
     const f = k.slice(3);
     U.edit[f] = ['cost', 'price', 'stock', 'min'].includes(f) ? num(el.value) : el.value;
     if (f === 'cost' || f === 'price') $('#profit').innerHTML = profitLine();
   }
   else if (k === 'ssup') U.stock.supplier = el.value;
+  else if (k === 'kcount') updateKasDiff();
   else if (k === 'mq') { const r = $('#mres'); if (r) r.innerHTML = mresHTML(el.value); }
   else if (k === 'oq') { U.opn.q = el.value; $('#olist').innerHTML = olistHTML(); }
   else if (k === 'ocount') {
@@ -1827,7 +1974,14 @@ document.addEventListener('change', async e => {
     catch (err) { toast(err.message); }
   }
   else if (k === 'import' && el.files[0]) importBackup(el.files[0]);
-  else if (k === 'cqty') { const c = U.cart.find(x => x.pid === el.dataset.id); if (c) { c.qty = num(el.value); if (c.qty <= 0) U.cart = U.cart.filter(x => x !== c); refreshKasir(); } }
+  else if (k === 'cunit') {
+    const c = U.cart.find(x => lineKey(x) === el.dataset.id); if (!c) return;
+    const same = U.cart.find(x => x !== c && x.pid === c.pid && (x.uid || '') === el.value);
+    if (same) { same.qty += c.qty; U.cart = U.cart.filter(x => x !== c); } else c.uid = el.value;
+    refreshKasir();
+  }
+  else if (k === 'sunit') { const it = U.stock.items.find(i => i.pid === el.dataset.id); if (it) { it.uid = el.value; const sp = prod(it.pid); if (sp) it.cost = Math.round((sp.cost || 0) * unitOf(sp, it.uid).mult); $('#sitems').innerHTML = sitemsHTML(); } }
+  else if (k === 'cqty') { const c = U.cart.find(x => lineKey(x) === el.dataset.id); if (c) { c.qty = num(el.value); if (c.qty <= 0) U.cart = U.cart.filter(x => x !== c); refreshKasir(); } }
   else if ((k === 'sqty' || k === 'scost') && U.view === 'stok') { $('#sitems').innerHTML = sitemsHTML(); }
 });
 document.addEventListener('submit', async e => {
