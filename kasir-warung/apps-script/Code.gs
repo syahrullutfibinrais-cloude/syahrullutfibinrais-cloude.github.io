@@ -50,9 +50,13 @@ function upsert_(name, rows) {
   });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
 }
+// Tambah baris di bawah; baris dengan id (kolom pertama) yang sudah ada dilewati,
+// jadi kalau aplikasi mengirim ulang data yang sama, tidak ada baris dobel.
 function append_(name, rows) {
   if (!rows.length) return;
-  const sh = sheet_(name);
+  const sh = sheet_(name); const known = new Set(ids_(sh));
+  rows = rows.filter(r => !known.has(String(r[0])));
+  if (!rows.length) return;
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 }
 

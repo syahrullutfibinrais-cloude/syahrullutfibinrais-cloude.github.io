@@ -377,6 +377,7 @@ function ask(title, text, okLabel, onOk, danger) {
 const isOwner = () => U.user && U.user.role === 'pemilik';
 const prod = id => S.products.find(p => p.id === id);
 const sellable = p => !p.hidden && p.price > 0;
+const isTrxLedger = (l, t) => l.type === 'utang' && (l.refId ? l.refId === t.id : l.ref === t.no && Math.abs((l.time || 0) - t.time) < 60000);
 const balance = c => (c.ledger || []).reduce((s, l) => s + (l.type === 'utang' ? l.amount : -l.amount), 0);
 const validTrx = () => S.trx.filter(t => !t.void);
 const trxProfit = t => t.items.reduce((s, i) => s + (i.price - (i.cost || 0)) * i.qty, 0) - (t.discount || 0);
@@ -588,10 +589,8 @@ function gridHTML() {
     return `<button class="pc ${inC ? 'in' : ''}" data-a="add" data-id="${p.id}" aria-label="Tambah ${esc(p.name)}">${ph}<span class="nm">${esc(p.name)}</span><span class="pr">${rp(p.price)}</span><span class="stk" style="${p.stock <= (p.min || 0) ? 'color:var(--r)' : ''}">Stok ${p.stock}</span>${inC ? `<span class="qt">${inC.qty}</span>` : ''}</button>`;
   }).join('')}</div>`;
 }
-function cartBar() {
-  return '';
-  return `<button class="cartbar" data-a="go" data-v="bayar"><span class="col" style="align-items:flex-start"><span style="font-size:12px;color:#D6EDE2;font-weight:600">${cartQty()} item di keranjang</span><span style="font-size:18px;font-weight:800">${rp(cartTotal())}</span></span><span class="row" style="gap:6px">Bayar ${ic('next', 20)}</span></button>`;
-}
+// Di HP, rincian belanja (split) menggantikan bar keranjang; tombol Bayar ada di rincian.
+function cartBar() { return ''; }
 function cartPanel() {
   const items = cartItems(), sub = cartTotal(), disc = Math.min(U.pay.discount || 0, sub), total = sub - disc;
   const pc = payCalc();
@@ -679,7 +678,7 @@ async function doFinish(c, items) {
     cust: cust ? cust.id : '', custName: cust ? cust.name : '', cashier: U.user.name, void: false, synced: false, replaces: U.reopen ? U.reopen.no : ''
   };
   items.forEach(it => { it.p.stock -= it.qty; it.p.dirty = true; it.p.updatedAt = Date.now(); });
-  if (cust) { cust.ledger = cust.ledger || []; cust.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no }); cust.dirty = true; }
+  if (cust) { cust.ledger = cust.ledger || []; cust.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no, refId: t.id }); cust.dirty = true; }
   S.trx.unshift(t);
   U.last = t; U.lastFrom = 'kasir'; U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
   await save('trx', 'products', 'customers', 'settings');
@@ -744,7 +743,7 @@ async function reopenTrx(id) {
   const t = S.trx.find(x => x.id === id); if (!canReopen(t)) { toast('Transaksi ini sudah tidak bisa diubah. Buat transaksi baru untuk tambahannya.'); return; }
   t.void = true; t.voidReason = 'Diubah: ada tambahan'; t.synced = false;
   t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty; p.dirty = true; } });
-  if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => l.ref !== t.no); c.dirty = true; } }
+  if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => !isTrxLedger(l, t)); c.dirty = true; } }
   U.cart = t.items.filter(i => prod(i.pid)).map(i => ({ pid: i.pid, qty: i.qty }));
   U.pay = { method: t.method, paid: '', discount: t.discount || 0, cust: t.cust || '' };
   U.reopen = { id: t.id, no: t.no };
@@ -758,7 +757,7 @@ async function undoReopen() {
   if (t) {
     t.void = false; t.voidReason = ''; t.synced = false;
     t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock -= i.qty; p.dirty = true; } });
-    if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = c.ledger || []; if (!c.ledger.some(l => l.ref === t.no)) c.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no }); c.dirty = true; } }
+    if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = c.ledger || []; if (!c.ledger.some(l => isTrxLedger(l, t))) c.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no, refId: t.id }); c.dirty = true; } }
   }
   U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
   await save('trx', 'products', 'customers');
@@ -1170,7 +1169,7 @@ function trxSheet(id) {
         ok: async () => {
           t.void = true; t.voidReason = $('#v-r').value.trim(); t.synced = false;
           t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty; p.dirty = true; } });
-          if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => l.ref !== t.no); c.dirty = true; } }
+          if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => !isTrxLedger(l, t)); c.dirty = true; } }
           await save('trx', 'products', 'customers'); closeSheet(); toast('Transaksi dibatalkan'); render(); autoSync();
         }
       });
@@ -1307,9 +1306,10 @@ function loadScript(src) {
 }
 async function aiLoad() {
   if (AI.model || AI.loading || AI.failed || S.settings.aiSmart === false) return;
-  AI.loading = true; aiStatus();
+  AI.loading = true; AI.stage = 'Mengunduh mesin AI (1/3)…'; aiStatus();
   try {
     await loadScript(LIBS.tf); await loadScript(LIBS.mn);
+    AI.stage = 'Menyiapkan model pengenal barang (2/3)…'; aiStatus();
     let m = null;
     try { m = await mobilenet.load({ version: 1, alpha: 0.5, modelUrl: 'indexeddb://kw-mobilenet' }); }
     catch (e) { m = await mobilenet.load({ version: 1, alpha: 0.5 }); try { await m.model.save('indexeddb://kw-mobilenet'); } catch (e2) { } }
@@ -1319,14 +1319,14 @@ async function aiLoad() {
 }
 async function ocrLoad() {
   if (AI.ocr || AI.ocrLoading || AI.ocrFailed || S.settings.aiSmart === false) return;
-  AI.ocrLoading = true;
+  AI.ocrLoading = true; AI.ocrStage = 'Menyiapkan pembaca tulisan (3/3)…'; aiStatus();
   try { await loadScript(LIBS.ts); AI.ocr = await Tesseract.createWorker('ind'); } catch (e) { AI.ocrFailed = true; }
   AI.ocrLoading = false; aiStatus();
 }
 function aiStatusText() {
   if (S.settings.aiSmart === false) return 'AI dasar (warna & bentuk)';
-  if (AI.loading) return 'Mengunduh AI pintar… (sekali saja)';
-  if (AI.model) return 'AI pintar aktif' + (AI.ocr ? ' · baca tulisan aktif' : AI.ocrLoading ? ' · menyiapkan baca tulisan…' : '');
+  if (AI.loading) return (AI.stage || 'Mengunduh AI pintar…') + ' Sekali saja, butuh internet. Scan barcode tetap bisa dipakai.';
+  if (AI.model) return 'AI pintar aktif' + (AI.ocr ? ' · baca tulisan aktif' : AI.ocrLoading ? ' · ' + (AI.ocrStage || 'menyiapkan baca tulisan…') : '');
   return 'AI dasar (warna & bentuk)' + (AI.failed ? ' · AI pintar perlu internet sekali' : '');
 }
 function aiStatus() { const el = $('#aistat'); if (el) el.textContent = aiStatusText(); }
@@ -1560,8 +1560,8 @@ function addUserSheet() {
     }
   });
 }
-function passSheet() {
-  openSheet(`<h3>Ganti kata sandi</h3><label class="f">Sandi lama<input class="inp" id="op" type="password"></label><label class="f">Sandi baru (min. 6 karakter)<input class="inp" id="np" type="password"></label><label class="f">Ulangi sandi baru<input class="inp" id="np2" type="password"></label><button class="btn" data-a="sh-ok">Simpan</button>`, {
+function passSheet(first) {
+  openSheet(`<h3>${first ? 'Ganti sandi awal dulu' : 'Ganti kata sandi'}</h3>${first ? '<p class="mut" style="margin:0">Sandi <b>admin123</b> diketahui semua orang. Buat sandi baru supaya data warung aman. Sandi lama: <b>admin123</b>.</p>' : ''}<label class="f">Sandi lama<input class="inp" id="op" type="password"></label><label class="f">Sandi baru (min. 6 karakter)<input class="inp" id="np" type="password"></label><label class="f">Ulangi sandi baru<input class="inp" id="np2" type="password"></label><button class="btn" data-a="sh-ok">Simpan</button>`, {
     ok: async () => {
       const u = S.users.find(x => x.id === U.user.id);
       if (await hash($('#op').value) !== u.pass) return toast('Sandi lama salah');
@@ -1780,7 +1780,7 @@ async function login(u) {
   U.user = u; try { sessionStorage.setItem('kw-user', u.id); } catch (e) { }
   if (u.role === 'pemilik' && !S.settings.setupDone) { U.setup = null; go('setup'); }
   else go(u.role === 'pemilik' ? 'home' : 'kasir');
-  if (u.defaultPass) setTimeout(() => toast('Ingat ganti sandi awal di menu Akun'), 800);
+  if (u.defaultPass) setTimeout(() => passSheet(true), 400);
 }
 
 document.addEventListener('click', e => {
