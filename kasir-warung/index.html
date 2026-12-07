@@ -595,7 +595,8 @@ function cartBar() {
 function cartPanel() {
   const items = cartItems(), sub = cartTotal(), disc = Math.min(U.pay.discount || 0, sub), total = sub - disc;
   const pc = payCalc();
-  return `<div class="kh row sb"><span class="col"><b style="font-size:16px">Rincian · ${cartQty()} item</b><span class="mut">${esc(U.user.name)} · ${esc(fdate(Date.now()))}</span></span>${items.length ? `<button class="ib" data-a="clearcart" aria-label="Kosongkan keranjang" style="color:var(--r);width:40px;height:40px">${ic('trash', 18)}</button>` : ''}</div>
+  const ro = U.reopen ? `<div style="background:var(--a2);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap"><b style="flex:1;min-width:120px">Mengubah transaksi ${esc(U.reopen.no)}. Tambah barang lalu Bayar.</b><button class="link" data-a="undoreopen" style="padding:0;min-height:30px;font-size:12px;color:var(--r)">Batal ubah</button></div>` : '';
+  return `${ro}<div class="kh row sb"><span class="col"><b style="font-size:16px">Rincian · ${cartQty()} item</b><span class="mut">${esc(U.user.name)} · ${esc(fdate(Date.now()))}</span></span>${items.length ? `<button class="ib" data-a="clearcart" aria-label="Kosongkan keranjang" style="color:var(--r);width:40px;height:40px">${ic('trash', 18)}</button>` : ''}</div>
   <div class="ki">${items.length ? items.map(it => `<div class="ci">
       <span class="cn"><b>${esc(it.p.name)}</b><span class="row sb" style="gap:6px"><span class="mut">${rp(it.p.price)}</span><b class="amt" style="font-size:14px">${rp(it.p.price * it.qty)}</b></span></span>
       <span class="cq"><span class="qs"><button data-a="qty" data-id="${it.pid}" data-d="-1" aria-label="Kurangi ${esc(it.p.name)}">−</button><input class="qin" data-i="cqty" data-id="${it.pid}" inputmode="numeric" value="${it.qty}" aria-label="Jumlah ${esc(it.p.name)}"><button data-a="qty" data-id="${it.pid}" data-d="1" aria-label="Tambah ${esc(it.p.name)}">+</button></span></span></div>`).join('') : '<div class="empty">Ketuk produk untuk memasukkan ke rincian belanja.</div>'}</div>
@@ -675,12 +676,12 @@ async function doFinish(c, items) {
     id: uid(), no: '#' + pad(S.settings.counter, 4), time: Date.now(),
     items: items.map(it => ({ pid: it.pid, name: it.p.name, qty: it.qty, price: it.p.price, cost: it.p.cost || 0 })),
     subtotal: c.sub, discount: c.disc, total: c.total, method: m, paid: c.paid, change: c.change,
-    cust: cust ? cust.id : '', custName: cust ? cust.name : '', cashier: U.user.name, void: false, synced: false
+    cust: cust ? cust.id : '', custName: cust ? cust.name : '', cashier: U.user.name, void: false, synced: false, replaces: U.reopen ? U.reopen.no : ''
   };
   items.forEach(it => { it.p.stock -= it.qty; it.p.dirty = true; it.p.updatedAt = Date.now(); });
   if (cust) { cust.ledger = cust.ledger || []; cust.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no }); cust.dirty = true; }
   S.trx.unshift(t);
-  U.last = t; U.lastFrom = 'kasir'; U.cart = []; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
+  U.last = t; U.lastFrom = 'kasir'; U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
   await save('trx', 'products', 'customers', 'settings');
   go('struk'); autoSync();
 }
@@ -709,11 +710,11 @@ VIEWS.struk = () => {
     <h1 style="margin:4px 0 0;font-size:22px;font-weight:800">${t.method === 'kasbon' ? 'Kasbon dicatat' : 'Pembayaran berhasil'}</h1>
     <p style="margin:0;color:#D6EDE2">${t.method === 'tunai' ? `Kembalian <b style="color:#fff;font-size:20px">${rp(t.change)}</b>` : t.method === 'kasbon' ? esc(t.custName) + ' · ' + rp(t.total) : METHOD[t.method] + ' · ' + rp(t.total)}</p></div>`
     : top('Struk ' + t.no, esc(fdate(t.time)), U.lastFrom || 'riwayat')}
-  <div class="main nonav" style="${fresh ? 'margin-top:-30px' : ''};padding-bottom:200px">
+  <div class="main nonav" style="${fresh ? 'margin-top:-30px' : ''};padding-bottom:${canReopen(t) ? 260 : 200}px">
     <div class="receipt" id="receipt">
       <div style="text-align:center"><div style="font-size:15px;font-weight:700">${esc(S.settings.storeName.toUpperCase())}</div>${S.settings.address ? `<div>${esc(S.settings.address)}</div>` : ''}${S.settings.phone ? `<div>${esc(S.settings.phone)}</div>` : ''}</div>
       <div class="ln"></div>
-      ${r('No', esc(t.no))}${r('Tanggal', pad(new Date(t.time).getDate()) + '/' + pad(new Date(t.time).getMonth() + 1) + '/' + new Date(t.time).getFullYear() + ' ' + ftime(t.time))}${r('Kasir', esc(t.cashier))}
+      ${r('No', esc(t.no) + (t.replaces ? ' (ganti ' + esc(t.replaces) + ')' : ''))}${r('Tanggal', pad(new Date(t.time).getDate()) + '/' + pad(new Date(t.time).getMonth() + 1) + '/' + new Date(t.time).getFullYear() + ' ' + ftime(t.time))}${r('Kasir', esc(t.cashier))}
       <div class="ln"></div>
       ${t.items.map(i => r(esc(i.qty + '× ' + i.name), (i.price * i.qty).toLocaleString('id-ID'))).join('')}
       <div class="ln"></div>
@@ -727,9 +728,42 @@ VIEWS.struk = () => {
   </div>
   <div class="foot" style="flex-direction:column">
     <div class="g2c"><button class="btn n" data-a="print">${ic('print', 20)}${S.settings.printer === 'bt' ? 'Cetak Bluetooth' : 'Cetak'}</button><a class="btn n" href="https://wa.me/?text=${encodeURIComponent(receiptText(t))}" target="_blank" rel="noopener">${ic('chat', 20)}Kirim WA</a></div>
+    ${canReopen(t) ? `<button class="btn a" data-a="reopen" data-id="${t.id}">${ic('plus', 20)}Ada tambahan? Ubah transaksi</button>` : ''}
     <button class="btn" data-a="go" data-v="kasir">Transaksi baru</button>
   </div>`;
 };
+
+// ===== Ubah transaksi (ada tambahan setelah bayar) =====
+const REOPEN_MIN = 10;
+function canReopen(t) {
+  if (!t || t.void || U.reopen) return false;
+  const latest = S.trx.find(x => !x.void);
+  return latest && latest.id === t.id && Date.now() - t.time <= REOPEN_MIN * 60000;
+}
+async function reopenTrx(id) {
+  const t = S.trx.find(x => x.id === id); if (!canReopen(t)) { toast('Transaksi ini sudah tidak bisa diubah. Buat transaksi baru untuk tambahannya.'); return; }
+  t.void = true; t.voidReason = 'Diubah: ada tambahan'; t.synced = false;
+  t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock += i.qty; p.dirty = true; } });
+  if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = (c.ledger || []).filter(l => l.ref !== t.no); c.dirty = true; } }
+  U.cart = t.items.filter(i => prod(i.pid)).map(i => ({ pid: i.pid, qty: i.qty }));
+  U.pay = { method: t.method, paid: '', discount: t.discount || 0, cust: t.cust || '' };
+  U.reopen = { id: t.id, no: t.no };
+  await save('trx', 'products', 'customers');
+  U.cat = 'Semua'; U.q = ''; go('kasir');
+  toast('Transaksi ' + t.no + ' dibuka lagi. Tambahkan barang lalu Bayar.');
+}
+async function undoReopen() {
+  if (!U.reopen) return;
+  const t = S.trx.find(x => x.id === U.reopen.id);
+  if (t) {
+    t.void = false; t.voidReason = ''; t.synced = false;
+    t.items.forEach(i => { const p = prod(i.pid); if (p) { p.stock -= i.qty; p.dirty = true; } });
+    if (t.cust) { const c = S.customers.find(x => x.id === t.cust); if (c) { c.ledger = c.ledger || []; if (!c.ledger.some(l => l.ref === t.no)) c.ledger.push({ id: uid(), time: t.time, type: 'utang', amount: t.total, ref: t.no }); c.dirty = true; } }
+  }
+  U.cart = []; U.reopen = null; U.pay = { method: 'tunai', paid: '', discount: 0, cust: '' };
+  await save('trx', 'products', 'customers');
+  toast('Perubahan dibatalkan, transaksi lama dipakai lagi'); render();
+}
 // ===== Produk & stok =====
 const PF = { semua: 'Semua', menipis: 'Menipis', habis: 'Habis', tanpaharga: 'Tanpa harga', sembunyi: 'Disembunyikan' };
 const pfTest = {
@@ -1682,14 +1716,16 @@ const A = {
     c.qty += +el.dataset.d; if (c.qty <= 0) U.cart = U.cart.filter(x => x !== c);
     if (U.view === 'kasir') refreshKasir(); else render();
   },
-  clearcart: () => ask('Kosongkan keranjang?', 'Semua barang di keranjang akan dihapus.', 'Kosongkan', () => { U.cart = []; U.pay.discount = 0; refreshKasir(); }, true),
+  clearcart: () => U.reopen ? ask('Batalkan perubahan?', 'Rincian dikosongkan dan transaksi ' + U.reopen.no + ' yang lama dipakai lagi.', 'Ya, batalkan', () => undoReopen()) : ask('Kosongkan keranjang?', 'Semua barang di keranjang akan dihapus.', 'Kosongkan', () => { U.cart = []; U.pay.discount = 0; refreshKasir(); }, true),
   discount: () => openSheet(`<h3>Diskon</h3><label class="f">Potongan harga (Rp)<input class="inp" id="dsc" inputmode="numeric" value="${U.pay.discount || ''}" placeholder="contoh 2000"></label><div class="g2c"><button class="btn n" data-a="sh-rm">Hapus diskon</button><button class="btn" data-a="sh-ok">Terapkan</button></div>`, {
     ok: () => { U.pay.discount = num($('#dsc').value); closeSheet(); render(); }, rm: () => { U.pay.discount = 0; closeSheet(); render(); }
   }),
   method: el => { U.pay.method = el.dataset.m; render(); },
   paid: el => { U.pay.paid = el.dataset.v; const i = $('#paid'); if (i) i.value = num(el.dataset.v).toLocaleString('id-ID'); updatePay(); },
   newcust: el => custSheet(el.dataset.from),
-  finish: () => { if (U.view === 'kasir') U.pay.method = 'tunai'; finishPay(); },
+  finish: () => { if (U.view === 'kasir' && U.pay.method !== 'tunai') { go('bayar'); return; } finishPay(); },
+  reopen: el => reopenTrx(el.dataset.id),
+  undoreopen: () => undoReopen(),
   print: () => printReceipt(U.last),
   testprint: () => printReceipt(null, true),
   setprinter: async el => { S.settings.printer = el.dataset.p; await save('settings'); render(); },
@@ -1738,7 +1774,7 @@ const A = {
     for (const k of KEYS) S[k] = k === 'settings' ? { ...DEF_SET } : [];
     await ensureAdmin(); await save(...KEYS); U.user = null; U.cart = []; U.setup = null; try { sessionStorage.removeItem('kw-user'); } catch (e) { } toast('Semua data dihapus. Silakan masuk lagi dengan admin / admin123'); go('login');
   }, true),
-  logout: () => { U.user = null; U.cart = []; try { sessionStorage.removeItem('kw-user'); } catch (e) { } go('login'); }
+  logout: async () => { if (U.reopen) await undoReopen(); U.user = null; U.cart = []; try { sessionStorage.removeItem('kw-user'); } catch (e) { } go('login'); }
 };
 async function login(u) {
   U.user = u; try { sessionStorage.setItem('kw-user', u.id); } catch (e) { }

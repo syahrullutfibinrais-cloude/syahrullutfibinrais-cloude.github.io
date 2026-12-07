@@ -74,6 +74,7 @@ Kalau nanti `index.html` diubah, cukup upload ulang ke GitHub. APK otomatis mema
 - Kasbon pelanggan: catat utang/bayar dan kirim pengingat WA
 - Laporan harian, 7 hari, dan bulanan: omzet, laba kotor, grafik, produk terlaris, ekspor CSV
 - Riwayat transaksi dan pembatalan (stok dikembalikan)
+- Ada tambahan setelah bayar? Tombol "Ubah transaksi" di struk (transaksi terakhir, maks. 10 menit) membuka lagi barangnya, tambah barang lalu bayar ulang jadi satu struk
 - Cek stok (stok opname): hitung barang di rak, selisih dihitung otomatis, stok disesuaikan, pengingat tiap 30 hari
 - Rahasia modal: kasir (login PIN) tidak bisa melihat harga modal dan laba
 - Stok masuk bisa sekaligus memperbarui harga modal dan harga jual
