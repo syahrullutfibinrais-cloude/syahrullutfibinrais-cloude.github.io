@@ -2272,23 +2272,28 @@ function vbOpen(vb,acc,yr){
 
 /* ---- Ledger Biaya: buku besar akun biaya dari ledger ---- */
 let LG={per:'m',cat:'',q:'',lim:50,sort:'d',view:'g',open:{},glim:40};
-const LGC=[['hpp','HPP (5)'],['ops','Biaya Operasi Unit (6)'],['kp','Biaya Kantor Pusat (7)'],['oth','Biaya Lain-lain & Keuangan (8)'],['tax','Pajak & OCI (9)']];
-const lgCat=a=>a[0]==='5'?'hpp':a[0]==='6'?'ops':a[0]==='7'?'kp':a[0]==='8'?'oth':'tax';
-const lgSub=a=>a[0]==='6'?(RAW.GRPN[grpOf(a)]||'Biaya Operasi'):a[0]==='5'?'HPP':a[0]==='7'?'Biaya Kantor Pusat':a[0]==='9'?(a.startsWith('93')?'OCI':'Pajak'):'Lain-lain & Keuangan';
+const LGC=[['afum','Afiliasi, Uang Muka & Persediaan (15–17)'],['pjk','Pajak & Biaya Dibayar Dimuka (18–19)'],['at','Aset Tetap (2)'],['ht','Hutang & Kewajiban (3)'],['hpp','HPP (5)'],['ops','Biaya Operasi Unit (6)'],['kp','Biaya Kantor Pusat (7)'],['oth','Biaya Lain-lain & Keuangan (8)'],['tax','Pajak & OCI (9)']];
+const LGB=new Set(['hpp','ops','kp','oth','tax']),lgNer=a=>a>='1511001'&&a<'4';
+const lgCat=a=>a[0]==='1'?(a<'18'?'afum':'pjk'):a[0]==='2'?'at':a[0]==='3'?'ht':a[0]==='5'?'hpp':a[0]==='6'?'ops':a[0]==='7'?'kp':a[0]==='8'?'oth':'tax';
+const lgSubN=a=>a.startsWith('15')?'Hubungan Afiliasi':a.startsWith('16')?'Uang Muka':a.startsWith('17')?'Persediaan':a.startsWith('18')?'Pajak Dibayar Dimuka':a.startsWith('19')?'Biaya Dibayar Dimuka':a.startsWith('27')?'Akumulasi Penyusutan':a.startsWith('29')?'Transaksi dalam Penyelesaian':a[0]==='2'?'Aset Tetap':a.startsWith('311')?'Hutang Usaha':a.startsWith('312')?'Hutang Bank':a.startsWith('313')?'Biaya YMH Dibayar':a.startsWith('315')?'Hutang Pajak':a.startsWith('319')?'Kewajiban Imbalan Kerja':a.startsWith('324')?'Hutang Lain-lain':'Kewajiban';
+const lgSub=a=>'123'.includes(a[0])?lgSubN(a):a[0]==='6'?(RAW.GRPN[grpOf(a)]||'Biaya Operasi'):a[0]==='5'?'HPP':a[0]==='7'?'Biaya Kantor Pusat':a[0]==='9'?(a.startsWith('93')?'OCI':'Pajak'):'Lain-lain & Keuangan';
 const UNL=[...UNITS,'Kantor Pusat'];
 function lgRows(){
   const o=JR[Y];if(!o)return null;const m=st.m,ui=st.unit==='ALL'?-1:UNITS.indexOf(st.unit),q=PRINT?'':LG.q.trim().toLowerCase();
-  const base=o.r.filter(r=>'56789'.includes(r[3][0])&&!/^(pendapatan|pend |penghasilan)/i.test(JRN[r[3]]||'')&&(JV_m(r[0],m))&&(ui<0||r[2]===ui));
+  const bb=o.r.filter(r=>'56789'.includes(r[3][0])&&r[3]<='9111004'&&!/^(pendapatan|pend |penghasilan)/i.test(JRN[r[3]]||'')&&(JV_m(r[0],m))&&(ui<0||r[2]===ui));
+  /* akun neraca 1511001 s/d 3xxx (afiliasi, uang muka, persediaan, pajak & dibayar dimuka, aset tetap, hutang); seksi → unit, selain seksi unit = Kantor Pusat */
+  const xn=(o.x||[]).filter(r=>lgNer(r[3])&&JV_m(r[0],m)).map(r=>{const u=SKC.indexOf(r[2]);return[r[0],r[1],u<0?5:u,r[3],r[4],r[5],r[6],r[7],r[2]]}).filter(r=>ui<0||r[2]===ui);
+  const base=bb.concat(xn);
   const R=base.filter(r=>(!LG.cat||lgCat(r[3])===LG.cat)&&(!q||r[3].includes(q)||String(r[4]).toLowerCase().includes(q)||(o.k[r[5]]||'').toLowerCase().includes(q)||jrName(r[3]).toLowerCase().includes(q)||lgSub(r[3]).toLowerCase().includes(q)));
   R.sort(LG.sort==='v'?(a,b)=>Math.abs(b[6])-Math.abs(a[6]):(a,b)=>a[0]-b[0]||a[1]-b[1]||a[3].localeCompare(b[3]));
-  return{o,base,R}}
+  return{o,base,bb,R}}
 const JV_m=(rm,m)=>LG.per==='m'?rm===m:rm<=m;
 function pLedger(){
   const m=st.m,per=LG.per==='m'?MNF[m-1]+' '+Y:ytdL(m);
-  let h=`<div class="ptitle fade"><div><h2>Ledger Biaya</h2><p>${per} · ${UL()} · sumber: Ledger · akun biaya kepala 5 s/d 9 (tanpa akun pendapatan)</p></div>${segB('data-lgp',[['m','Bulan '+MN[m-1]],['y','YTD']],LG.per)}</div>`;
+  let h=`<div class="ptitle fade"><div><h2>Ledger Biaya</h2><p>${per} · ${UL()} · sumber: Ledger · akun 1511001 s/d 9111004 (tanpa akun pendapatan)</p></div>${segB('data-lgp',[['m','Bulan '+MN[m-1]],['y','YTD']],LG.per)}</div>`;
   const G=lgRows();if(!G)return h+`<div class="grid fade">${card('c12','Data ledger belum ada','',`<div class="note">Upload Excel mentah GBU (sheet Ledger) lewat menu Update Data.</div>`)}</div>`;
-  const {base}=G,sum=(rs,f)=>rs.reduce((s,r)=>s+f(r),0),deb=sum(base,r=>Math.max(0,r[6])),kre=sum(base,r=>Math.max(0,-r[6])),net=deb-kre;
-  const byC=LGC.map(([k,l])=>({k,l,v:sum(base.filter(r=>lgCat(r[3])===k),r=>r[6])}));
+  const {bb:base}=G,sum=(rs,f)=>rs.reduce((s,r)=>s+f(r),0),deb=sum(base,r=>Math.max(0,r[6])),kre=sum(base,r=>Math.max(0,-r[6])),net=deb-kre;
+  const byC=LGC.filter(([k])=>LGB.has(k)).map(([k,l])=>({k,l,v:sum(base.filter(r=>lgCat(r[3])===k),r=>r[6])}));
   h+=`<div class="grid kpis fade">`+
    kpi({cls:'c3',hero:1,label:'Total Biaya (Netto)',per,value:rp(net),sub:`${nf(base.length)} baris jurnal · debit − kredit`,exact:net})+
    kpi({cls:'c3',label:'Total Debit',per,value:rp(deb),sub:'pembebanan biaya',acc:'var(--s1)',exact:deb})+
@@ -2308,7 +2313,7 @@ function lgGroups(){
   const body=sh.map(g=>{const op=PRINT||!!q||!!LG.open[g.k];let run=0;
     const hd=`<tr class="lgg clk${op?' on':''}" data-lgg="${esc(g.k)}">${PRINT?'<td></td>':`<td class="chev">${op?'▾':'▸'}</td>`}${PRINT?`<td class="mono">${g.a}</td><td><div class="lgn">${esc(nm(g.a))}</div><div class="mut sm">${esc(lgSub(g.a))}</div></td>`:`<td colspan="2"><div class="lgh"><span class="mono lgk">${g.a}</span><div><div class="lgn">${esc(nm(g.a))}</div><div class="mut sm">${esc(lgSub(g.a))}<span class="lgm"> · ${skS(g.sk)} ${unN(g.ui)} · ${nf(g.rs.length)} jurnal</span></div></div></div></td>`}<td class="mh"><span class="mono">${skS(g.sk)}</span><div class="mut sm">${unN(g.ui)}</div></td><td class="n mut sm mh">${nf(g.rs.length)} jurnal</td><td class="n mh">${g.d?fmo(g.d):''}</td><td class="n mh">${g.c?fmo(g.c):''}</td><td class="n sal">${fmo(g.d-g.c)}</td></tr>`;
     if(!op)return hd;
-    const ch=g.rs.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]||String(a[4]).localeCompare(String(b[4]))).map(r=>{run+=r[6];const tg=`${r[1]?String(r[1]).padStart(2,'0'):'  '}-${MEN[r[0]-1]}-${String(Y).slice(2)}`;return`<tr class="lgc clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td></td><td class="mono sm">${esc(r[4])}<div class="mut lgm">${tg}</div></td><td class="wr sm">${esc(o.k[r[5]]||'')}</td><td class="mono sm mh">${tg}</td><td class="mh"></td><td class="n sm mh">${r[6]>0?fmo(r[6]):'0'}</td><td class="n sm mh">${r[6]<0?fmo(-r[6]):'0'}</td><td class="n sm"><span class="lgm lgv">${r[6]<0?'(':''}${fmo(Math.abs(r[6]))}${r[6]<0?')':''}</span><span class="lgr">${(run<0?'-':'')+fmo(Math.abs(run))}</span></td></tr>`}).join('');
+    const ch=g.rs.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]||String(a[4]).localeCompare(String(b[4]))).map(r=>{run+=r[6];const tg=`${r[1]?String(r[1]).padStart(2,'0'):'  '}-${MEN[r[0]-1]}-${String(Y).slice(2)}`;return`<tr class="lgc clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td></td><td class="mono sm">${esc(r[4])}<div class="mut lgm">${tg}</div></td><td class="wr sm">${esc(o.k[r[5]]||'')}</td><td class="mono sm mh">${tg}</td><td class="mh"></td><td class="n sm mh">${r[6]>0?fmo(r[6]):'0'}</td><td class="n sm mh">${r[6]<0?fmo(-r[6]):'0'}</td><td class="n sm"><span class="lgm lgv">${r[6]<0?'(':''}${fmo(Math.abs(r[6]))}${r[6]<0?')':''}</span><span class="lgr">${run<0?'('+fmo(Math.abs(run))+')':fmo(run)}</span></td></tr>`}).join('');
     return hd+ch}).join('');
   return`<div class="tw"><table class="tbl lgt lggt"><thead><tr><th class="c0"></th><th class="c1">no_perk<div class="sm mut">no_bukti</div></th><th>nama_perk<div class="sm mut">keterangan</div></th><th class="c3 mh">seksi<div class="sm mut">tgl_trans</div></th><th class="n c4 mh">jurnal</th><th class="n c5 mh">trans_deb</th><th class="n c5 mh">trans_kre</th><th class="n c7">saldo<div class="sm mut lgm">nilai · saldo</div></th></tr></thead><tbody>${body||'<tr><td colspan="8" class="mut">Tidak ada jurnal yang cocok.</td></tr>'}
     <tr class="tot"><td colspan="3">Total (${nf(gs.length)} akun·seksi, ${nf(R.length)} baris)</td><td class="mh"></td><td class="mh"></td><td class="n mh">${fmo(D)}</td><td class="n mh">${fmo(K)}</td><td class="n">${fmo(D-K)}</td></tr></tbody></table></div>
@@ -2316,7 +2321,7 @@ function lgGroups(){
 function lgTable(){
   if(LG.view==='g')return lgGroups();
   const G=lgRows();if(!G)return'';const {o,R}=G,sh=PRINT?R:R.slice(0,LG.lim),D=R.reduce((s,r)=>s+Math.max(0,r[6]),0),K=R.reduce((s,r)=>s+Math.max(0,-r[6]),0);
-  return`<div class="tw"><table class="tbl lgt"><thead><tr><th>Kode Akun</th><th>Kategori Biaya</th><th>Tanggal</th><th>Unit Usaha</th><th>No. Bukti · Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${sh.map(r=>`<tr class="clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td><span class="mono">${r[3]}</span><div class="mut sm">${esc(jrName(r[3]))}</div></td><td>${esc(lgSub(r[3]))}</td><td class="mut">${r[1]?String(r[1]).padStart(2,'0'):'–'} ${MN[r[0]-1]}</td><td>${esc(SH[UNL[r[2]]]||UNL[r[2]]||'–')}</td><td class="wr"><span class="mono mut sm">${esc(r[4])}</span><div class="sm">${esc(o.k[r[5]]||'')}</div></td><td class="n">${r[6]>0?fmo(r[6]):''}</td><td class="n">${r[6]<0?fmo(-r[6]):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Tidak ada jurnal yang cocok.</td></tr>'}
+  return`<div class="tw"><table class="tbl lgt"><thead><tr><th>Kode Akun</th><th>Kategori</th><th>Tanggal</th><th>Unit Usaha</th><th>No. Bukti · Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th></tr></thead><tbody>${sh.map(r=>`<tr class="clk" data-lgv="${esc(r[4])}" data-lga2="${r[3]}"><td><span class="mono">${r[3]}</span><div class="mut sm">${esc(jrName(r[3]))}</div></td><td>${esc(lgSub(r[3]))}</td><td class="mut">${r[1]?String(r[1]).padStart(2,'0'):'–'} ${MN[r[0]-1]}</td><td>${esc(SH[UNL[r[2]]]||UNL[r[2]]||'–')}</td><td class="wr"><span class="mono mut sm">${esc(r[4])}</span><div class="sm">${esc(o.k[r[5]]||'')}</div></td><td class="n">${r[6]>0?fmo(r[6]):''}</td><td class="n">${r[6]<0?fmo(-r[6]):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Tidak ada jurnal yang cocok.</td></tr>'}
     <tr class="tot"><td colspan="5">Total (${nf(R.length)} baris)</td><td class="n">${fmo(D)}</td><td class="n">${fmo(K)}</td></tr><tr class="tot sub"><td colspan="5">Biaya netto (debit − kredit)</td><td class="n" colspan="2">${fmo(D-K)}</td></tr></tbody></table></div>
     <div class="note">Debit = pembebanan biaya, kredit = koreksi/pengurang biaya. Akun pendapatan (4xxx dan pendapatan lain-lain) tidak ditampilkan.${PRINT?' Rupiah penuh.':' jt = juta, M = miliar.'}</div>`+(PRINT?'':moreB('data-lgl',R.length-sh.length,50)+lessB('data-lgl',LG.lim>50&&R.length<=LG.lim))}
 
@@ -3026,7 +3031,7 @@ async function rawExtract(wb){
     else if(x.vb&&x.d-x.c)REST.push([r,x,skn])}
   /* baris lain dari voucher yang sama (kas/bank, neraca, seksi lain) agar jurnal bisa ditampilkan lengkap */
   const VS=new Set();Object.entries(out.jr).forEach(([y,o])=>o.r.forEach(q=>VS.add(y+'|'+q[4])));Object.entries(out.kl||{}).forEach(([y,q])=>q.r.forEach(r=>VS.add(y+'|'+r[3])));
-  REST.forEach(([r,x,skn])=>{const[y2,m2,d2]=rawYMD(r[H.tgl_trans]);if(!y2||!m2||!out.jr[y2]||(!VS.has(y2+'|'+x.vb)&&!x.a.startsWith('3131')))return;const o=out.jr[y2],ket=String(r[H.keterangan]??'').trim();let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}(o.x??=[]).push([m2,d2,skn,x.a,x.vb,ki,x.d-x.c,x.s]);if(x.nm&&!out.jn[x.a])out.jn[x.a]=tcase(x.nm);if(x.nm0){const q=out.jn0[y2]??={};if(!(x.a in q))q[x.a]=x.nm0}});
+  REST.forEach(([r,x,skn])=>{const[y2,m2,d2]=rawYMD(r[H.tgl_trans]);if(!y2||!m2||!out.jr[y2]||(!VS.has(y2+'|'+x.vb)&&!x.a.startsWith('3131')&&!(x.a>='1511001'&&x.a<'4')))return;const o=out.jr[y2],ket=String(r[H.keterangan]??'').trim();let ki=o._i.get(ket);if(ki==null){ki=o.k.length;o._i.set(ket,ki);o.k.push(ket)}(o.x??=[]).push([m2,d2,skn,x.a,x.vb,ki,x.d-x.c,x.s]);if(x.nm&&!out.jn[x.a])out.jn[x.a]=tcase(x.nm);if(x.nm0){const q=out.jn0[y2]??={};if(!(x.a in q))q[x.a]=x.nm0}});
   jrDone(out.jr);Object.values(out.kl).forEach(q=>delete q._i);Object.values(out.hp).forEach(q=>delete q._i);
   const yrs=Object.entries(yc).sort((a,b)=>b[1]-a[1]);if(!yrs.length)throw new Error('Tanggal transaksi di ledger tidak terbaca.');
   const YR=+yrs[0][0];out.year=YR;out.hpo={[YR]:hpo0};out.info.ledgerRows=L.length;
