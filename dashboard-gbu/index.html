@@ -3407,7 +3407,7 @@ function summaryRows(){const out=[];let t={s:0,h:0,b:0,op:0};
   out.push(['Total Jan–'+MN[LAST-1],+(t.s/1e6).toFixed(1),+(t.h/1e6).toFixed(1),+(t.b/1e6).toFixed(1),+(t.op/1e6).toFixed(1),t.s?+(t.op/t.s).toFixed(4):0,+(kbTot(LAST,isCash)/1e6).toFixed(1)]);return out}
 async function pushData(note){
   const gz=await gzB64(JSON.stringify(D));
-  const r=await api({a:'push',k:CLOUD.code,kind:'data',gz,note:note||('Data '+Y+' s/d '+MNF[LAST-1]),dev:devName(),sum:summaryRows(),sumTitle:'Ringkasan Laba Rugi GBU '+Y},180000);
+  const r=await api({a:'push',k:CLOUD.code,kind:'data',gz,note:note||('Data '+Y+' s/d '+MNF[LAST-1]),dev:devName(),sum:[],sumTitle:'Ringkasan disembunyikan demi keamanan. Angka hanya bisa dilihat di dashboard (dengan ID & kode)'},180000);
   if(!r.ok)throw new Error(r.err==='kode'?'Kode update tidak berlaku.':'Spreadsheet menolak: '+(r.msg||r.err));
   try{await IDB.set(DKEY,{ver:r.ver,at:r.at,D})}catch(e){}CS.ver=r.ver;CS.at=r.at;DATA_META={src:'cloud',ts:r.at,ver:r.ver};setChip('ok','Terbaru · data per '+fAt(r.at));return r}
 function shellHTML(n){
