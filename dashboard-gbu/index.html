@@ -895,6 +895,8 @@ body.printing .tdsrc,body.printing .tdov{display:none!important}body.printing .t
 .hdtb thead th.frz{background:#425D90!important}.ymflt .hdtb th{background:#425D90!important;color:#fff!important}.xlf{border-collapse:separate;border-spacing:0}.xlf th,.xlf td{border-width:0 1px 1px 0}.xlf tr>:first-child{border-left-width:1px}.xlf thead tr:first-child th{border-top-width:1px}.xlf thead tr+tr th:first-child{border-left-width:0}
 [data-theme="light"] .xlf .frzl{box-shadow:6px 0 8px -6px rgba(15,23,42,.18)}body.printing .xlf .frz{position:static!important;box-shadow:none!important}body.printing .xlf{border-collapse:collapse}
 body.printing .pvtab.pvm .ptitle{display:flex!important}
+.xlpick{position:absolute;z-index:80;width:260px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);padding:8px;display:flex;flex-direction:column;gap:6px}
+.xlpick .xlpt{font-size:11px;font-weight:700;color:var(--tx3);padding:2px 6px;text-transform:uppercase;letter-spacing:.05em}.xlpick button{text-align:left;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:13px;cursor:pointer}.xlpick button:hover{background:rgba(59,130,246,.12)}.xlpick button span{display:block;font-size:11px;color:var(--tx3);margin-top:2px}
 </style>
 </head>
 <body>
@@ -1812,7 +1814,11 @@ const xlLab=(y,k)=>MNF[k-1].slice(0,3)+" '"+String(y).slice(2);
 const xlMon=k=>['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][k-1];
 function xlFile(kind){
   try{
-    const m=st.m;if(kind==='tdp'||kind==='hd'){const nm2=kind==='tdp'?`TDP_GBU_${xlMon(m)}_${String(Y).slice(2)}.xlsx`:`Rekap_Hutang_Dagang_GBU_${xlMon(m)}_${String(Y).slice(2)}.xlsx`;XL.save(kind==='tdp'?xlTdp(m):xlHd(m),nm2);toast('Excel diunduh: '+esc(nm2),4000);return}
+    const m=st.m;if(kind==='tdp'||kind==='hd'){xlPick(kind);return}
+    if(/^(tdp|hd)\|/.test(kind)){const[k,rg]=kind.split('|'),yy=String(Y).slice(2),base=k==='tdp'?'TDP_GBU':'Rekap_Hutang_Dagang_GBU';let wb,nm2;
+      if(rg==='ytd'){wb=XL.book();for(let q=1;q<=m;q++)(k==='tdp'?xlTdp:xlHd)(q,wb);nm2=`${base}_Jan-${xlMon(m)}_${yy}.xlsx`}
+      else{wb=(k==='tdp'?xlTdp:xlHd)(m);nm2=`${base}_${xlMon(m)}_${yy}.xlsx`}
+      XL.save(wb,nm2);toast('Excel diunduh: '+esc(nm2),4000);return}
     const nm=kind==='hut'?`Hutang_Pajak_GBU_${xlMon(m)}_${Y}.xlsx`:kind==='ymhd'?`Aging_GBU_By_YMHD_${xlMon(m)}_${String(Y).slice(2)}.xlsx`:`Hutang_lain_lain_GBU_${xlMon(m)}_${String(Y).slice(2)}.xlsx`;
     const b=kind==='hut'?xlHut(m):kind==='ymhd'?xlYmh(m):xlHl(m);XL.save(b,nm);toast('Excel diunduh: '+esc(nm),4000)}
   catch(e){console.error(e);toast('Gagal membuat Excel: '+esc(e.message),6000)}}
@@ -4171,8 +4177,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdk]
   bgStart('Menyimpan kelompok TDP');try{await pushData('Kelompok TDP diperbarui');bgEnd(true,'Kelompok TDP tersimpan & terkirim ke semua pengguna.')}catch(err){bgEnd(false,'Belum terkirim: '+err.message)}},true);
 
 /* ---------- Excel: format kertas kerja TDP & Rekap Hutang Dagang ---------- */
-function xlTdp(m){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada.');
-  const wb=XL.book(),A10={font:'Arial',sz:10},BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DF='[$-13809]dd\\ mmmm\\ yyyy;@';
+
+/* pilihan periode unduh Excel (TDP & Hutang Dagang) */
+function xlPick(kind){document.querySelectorAll('.xlpick').forEach(e=>e.remove());const b=document.querySelector(`[data-xls="${kind}"]`);if(!b)return;
+  const r=b.getBoundingClientRect(),m=st.m,el=document.createElement('div');el.className='xlpick';
+  el.innerHTML=`<div class="xlpt">Unduh Excel</div><button data-xlsr="${kind}|m">Bulan ${MNF[m-1]} ${Y} saja</button><button data-xlsr="${kind}|ytd">Januari s/d ${MNF[m-1]} ${Y}<span>satu sheet per bulan</span></button>`;
+  el.style.top=(r.bottom+6+scrollY)+'px';el.style.left=Math.max(8,Math.min(r.right-260,innerWidth-268))+'px';document.body.appendChild(el);
+  setTimeout(()=>{const off=e=>{if(!el.contains(e.target)){el.remove();document.removeEventListener('click',off,true)}};document.addEventListener('click',off,true)},0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xlsr]');if(!b)return;e.stopPropagation();document.querySelectorAll('.xlpick').forEach(x=>x.remove());xlFile(b.dataset.xlsr)},true);
+function xlTdp(m,wb0){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada.');
+  const wb=wb0||XL.book(),s2N=wb0?`GBU TDP Biaya ${xlMon(m)}'${String(Y).slice(2)}`:'GBU TDP Biaya',A10={font:'Arial',sz:10},BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DF='[$-13809]dd\\ mmmm\\ yyyy;@';
   const s=(o)=>Object.assign({},A10,o),GR='FFC5E0B4',BL='FFD9E1F2';
   const shN=`TDP LPG ${xlMon(m)}'${String(Y).slice(2)}`,ws=wb.sheet(shN,{cols:[2.86,6,20,22,30.43,39.29,18,16,10,10,18,25,20,26,25,24],freeze:'A5'});
   ws.set(1,1,'Rekap Tdp PT Gbu ( Unit Tabung, bulk, dan CNG)',s({b:1,i:1}));ws.set(2,1,`Per ${new Date(R.cut*864e5).getUTCDate()} ${MNF[m-1]} ${Y}`,s({b:1,i:1}));
@@ -4194,10 +4208,10 @@ function xlTdp(m){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada.');
     ws.f(r,15,XL.ref(r-1,15),Math.round(sp.end),s({b:1,fill:BL,bd:BD,nf:NF}));tots.push(r);r+=2});
   ws.set(r,1,`TOTAL ${MNF[m-1].toUpperCase()} ${Y}`,s({b:1,h:'center',bd:BD}));for(let c=2;c<=5;c++)ws.style(r,c,s({bd:BD}));ws.merge(r,1,r,5);
   [6,7,8,9,10,11,14,15].forEach(c=>{const v=tots.reduce((t,q)=>{const o=ws.rows.get(q).c.get(c);return t+((o&&o.v&&o.v.v)||0)},0);ws.f(r,c,tots.length?'+'+tots.map(q=>XL.ref(q,c)).join('+'):'0',v,s({b:1,bd:BD,nf:NF}))});
-  const grand=r;r++;ws.f(r,15,`'GBU TDP Biaya'!G5`,Math.round(R.Pt),s({nf:NF}));ws.set(r,16,'Control balance',s({}));r++;ws.f(r,15,`${XL.ref(grand,15)}-${XL.ref(r-1,15)}`,0,s({nf:NF}));
+  const grand=r;r++;ws.f(r,15,`'${s2N.replace(/'/g,"''")}'!G5`,Math.round(R.Pt),s({nf:NF}));ws.set(r,16,'Control balance',s({}));r++;ws.f(r,15,`${XL.ref(grand,15)}-${XL.ref(r-1,15)}`,0,s({nf:NF}));
   /* sheet 2: GBU TDP Biaya */
   const NF2='_(* #,##0_);_(* \\(#,##0\\);_(* "-"_);_(@_)',DF2='[$-409]d\\-mmm\\-yy;@';
-  const w2=wb.sheet('GBU TDP Biaya',{cols:[1.43,16.71,11,9.14,30.71,9.71,15.29,15.14,9.14,12,12,12.29,13.71,12.29,16.86,12.14,12,12.71]});
+  const w2=wb.sheet(s2N,{cols:[1.43,16.71,11,9.14,30.71,9.71,15.29,15.14,9.14,12,12,12.29,13.71,12.29,16.86,12.14,12,12.71]});
   const t2=(rr,c,v,o)=>w2.set(rr,c,v,s(Object.assign({nf:NF2},o||{})));
   t2(1,4,'Uraian ',{b:1,bd:BD});t2(1,6,'Rekapan ',{b:1,bd:{r:'thin',t:'thin',b:'thin'}});
   const top=[['TDP Operasi Biaya ',null],['TDP Operasi ( Aktiva)',null],['TDP LPG ',null]];
@@ -4229,9 +4243,9 @@ t2(2,4,'TDP Operasi Biaya ',{bd:{l:'thin',r:'thin'}});w2.f(2,6,'+'+XL.ref(b1.sal
   t2(9,4,'Selisih ',{bd:{l:'thin',r:'thin',b:'thin'}});w2.f(9,6,`${XL.ref(7,6)}-${XL.ref(8,6)}`,Math.round(R.Pt+R.Bo.tot+R.Ao.tot-R.gl),s({nf:NF2,bd:{r:'thin',b:'thin'}}));
   w2.h(1,16.5);w2.h(7,16.5);
   return wb}
-function xlHd(m){const R=hdRep(m);if(!R)throw new Error('Data hutang dagang belum ada.');
-  const wb=XL.book(),BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DU='mm-dd-yy',s=o=>Object.assign({font:'Arial',sz:10},o);
-  const ws=wb.sheet('Rekap Hutang Dagang',{cols:[2.9,10,9.14,13.9,45.9,14.6,17.7,15.4,17.3,18,15.4,15.4,15.4,10.4,16.6,12.3,13.7,13.4,15.9,18.4,16.1,19.1,16.3]});
+function xlHd(m,wb0){const R=hdRep(m);if(!R)throw new Error('Data hutang dagang belum ada.');
+  const wb=wb0||XL.book(),BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DU='mm-dd-yy',s=o=>Object.assign({font:'Arial',sz:10},o);
+  const ws=wb.sheet(wb0?`Rekap Hutang Dagang ${xlMon(m)}'${String(Y).slice(2)}`:'Rekap Hutang Dagang',{cols:[2.9,10,9.14,13.9,45.9,14.6,17.7,15.4,17.3,18,15.4,15.4,15.4,10.4,16.6,12.3,13.7,13.4,15.9,18.4,16.1,19.1,16.3]});
   ws.set(1,1,'Laporan Aging Hutang Dagang Lengkap (s/d >1 Tahun)',s({b:1,h:'center'}));ws.merge(1,1,1,22);
   ws.set(2,4,'Tanggal Cut-Off:',s({}));const cd=new Date(R.cut*864e5);ws.set(2,5,XL.ser(cd.getUTCFullYear(),cd.getUTCMonth()+1,cd.getUTCDate()),s({nf:DU}));
   ws.set(3,1,'REKAP HUTANG DAGANG AGING ',s({b:1}));ws.set(4,1,`PT GBU PER ${MNF[m-1].toUpperCase()} ${Y}`,s({b:1}));
