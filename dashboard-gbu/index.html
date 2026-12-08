@@ -890,6 +890,11 @@ body.printing .xlf th,body.printing .xlf td{font-family:Arial,Helvetica,sans-ser
 body.printing .xlf thead th{background:#fff;color:#000}body.printing .hdtb thead th{background:#425D90!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.printing .xlf tr.xs td{background:#C5E0B4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printing .xlf tr.xt td{background:#D9E1F2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.printing .tdsrc,body.printing .tdov{display:none!important}body.printing .tdlpg td.wr{min-width:150px;max-width:260px}body.printing .tdop td.wr{min-width:140px}body.printing .hdtb td:nth-child(4){min-width:130px}body.printing .hdtb th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.xlf .frz{position:sticky;z-index:2;background-clip:padding-box}.xlf tr>.frz{background-color:var(--card)!important}.xlf thead .frz{z-index:4}.xlf .frzl{box-shadow:6px 0 8px -6px rgba(0,0,0,.55)}
+.xlf tr.xs .frz{background-image:linear-gradient(rgba(112,173,71,.22),rgba(112,173,71,.22))}.xlf tr.xt .frz{background-image:linear-gradient(rgba(68,114,196,.2),rgba(68,114,196,.2))}
+.hdtb thead th.frz{background:#425D90!important}.ymflt .hdtb th{background:#425D90!important;color:#fff!important}.xlf{border-collapse:separate;border-spacing:0}.xlf th,.xlf td{border-width:0 1px 1px 0}.xlf tr>:first-child{border-left-width:1px}.xlf thead tr:first-child th{border-top-width:1px}.xlf thead tr+tr th:first-child{border-left-width:0}
+[data-theme="light"] .xlf .frzl{box-shadow:6px 0 8px -6px rgba(15,23,42,.18)}body.printing .xlf .frz{position:static!important;box-shadow:none!important}body.printing .xlf{border-collapse:collapse}
+body.printing .pvtab.pvm .ptitle{display:flex!important}
 </style>
 </head>
 <body>
@@ -2482,17 +2487,26 @@ function render(){
 /* judul kolom tabel rincian (BYMHD/Hutang Lain-lain) menempel di atas layar saat halaman di-scroll */
 let YMF=[];
 function ymFloatInit(){YMF.forEach(f=>f.el.remove());YMF=[];if(PRINT)return;
-  view.querySelectorAll('.tw.ymw').forEach(tw=>{const t=tw.querySelector('table.ymd'),th=t&&t.tHead;if(!th)return;
+  view.querySelectorAll('.tw.ymw').forEach(tw=>{const t=tw.querySelector('table.ymd,table.xlf'),th=t&&t.tHead;if(!th)return;
     const el=document.createElement('div');el.className='ymflt';const ct=document.createElement('table');ct.className=t.className;ct.appendChild(th.cloneNode(true));el.appendChild(ct);document.body.appendChild(el);YMF.push({el,tw,t,th,ct})});
   ymFloatSync(true)}
 function ymFloatSync(size){YMF.forEach(f=>{const r=f.tw.getBoundingClientRect(),hh=f.th.getBoundingClientRect().height,show=r.top<0&&r.bottom>hh+40&&!PRINT;
   f.el.style.display=show?'block':'none';if(!show)return;
   if(size||f.w!==r.width){f.w=r.width;f.ct.style.width=f.t.getBoundingClientRect().width+'px';const src=f.th.querySelectorAll('th'),dst=f.ct.querySelectorAll('th');src.forEach((c,i)=>{const w=c.getBoundingClientRect().width;dst[i].style.width=dst[i].style.minWidth=dst[i].style.maxWidth=w+'px';dst[i].style.boxSizing='border-box'})}
   f.el.style.left=r.left+'px';f.el.style.width=f.tw.clientWidth+'px';const x=f.tw.scrollLeft;f.ct.style.transform=`translateX(${-x}px)`;
-  f.ct.querySelectorAll('th.c0,th.c1').forEach(c=>{c.style.position='relative';c.style.left=x+'px';c.style.zIndex=2})})}
+  f.ct.querySelectorAll('th.c0,th.c1,th.frz').forEach(c=>{c.style.position='relative';c.style.left=x+'px';c.style.zIndex=2})})}
 addEventListener('scroll',()=>ymFloatSync(),{passive:true});addEventListener('resize',()=>ymFloatSync(true));
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ymw'))ymFloatSync()},{capture:true,passive:true});
-function drawCharts(){setTimeout(ymFloatInit,0);view.querySelectorAll('[data-ci]').forEach(el=>{el.innerHTML=CH[+el.dataset.ci](Math.max(240,el.clientWidth))});
+
+/* bekukan kolom kiri tabel kertas kerja (seperti freeze panes Excel); di HP cukup kolom pertama */
+function xlFreeze(){if(PRINT)return;view.querySelectorAll('table.xlf[data-frz]').forEach(t=>{const n=+(innerWidth<700?t.dataset.frzm:t.dataset.frz)||0;if(!n)return;
+  const ref=[...t.tBodies[0].rows].find(r=>[...r.cells].every(c=>c.colSpan===1)&&r.cells.length>=n);if(!ref)return;
+  const L=t.getBoundingClientRect().left,off=[...ref.cells].slice(0,n).map(c=>c.getBoundingClientRect().left-L);
+  const mark=(rows)=>{const occ=[];[...rows].forEach((r,ri)=>{let col=0;[...r.cells].forEach(c=>{while(occ[ri]&&occ[ri][col])col++;const cs=c.colSpan||1,rs=c.rowSpan||1;
+      for(let a=0;a<rs;a++)for(let b=0;b<cs;b++){(occ[ri+a]??=[])[col+b]=1}
+      if(col<n&&col+cs<=n){c.classList.add('frz');c.style.left=off[col]+'px';if(col+cs===n)c.classList.add('frzl')}col+=cs})})};
+  if(t.tHead)mark(t.tHead.rows);mark(t.tBodies[0].rows)})}
+function drawCharts(){setTimeout(()=>{xlFreeze();ymFloatInit()},0);view.querySelectorAll('[data-ci]').forEach(el=>{el.innerHTML=CH[+el.dataset.ci](Math.max(240,el.clientWidth))});
   if(!PRINT)view.querySelectorAll('.tw').forEach(w=>{const o=w.scrollWidth>w.clientWidth+2;w.classList.toggle('ovf',o);if(o&&!(w.previousElementSibling&&w.previousElementSibling.classList.contains('twh')))w.insertAdjacentHTML('beforebegin','<div class="twh">⇆ Geser tabel ke samping untuk melihat kolom lain (kolom pertama tetap terlihat)</div>')})}
 fM.onchange=()=>{st.m=+fM.value;save();render()};
 fU.onchange=()=>{st.unit=fU.value;save();render()};
@@ -2573,13 +2587,17 @@ function preparePrint(which,opt){
   const stamp=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
   const src=DATA_META.src==='excel'?'Excel “'+esc(DATA_META.file||'')+'”':'data bawaan dashboard';
   TIPS=[];CH=[];
-  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${opt.all&&PVTABS[pg[0]]?pvAllTabs(pg[0]):({exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl,tdp:pTdp,hutdag:pHd})[pg[0]]()}</div>`).join('');
+  view.innerHTML=pgs.map((pg,i)=>`<div class="ppage${pg[0]==='exec'?' exec':''}${['jual','aset'].includes(pg[0])?' pbreak':''}"><div class="phead"><div><b>Dashboard Laporan Keuangan GBU ${Y}</b><br>${pg[1].replace('{Y}',Y).replace('{PY}',PY)} · Periode Jan – ${MNF[st.m-1]} ${Y} · ${pg[3]?UL():'Semua Unit'}</div><div class="r">Bagian ${i+1} dari ${pgs.length}<br>Sumber: ${src} · Dicetak ${stamp}</div></div>${pvBody(pg[0],opt,{exec:pExec,sum:pSum,lr:pLR,yoy:pYoY,cf:pCF,kb:pKB,jual:pJual,aset:pAset,ledger:pLedger,hutpph:pHut,ymhd:pYmh,hutlain:pHl,tdp:pTdp,hutdag:pHd})}</div>`).join('');
   drawCharts();
 }
 function endPrint(){if(!PRINT)return;pvClose();document.body.classList.remove('printing','pexec','pdense');PRINT=null;render()}
 function doPrint(which){pvOpen(which)}
 /* ===== Pratinjau cetak: atur kertas, orientasi, margin, skala, warna & isi sebelum dicetak ===== */
 const PVTABS={hutpph:{get:()=>HP.t,set:v=>HP.t=v,ids:()=>HPA.map(x=>x.id),fn:()=>pHut()},ymhd:{get:()=>YM.t,set:v=>YM.t=v,ids:()=>['sum',...YMA.map(x=>x.id)],fn:()=>pYmh()},hutlain:{get:()=>HL.t,set:v=>HL.t=v,ids:()=>['sum',...HLA.map(x=>x.id)],fn:()=>pHl()},tdp:{get:()=>TD.t,set:v=>TD.t=v,ids:()=>['sum','P','B','A'],fn:()=>pTdp()}};
+/* isi halaman saat dicetak; TDP & Hutang Dagang bisa dicetak per bulan Januari s/d bulan terpilih */
+function pvBody(id,opt,F){const one=()=>opt.all&&PVTABS[id]?pvAllTabs(id):F[id]();
+  if(!(['tdp','hutdag'].includes(id)&&PRINT&&PRINT.which==='this'&&PV.rng==='ytd'))return one();
+  const keep=st.m;let h='';try{for(let k=1;k<=keep;k++){st.m=k;const part=one();h+=part.includes('class="pvtab')?part.replace(/class="pvtab( pvbrk)?"/g,(x,b,o)=>`class="pvtab${k>1||b?' pvbrk':''}${b?'':' pvm'}"`):`<div class="pvtab${k>1?' pvbrk':''} pvm">${part}</div>`}}finally{st.m=keep}return h}
 function pvAllTabs(pg){const T=PVTABS[pg],keep=T.get();let h='';T.ids().forEach((id,i)=>{T.set(id);h+=`<div class="pvtab${i?' pvbrk':''}">${T.fn()}</div>`});T.set(keep);return h}
 const PAPER={A4:[210,297,'A4'],F4:[215,330,'F4 / Folio'],Letter:[216,279,'Letter'],Legal:[216,356,'Legal']};
 let PV=Object.assign({which:'this',paper:'A4',ori:'L',mar:'n',scale:'auto',bw:0,all:0},(()=>{try{return JSON.parse(localStorage.getItem('gbu-pv')||'{}')}catch(e){return{}}})());
@@ -2598,6 +2616,7 @@ function pvBar(){
   document.getElementById('pvbar').innerHTML=`<div class="pvin"><div class="pvt"><b>Pratinjau cetak</b><span id="pvInfo"></span></div>
     <div class="pvf"><label>Yang dicetak${o('pvW',[['this','Halaman ini ('+esc(curName)+')'],['exec','Laporan (1 halaman)'],['all','Laporan lengkap']],PV.which)}</label>
     ${tabs?`<label>Isi${o('pvA',[[0,'Tab yang sedang dibuka'],[1,'Semua tab di halaman ini']],PV.all)}</label>`:''}
+    ${['tdp','hutdag'].includes(st.page)&&PV.which==='this'?`<label>Periode${o('pvR',[['m','Bulan '+MNF[st.m-1]+' saja'],['ytd','Januari s/d '+MNF[st.m-1]+' (per bulan)']],PV.rng||'m')}</label>`:''}
     ${st.page==='ymhd'&&PV.which==='this'?`<label>Kolom bulan (rincian)${o('pvK',[['all','Semua bulan s/d '+MNF[st.m-1]],['3','3 bulan terakhir'],['1','Bulan '+MNF[st.m-1]+' saja']],PV.ymk||'all')}</label>`:''}
     <label>Kertas${o('pvP',Object.entries(PAPER).map(([k,v])=>[k,v[2]]),PV.paper)}</label>
     <label>Orientasi${o('pvO',[['L','Mendatar'],['P','Tegak']],PV.ori)}</label>
@@ -2606,7 +2625,7 @@ function pvBar(){
     <label>Warna${o('pvC',[[0,'Berwarna'],[1,'Hitam putih']],PV.bw)}</label>${PVMOB?`<div class="pvhint">Di HP: pada jendela cetak pilih kertas <b>${PAPER[PV.paper]?PAPER[PV.paper][2]:PV.paper}</b> dan orientasi <b>${PV.ori==='L'?'Mendatar (Landscape)':'Tegak (Portrait)'}</b> agar sama dengan pratinjau ini.</div>`:''}</div>
     <div class="pva"><button class="btn" id="pvX">Tutup</button><button class="btn primary" id="pvGo">🖨 Cetak / Simpan PDF</button></div></div>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{f(e.value);pvSave();pvRender()}};
-  on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>{PV.ori=v;PV.om=1});on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
+  on('pvW',v=>PV.which=v);on('pvA',v=>PV.all=+v);on('pvR',v=>PV.rng=v);on('pvK',v=>PV.ymk=v);on('pvP',v=>PV.paper=v);on('pvO',v=>{PV.ori=v;PV.om=1});on('pvM',v=>PV.mar=v);on('pvS',v=>PV.scale=v);on('pvC',v=>PV.bw=+v);
   document.getElementById('pvX').onclick=()=>endPrint();
   document.getElementById('pvGo').onclick=()=>window.print()}
 function pvRender(){
@@ -4069,7 +4088,7 @@ function pTdp(){
     const nq=R.B.L.filter(x=>x.c==='P'&&x.sup==='?'&&x.dn<=R.cut).length,neg=R.P.filter(s=>s.c!=='?'&&s.end<-0.5).length;
     if((nq||neg)&&!PRINT)h+=`<div class="sknote bad fade"><b>⚠ Saldo per supplier belum akurat:</b> ${nf(nq)} baris TDP persediaan sejak awal tahun belum punya nama supplier di keterangan ledger${neg?`, sehingga ${nf(neg)} supplier saldonya minus`:''}. Total PTDP Persediaan tetap akurat (cocok GL). ${tdAdm()?'Tetapkan suppliernya lewat tombol <b>ubah</b> di grup "Supplier belum teridentifikasi" (cukup sekali, tersimpan untuk semua pengguna).':'Admin dapat menetapkan suppliernya.'} Agar ke depan otomatis, tulis kode supplier di <b>awal</b> keterangan (mis. "KSO 120.000KG 008/10"), karena keterangan ledger terpotong di sekitar 30 huruf.</div>`;
     h+=`<div class="grid fade">${card('c12','Rekap Tdp PT Gbu ( Unit Tabung, bulk, dan CNG)',`Per ${per} · PTDP Persediaan per supplier · ${PRINT?'':'klik baris untuk melihat jurnalnya · '}saldo awal = saldo akhir bulan sebelumnya`,
-      `<div class="tw"><table class="xlf tdlpg"><thead><tr><th>No</th><th>Tgl Pencatatan (TDP)</th><th>No. PO / Ref</th><th>No. TDP / Jurnal</th><th>Keterangan Transaksi</th><th>Volume Bulk (Kg)</th><th>Volume CNG</th><th>Volume 12 kg</th><th>Volume 50 kg</th><th>Harga Satuan (Rp)</th><th>Debet / TDP (Pembelian) (Rp)</th><th>Tgl Pembayaran (PTDP)</th><th>No. PTDP / Jurnal Bayar</th><th>Kredit / PTDP (Pembayaran) (Rp)</th><th>Saldo Akhir Berjalan (Rp)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      `<div class="tw ymw"><table class="xlf tdlpg" data-frz="5" data-frzm="1"><thead><tr><th>No</th><th>Tgl Pencatatan (TDP)</th><th>No. PO / Ref</th><th>No. TDP / Jurnal</th><th>Keterangan Transaksi</th><th>Volume Bulk (Kg)</th><th>Volume CNG</th><th>Volume 12 kg</th><th>Volume 50 kg</th><th>Harga Satuan (Rp)</th><th>Debet / TDP (Pembelian) (Rp)</th><th>Tgl Pembayaran (PTDP)</th><th>No. PTDP / Jurnal Bayar</th><th>Kredit / PTDP (Pembayaran) (Rp)</th><th>Saldo Akhir Berjalan (Rp)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
       <div class="note">Volume dibaca dari keterangan ledger (KG/TON/MT, MMBTU/M3); harga satuan = debet ÷ volume. No. PO tidak ada di ledger. Control balance: total PTDP Persediaan ${tdF(R.Pt)} masuk ke Rekap TDP.</div>`)}</div>`;
     return h}
   const O=t==='B'?R.Bo:R.Ao,lab=t==='B'?'TDP Operasi-Biaya':'TDP OPERASI - AKTIVA';
@@ -4079,7 +4098,7 @@ function pTdp(){
   O.un.forEach(p=>{TT-=p.left;PJ+=p.left;rows.push(`<tr class="clk tdun" data-lgv="${esc(p.c.vb)}" data-lga2="${TDA}" data-lgy="${p.c.y}"><td>${esc(p.c.vb)}</td><td class="c">${tdDS(p.c.dn)}</td><td class="c">${esc(p.c.noT||'')}</td><td class="wr">PTDP tanpa pasangan TDP: ${esc(p.c.k)} ${tdSrc(p.c)}${tdBtn(p.c)}</td><td class="c">${esc(p.c.unit||'')}</td><td class="n">-</td><td class="c">${esc(p.c.vb)}</td><td class="c">${tdDS(p.c.dn)}</td><td class="n">${tdF(p.left)}</td><td class="n">${tdF(-p.left)}</td>${TDAGE.map(()=>'<td></td>').join('')}</tr>`)});
   const ctl=t==='B'?R.Bo.tot:R.Ao.tot;
   h+=`<div class="grid fade">${card('c12',`PT GBU · ${lab}`,`Per ${tdDS(R.cut)} · TDP yang masih terbuka di awal bulan atau dibuka bulan ini · PTDP = penutupan di ${MNF[m-1]} ${Y} · umur dari tanggal TDP`,
-    `<div class="tw"><table class="xlf tdop"><thead><tr><th rowspan="2">NO.BUKTI</th><th rowspan="2">TGL TDP</th><th rowspan="2">NO. TDP</th><th rowspan="2">KETERANGAN</th><th rowspan="2">Unit</th><th rowspan="2">Saldo Awal</th><th colspan="3">PTDP</th><th rowspan="2">TOTAL</th><th colspan="7">UMUR TDP</th></tr><tr><th>No Jurnal</th><th>Tanggal</th><th>Jumlah</th>${TDAGEL.map(l=>`<th>${l}</th>`).join('')}</tr></thead>
+    `<div class="tw ymw"><table class="xlf tdop" data-frz="4" data-frzm="1"><thead><tr><th rowspan="2">NO.BUKTI</th><th rowspan="2">TGL TDP</th><th rowspan="2">NO. TDP</th><th rowspan="2">KETERANGAN</th><th rowspan="2">Unit</th><th rowspan="2">Saldo Awal</th><th colspan="3">PTDP</th><th rowspan="2">TOTAL</th><th colspan="7">UMUR TDP</th></tr><tr><th>No Jurnal</th><th>Tanggal</th><th>Jumlah</th>${TDAGEL.map(l=>`<th>${l}</th>`).join('')}</tr></thead>
     <tbody>${rows.join('')||'<tr><td colspan="17" class="c mut">Tidak ada TDP terbuka.</td></tr>'}<tr class="xt"><td colspan="5" class="r">SALDO</td><td class="n">${tdF(SA)}</td><td></td><td></td><td class="n">${tdF(PJ)}</td><td class="n">${tdF(TT)}</td>${ag.map(v=>`<td class="n">${tdF(v)}</td>`).join('')}</tr>
     <tr class="xc"><td colspan="5" class="r">Control Balance</td><td class="n">${tdF(ctl)}</td><td colspan="3"></td><td class="n ${Math.round(TT-ctl)?'bad':'good'}">${Math.round(TT-ctl)?tdF(TT-ctl):'0 ✓'}</td><td colspan="7"></td></tr></tbody></table></div>`)}</div>`;
   return h}
@@ -4131,7 +4150,7 @@ function pHd(){
   const tr=R.rows.map((r,i)=>{const b=tdBk(r.age),p=r.pays,lp=p[p.length-1];
     return`<tr class="clk" data-lgv="${esc(r.it.x.vb)}" data-lga2="${r.it.a}" data-lgy="${r.it.x.y}"><td class="c">${i+1}</td><td>PT GBU</td><td>${esc(r.unit)}</td><td class="wr">${esc(r.nm)}</td><td class="c">${r.it.x.sa?'-':tdDU(r.it.x.dn)}</td><td class="c">${r.it.x.sa?esc(r.it.x.vb):esc(r.it.x.vb)}</td><td class="n">${tdF(r.sa)}</td><td class="c">${lp?tdDU(lp.x.dn):''}</td><td class="c">${p.map(q=>esc(q.x.vb)).join('<br>')}</td><td class="n">${tdF(r.D)}</td><td class="n">${tdF(r.K)}</td><td class="n">${tdF(r.end)}</td><td class="n">${r.it.x.sa?'≥ '+nf(r.age):nf(r.age)}</td>${TDAGE.map((_,j)=>`<td class="n">${j===b?tdF(r.end):'-'}</td>`).join('')}<td>${hdStat(r.age)}</td><td>${r.age>365?'Non Current':'Current'}</td></tr>`}).join('');
   h+=`<div class="grid fade">${card('c12','REKAP HUTANG DAGANG AGING',`PT GBU per ${MNF[m-1]} ${Y} · Tanggal Cut-Off: ${tdDU(R.cut)}${PRINT?'':' · klik baris untuk melihat jurnalnya'}`,
-    `<div class="tw"><table class="xlf hdtb"><thead><tr><th style="background:#425D90;color:#fff">No</th><th style="background:#425D90;color:#fff">Nama PT</th><th style="background:#425D90;color:#fff">Unit</th><th style="background:#425D90;color:#fff">Nama Supplier</th><th style="background:#425D90;color:#fff">Tanggal Jurnal Hutang dagang</th><th style="background:#425D90;color:#fff">Nomer Jurnal</th><th style="background:#425D90;color:#fff">Saldo Awal</th><th style="background:#425D90;color:#fff">Tanggal Bayar Hutang Dagang</th><th style="background:#425D90;color:#fff">No Jurnal Pembayaran hutang</th><th style="background:#425D90;color:#fff">Debet</th><th style="background:#425D90;color:#fff">Kredit</th><th style="background:#425D90;color:#fff">Saldo Akhir</th><th style="background:#425D90;color:#fff">Umur (Hari)</th><th style="background:#425D90;color:#fff">Current (0-30 Hari)</th><th style="background:#425D90;color:#fff">31-60 Hari</th><th style="background:#425D90;color:#fff">61-90 Hari (1-3 Bln)</th><th style="background:#425D90;color:#fff">91-180 Hari (3-6 Bln)</th><th style="background:#425D90;color:#fff">181-270 Hari (6-9 Bln)</th><th style="background:#425D90;color:#fff">271-365 Hari (9-12 Bln)</th><th style="background:#425D90;color:#fff">&gt; 365Hari (&gt;12 Bln)</th><th style="background:#425D90;color:#fff">Status</th><th style="background:#425D90;color:#fff">Current /Non Current</th></tr></thead>
+    `<div class="tw ymw"><table class="xlf hdtb" data-frz="4" data-frzm="1"><thead><tr><th style="background:#425D90;color:#fff">No</th><th style="background:#425D90;color:#fff">Nama PT</th><th style="background:#425D90;color:#fff">Unit</th><th style="background:#425D90;color:#fff">Nama Supplier</th><th style="background:#425D90;color:#fff">Tanggal Jurnal Hutang dagang</th><th style="background:#425D90;color:#fff">Nomer Jurnal</th><th style="background:#425D90;color:#fff">Saldo Awal</th><th style="background:#425D90;color:#fff">Tanggal Bayar Hutang Dagang</th><th style="background:#425D90;color:#fff">No Jurnal Pembayaran hutang</th><th style="background:#425D90;color:#fff">Debet</th><th style="background:#425D90;color:#fff">Kredit</th><th style="background:#425D90;color:#fff">Saldo Akhir</th><th style="background:#425D90;color:#fff">Umur (Hari)</th><th style="background:#425D90;color:#fff">Current (0-30 Hari)</th><th style="background:#425D90;color:#fff">31-60 Hari</th><th style="background:#425D90;color:#fff">61-90 Hari (1-3 Bln)</th><th style="background:#425D90;color:#fff">91-180 Hari (3-6 Bln)</th><th style="background:#425D90;color:#fff">181-270 Hari (6-9 Bln)</th><th style="background:#425D90;color:#fff">271-365 Hari (9-12 Bln)</th><th style="background:#425D90;color:#fff">&gt; 365Hari (&gt;12 Bln)</th><th style="background:#425D90;color:#fff">Status</th><th style="background:#425D90;color:#fff">Current /Non Current</th></tr></thead>
     <tbody>${tr||'<tr><td colspan="22" class="c mut">Tidak ada hutang dagang.</td></tr>'}
     <tr class="xt"><td colspan="6" class="c">TOTAL HUTANG DAGANG GBU</td><td class="n">${tdF(S('sa'))}</td><td></td><td></td><td class="n">${tdF(S('D'))}</td><td class="n">${tdF(S('K'))}</td><td class="n">${tdF(S('end'))}</td><td></td>${ag.map(v=>`<td class="n">${tdF(v)}</td>`).join('')}<td></td><td></td></tr>
     <tr class="xc"><td colspan="6" class="r">Krosecek (GL 3111xxx)</td><td class="n">${tdF(R.glS)}</td><td colspan="4"></td><td class="n">${tdF(R.gl)}</td><td colspan="10"></td></tr>
