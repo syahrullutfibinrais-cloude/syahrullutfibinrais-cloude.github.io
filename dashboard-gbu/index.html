@@ -3955,7 +3955,7 @@ const TDSUP=[
  ['DGAS','PT DGAS ALAM SEMESTA',/\bDGAS\b/],
  ['KY','PT KIMIA YASA',/KIMIA|\bKY\b/],
  ['APE','PT ARTHA PRIMA ENERGY',/\bAPE\b|ARTHA PRIMA/],
- ['PRD','PRADANA',/PRADANA/],
+ ['PRD','PT PRADANA GAS NUSANTARA',/PRADANA/],
  ['PTG','PT PERTAMINA GAS (PERTAGAS)',/PERTAGAS|PERTAMINA GAS/],
  ['HIN','PT HIN-HIN INDONESIA',/HIN-?HIN\b|\bHIIN\b/],
  ['HRD','PT HARINDO',/HARINDO/],
@@ -4020,7 +4020,7 @@ function tdBase(){
   {const tag=L.filter(x=>x.c==='P'&&x.v>0&&x.sup).map(x=>{const vo=tdVol(x.k),q=vo.kg||vo.cng||0;return{x,q,cn:!!vo.cng,p:q?x.v/q:0}});
     L.forEach(x=>{if(x.c!=='P'||x.v<=0||x.sup||T[x.key]&&T[x.key].s)return;const vo=tdVol(x.k),q=vo.kg||vo.cng||0,pp=q?x.v/q:0;
       let c=[...new Set(tag.filter(t=>Math.abs(t.x.v-x.v)<1).map(t=>t.x.sup))];
-      if(c.length!==1&&pp){const near=tag.filter(t=>t.p&&t.cn===!!vo.cng&&Math.abs(t.x.dn-x.dn)<=62).map(t=>({t,e:Math.abs(t.p-pp)/pp})).filter(o=>o.e<0.01).sort((a,b)=>a.e-b.e);c=near.length?[near[0].t.x.sup]:[]}
+      if(c.length!==1&&pp&&!vo.cng){const near=tag.filter(t=>t.p&&!t.cn&&Math.abs(t.x.dn-x.dn)<=62).map(t=>({t,e:Math.abs(t.p-pp)/pp})).filter(o=>o.e<0.003);c=[...new Set(near.map(o=>o.t.x.sup))]}
       if(c.length===1){x.sup=c[0];x.supg=1}})}
   L.forEach(x=>{const t=T[x.key];if(t&&t.s){x.sup=t.s;x.supg=0}if(x.c==='P'&&!x.sup)x.sup='?';if(!x.unit){x.unit=['GGS','DGAS','APE','PRD','PTG'].includes(x.sup)?'CNG':x.c==='P'?'Bulk':''}});
   /* TDP operasi: pasangkan penutupan (kredit) ke TDP (debit) — no. TDP dulu, sisanya nominal persis */
@@ -4185,9 +4185,28 @@ function xlPick(kind){document.querySelectorAll('.xlpick').forEach(e=>e.remove()
   el.style.top=(r.bottom+6+scrollY)+'px';el.style.left=Math.max(8,Math.min(r.right-260,innerWidth-268))+'px';document.body.appendChild(el);
   setTimeout(()=>{const off=e=>{if(!el.contains(e.target)){el.remove();document.removeEventListener('click',off,true)}};document.addEventListener('click',off,true)},0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-xlsr]');if(!b)return;e.stopPropagation();document.querySelectorAll('.xlpick').forEach(x=>x.remove());xlFile(b.dataset.xlsr)},true);
+
+/* ---------- sheet Ledger di kiri tiap unduhan bulanan (seperti Excel mentah + No/JENIS/QTY/SUPPLIER), angka sheet rekap di-link ke sini ---------- */
+const TDCLR={DGAS:'FFFFFF00',APE:'FFFFFF00',PRD:'FFFFFF00',GGS:'FFFFFF00',PTG:'FFFFFF00',KSO:'FFD9D9D9',ARS:'FFF8CBAD',KY:'FF9BC2E6'};
+const xlQ=n=>`'${String(n).replace(/'/g,"''")}'`;
+function xlSkMap(y){const o=JR[y],M=new Map();(o&&o.x||[]).forEach(r=>{const k=r[4]+'|'+r[3]+'|'+Math.round(r[6]);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(r[2])});return M}
+function xlLedger(wb,name,groups){const ST={font:'Calibri',sz:11},NFL='#,##0;(#,##0);"-"',RED={fill:'FFFF0000'};
+  const ws=wb.sheet(name,{cols:[16,10.5,9.5,11.5,30,34,15,15,16.5,1.6,6,10,10,32],freeze:'A2'});
+  ['no_bukti','tgl_trans','no_perk','seksi','nama_perk','keterangan','trans_deb','trans_kre','saldo'].forEach((t,i)=>ws.set(0,i,t,Object.assign({b:1},ST)));ws.set(0,9,null,RED);['','JENIS','QTY','SUPPLIER'].forEach((t,i)=>ws.set(0,10+i,t||null,Object.assign({b:1},ST)));
+  const pos=new Map();let r=1;
+  groups.forEach(g=>{const nm=(jrName(g.a)||'').trim();ws.set(r,2,g.a,ST);ws.set(r,4,nm,ST);ws.set(r,5,'SALDO AWAL',Object.assign({i:1},ST));ws.set(r,8,Math.round(g.open),Object.assign({nf:NFL},ST));ws.set(r,9,null,RED);r++;let run=g.open;
+    g.lines.forEach(L=>{const x=L.x,st=o=>Object.assign({},ST,L.fill?{fill:L.fill}:{},o||{});run+=x.v;
+      ws.set(r,0,x.vb,st());ws.set(r,1,XL.ser(x.y,x.m,x.d),st({nf:'dd-mmm-yy'}));ws.set(r,2,L.a,st());ws.set(r,3,L.sk==null||L.sk===''?'':(/^\d+$/.test(String(L.sk))?String(L.sk).padStart(9,'0'):String(L.sk)),st());ws.set(r,4,nm,st());ws.set(r,5,x.k,st());
+      ws.set(r,6,x.v>0?Math.round(x.v):0,st({nf:NFL}));ws.set(r,7,x.v<0?Math.round(-x.v):0,st({nf:NFL}));ws.f(r,8,`${XL.ref(r-1,8)}+${XL.ref(r,6)}-${XL.ref(r,7)}`,Math.round(run),st({nf:NFL}));
+      ws.set(r,9,null,RED);ws.set(r,10,L.no||null,st({h:'center'}));ws.set(r,11,L.jenis||null,st());ws.set(r,12,L.qty||null,st({nf:'#,##0'}));ws.set(r,13,L.supN||null,st());pos.set(x,r);r++});r++});
+  return{ref:(x,c)=>pos.has(x)?`${xlQ(name)}!${XL.ref(pos.get(x),c)}`:null}}
 function xlTdp(m,wb0){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada.');
   const wb=wb0||XL.book(),s2N=wb0?`GBU TDP Biaya ${xlMon(m)}'${String(Y).slice(2)}`:'GBU TDP Biaya',A10={font:'Arial',sz:10},BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DF='[$-13809]dd\\ mmmm\\ yyyy;@';
-  const s=(o)=>Object.assign({},A10,o),GR='FFC5E0B4',BL='FFD9E1F2';
+  const s=(o)=>Object.assign({},A10,o),GR='FFC5E0B4',BL='FFD9E1F2',yy=String(Y).slice(2);
+  const SK=xlSkMap(Y),cnt={},lines=R.B.L.filter(x=>x.y===Y&&x.m===m).map(x=>{const a=SK.get(x.vb+'|'+TDA+'|'+Math.round(x.v)),sk=a&&a.length?a.shift():'',P=x.c==='P',vo=P&&x.v>0?tdVol(x.k):{};
+    return{x,a:TDA,sk,no:P?(cnt[x.sup]=(cnt[x.sup]||0)+1):null,jenis:P?(x.unit||'').toUpperCase():'',qty:vo.kg?Math.round(vo.kg):vo.cng?Math.round(vo.cng*27/10)*10:null,supN:P&&x.sup!=='?'?tdSupN(x.sup):'',fill:P?TDCLR[x.sup]:null}});
+  let open=R.B.o0;R.B.L.forEach(x=>{if(x.dn<R.st0)open+=x.v});const LGI=new Map(lines.map(l=>[l.x,l]));
+  const LG=xlLedger(wb,`Ledger TDP ${xlMon(m)}'${yy}`,[{a:TDA,open,lines}]);
   const shN=`TDP LPG ${xlMon(m)}'${String(Y).slice(2)}`,ws=wb.sheet(shN,{cols:[2.86,6,20,22,30.43,39.29,18,16,10,10,18,25,20,26,25,24],freeze:'A5'});
   ws.set(1,1,'Rekap Tdp PT Gbu ( Unit Tabung, bulk, dan CNG)',s({b:1,i:1}));ws.set(2,1,`Per ${new Date(R.cut*864e5).getUTCDate()} ${MNF[m-1]} ${Y}`,s({b:1,i:1}));
   const HD=['No','Tgl Pencatatan (TDP)','No. PO / Ref','No. TDP / Jurnal','Keterangan Transaksi','Volume Bulk (Kg)','Volume CNG','Volume 12 kg ','Volume 50 kg ','Harga Satuan (Rp)','Debet / TDP (Pembelian) (Rp)','Tgl Pembayaran (PTDP)','No. PTDP / Jurnal Bayar','Kredit / PTDP (Pembayaran) (Rp)','Saldo Akhir Berjalan (Rp)'];
@@ -4197,10 +4216,13 @@ function xlTdp(m,wb0){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada
   R.P.forEach(sp=>{ws.set(r,1,'SUPPLIER: '+tdSupN(sp.c),s({b:1,h:'center',fill:GR,bd:BD}));for(let c=2;c<=15;c++)ws.style(r,c,s({fill:GR,bd:BD}));ws.merge(r,1,r,14);r++;
     const r0=r;cell(1,null);cell(2,'-',{h:'center',nf:DF});cell(3,'-',{h:'center'});cell(4,'-',{h:'center'});cell(5,`SALDO AWAL PER ${prevM} - ${tdSupN(sp.c)}`,{wrap:1});[6,7,10,11,14].forEach(c=>cell(c,0,{nf:NF}));cell(8,null,{nf:NF});cell(9,null,{nf:NF});cell(12,'-',{h:'center',nf:DF});cell(13,'-',{h:'center'});cell(15,Math.round(sp.sa),{nf:NF});ws.h(r,25.5);r++;
     let no=0,run=sp.sa;
-    sp.L.forEach(x=>{run+=x.v;const vo=x.v>0?tdVol(x.k):{},kg=vo.kg||0,cn=vo.cng||0;
-      cell(1,++no,{h:'center'});x.v>0?cell(2,xlD({y:Y,m:x.m,d:x.d}),{h:'center',nf:DF}):cell(2,'-',{h:'center'});cell(3,'-',{h:'center'});cell(4,x.v>0?x.vb:'-',{h:'center'});cell(5,x.k,{wrap:1});
-      cell(6,kg?Math.round(kg):0,{nf:NF});cell(7,cn?Math.round(cn*100)/100:0,{nf:cn%1?'#,##0.00':NF});cell(8,null,{nf:NF});cell(9,null,{nf:NF});cell(10,x.v>0&&(kg||cn)?Math.round(x.v/(kg||cn)):0,{nf:NF});cell(11,x.v>0?Math.round(x.v):0,{nf:NF});
-      x.v<0?cell(12,xlD({y:Y,m:x.m,d:x.d}),{h:'center',nf:DF}):cell(12,'-',{h:'center'});cell(13,x.v<0?x.vb:'-',{h:'center'});cell(14,x.v<0?Math.round(-x.v):0,{nf:NF});
+    sp.L.forEach(x=>{run+=x.v;const li=LGI.get(x)||{},q=li.qty||0,isC=li.jenis==='CNG',kg=!isC?q:0,cn=isC&&q?q/27:0,lk=c=>LG.ref(x,c),F=(c,fm,v,o)=>fm?ws.f(r,c,fm,v,s(Object.assign({bd:BD},o||{}))):cell(c,v,o);
+      const G=XL.ref(r,6),H=XL.ref(r,7),L=XL.ref(r,11);
+      cell(1,++no,{h:'center'});x.v>0?F(2,lk(1),xlD({y:Y,m:x.m,d:x.d}),{h:'center',nf:DF}):cell(2,'-',{h:'center'});cell(3,'-',{h:'center'});x.v>0?F(4,lk(0),x.vb,{h:'center'}):cell(4,'-',{h:'center'});F(5,lk(5),x.k,{wrap:1});
+      kg?F(6,lk(12),Math.round(kg),{nf:NF}):cell(6,0,{nf:NF});cn?F(7,lk(12)&&lk(12)+'/27',Math.round(cn*100)/100,{nf:'#,##0.00'}):cell(7,0,{nf:NF});cell(8,null,{nf:NF});cell(9,null,{nf:NF});
+      x.v>0&&(kg||cn)?ws.f(r,10,`IF(${G}>0,${L}/${G},IF(${H}>0,${L}/${H},0))`,Math.round(x.v/(kg||cn)),s({bd:BD,nf:NF})):cell(10,0,{nf:NF});
+      x.v>0?F(11,lk(6),Math.round(x.v),{nf:NF}):cell(11,0,{nf:NF});
+      x.v<0?F(12,lk(1),xlD({y:Y,m:x.m,d:x.d}),{h:'center',nf:DF}):cell(12,'-',{h:'center'});x.v<0?F(13,lk(0),x.vb,{h:'center'}):cell(13,'-',{h:'center'});x.v<0?F(14,lk(7),Math.round(-x.v),{nf:NF}):cell(14,0,{nf:NF});
       ws.f(r,15,`${XL.ref(r-1,15)}+${XL.ref(r,11)}-${XL.ref(r,14)}`,Math.round(run),s({bd:BD,nf:NF}));r++});
     ws.set(r,1,`TOTAL SALDO AKHIR BULAN ${MNF[m-1].toUpperCase()} ${Y}`,s({b:1,h:'center',wrap:1,bd:BD,nf:NF}));for(let c=2;c<=5;c++)ws.style(r,c,s({bd:BD}));ws.merge(r,1,r,5);
     const sum=c=>`SUM(${XL.ref(r0,c)}:${XL.ref(r-1,c)})`,sv=c=>{let t=0;for(let q=r0;q<r;q++){const R_=ws.rows.get(q),o=R_&&R_.c.get(c);const v=o&&o.v!=null?(typeof o.v==='object'?o.v.v:o.v):0;if(typeof v==='number')t+=v}return t};
@@ -4224,10 +4246,11 @@ function xlTdp(m,wb0){const R=tdRep(m);if(!R)throw new Error('Data TDP belum ada
     t2(h1,11,'UMUR TDP ',{b:1,h:'center',bd:BD});for(let c=12;c<=17;c++)t2(h1,c,null,{bd:BD});w2.merge(h1,11,h1,17);TDAGEL.forEach((t,i)=>t2(h2,11+i,t,{b:1,h:'center',bd:BD}));
     w2.h(h1,16.5);w2.h(h2,16.5);
     let rr=h2+1;const first=rr;
-    O.rows.forEach(x=>{const p=x.pay;t2(rr,1,x.x.vb,{bd:BD});t2(rr,2,xlD({y:x.x.y,m:x.x.m,d:x.x.d}),{h:'center',nf:DF2,bd:BD});t2(rr,3,x.x.noT||'',{h:'center',bd:BD});t2(rr,4,x.x.k,{bd:BD});t2(rr,5,x.x.unit||'',{h:'center',bd:BD});
-      t2(rr,6,Math.round(x.sa),{bd:BD});t2(rr,7,p.map(a=>a.c.vb).join(', '),{h:'center',bd:BD});p.length?t2(rr,8,xlD({y:p[p.length-1].c.y,m:p[p.length-1].c.m,d:p[p.length-1].c.d}),{h:'center',nf:DF2,bd:BD}):t2(rr,8,null,{bd:BD});t2(rr,9,x.pj?Math.round(x.pj):null,{bd:BD});
+    O.rows.forEach(x=>{const p=x.pay,lk=(q,c)=>LG.ref(q,c),inM=x.x.y===Y&&x.x.m===m&&lk(x.x,6);t2(rr,1,x.x.vb,{bd:BD});t2(rr,2,xlD({y:x.x.y,m:x.x.m,d:x.x.d}),{h:'center',nf:DF2,bd:BD});t2(rr,3,x.x.noT||'',{h:'center',bd:BD});t2(rr,4,x.x.k,{bd:BD});t2(rr,5,x.x.unit||'',{h:'center',bd:BD});
+      inM&&Math.abs(x.sa-x.x.v)<1?w2.f(rr,6,lk(x.x,6),Math.round(x.sa),s({nf:NF2,bd:BD})):t2(rr,6,Math.round(x.sa),{bd:BD});t2(rr,7,p.map(a=>a.c.vb).join(', '),{h:'center',bd:BD});p.length?t2(rr,8,xlD({y:p[p.length-1].c.y,m:p[p.length-1].c.m,d:p[p.length-1].c.d}),{h:'center',nf:DF2,bd:BD}):t2(rr,8,null,{bd:BD});
+      {const parts=p.map(a=>Math.abs(a.t+a.c.v)<1&&lk(a.c,7)?lk(a.c,7):String(Math.round(a.t)));x.pj?(parts.some(z=>z.includes('!'))?w2.f(rr,9,parts.join('+'),Math.round(x.pj),s({nf:NF2,bd:BD})):t2(rr,9,Math.round(x.pj),{bd:BD})):t2(rr,9,null,{bd:BD})}
       w2.f(rr,10,`${XL.ref(rr,6)}-${XL.ref(rr,9)}`,Math.round(x.tot),s({nf:NF2,bd:BD}));const b=tdBk(x.age);for(let c=11;c<=17;c++)t2(rr,c,c-11===b&&Math.round(x.tot)?Math.round(x.tot):null,{bd:BD});w2.h(rr,16.5);rr++});
-    O.un.forEach(p=>{t2(rr,1,p.c.vb,{bd:BD});t2(rr,2,xlD({y:p.c.y,m:p.c.m,d:p.c.d}),{h:'center',nf:DF2,bd:BD});t2(rr,3,p.c.noT||'',{h:'center',bd:BD});t2(rr,4,'PTDP tanpa pasangan TDP: '+p.c.k,{bd:BD});t2(rr,5,p.c.unit||'',{h:'center',bd:BD});t2(rr,6,0,{bd:BD});t2(rr,7,p.c.vb,{h:'center',bd:BD});t2(rr,8,xlD({y:p.c.y,m:p.c.m,d:p.c.d}),{h:'center',nf:DF2,bd:BD});t2(rr,9,Math.round(p.left),{bd:BD});w2.f(rr,10,`${XL.ref(rr,6)}-${XL.ref(rr,9)}`,-Math.round(p.left),s({nf:NF2,bd:BD}));for(let c=11;c<=17;c++)t2(rr,c,null,{bd:BD});rr++});
+    O.un.forEach(p=>{const lk=(q,c)=>LG.ref(q,c);t2(rr,1,p.c.vb,{bd:BD});t2(rr,2,xlD({y:p.c.y,m:p.c.m,d:p.c.d}),{h:'center',nf:DF2,bd:BD});t2(rr,3,p.c.noT||'',{h:'center',bd:BD});t2(rr,4,'PTDP tanpa pasangan TDP: '+p.c.k,{bd:BD});t2(rr,5,p.c.unit||'',{h:'center',bd:BD});t2(rr,6,0,{bd:BD});t2(rr,7,p.c.vb,{h:'center',bd:BD});t2(rr,8,xlD({y:p.c.y,m:p.c.m,d:p.c.d}),{h:'center',nf:DF2,bd:BD});(Math.abs(p.left+p.c.v)<1&&lk(p.c,7)?w2.f(rr,9,lk(p.c,7),Math.round(p.left),s({nf:NF2,bd:BD})):t2(rr,9,Math.round(p.left),{bd:BD}));w2.f(rr,10,`${XL.ref(rr,6)}-${XL.ref(rr,9)}`,-Math.round(p.left),s({nf:NF2,bd:BD}));for(let c=11;c<=17;c++)t2(rr,c,null,{bd:BD});rr++});
     const last=rr-1;t2(rr,4,'SALDO',{b:1,h:'right',bd:BD});
     const sv=c=>{let t=0;for(let q=first;q<=last;q++){const o=w2.rows.get(q)&&w2.rows.get(q).c.get(c);const v=o&&o.v!=null?(typeof o.v==='object'?o.v.v:o.v):0;if(typeof v==='number')t+=v}return t};
     [6,9,10,11,12,13,14,15,16,17].forEach(c=>w2.f(rr,c,last>=first?`SUM(${XL.ref(first,c)}:${XL.ref(last,c)})`:'0',sv(c),s({b:1,nf:NF2,bd:BD})));const sal=rr;
@@ -4245,6 +4268,10 @@ t2(2,4,'TDP Operasi Biaya ',{bd:{l:'thin',r:'thin'}});w2.f(2,6,'+'+XL.ref(b1.sal
   return wb}
 function xlHd(m,wb0){const R=hdRep(m);if(!R)throw new Error('Data hutang dagang belum ada.');
   const wb=wb0||XL.book(),BD={l:'thin',r:'thin',t:'thin',b:'thin'},NF='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',DU='mm-dd-yy',s=o=>Object.assign({font:'Arial',sz:10},o);
+  {const B=hdBase(),SK=xlSkMap(Y),cnt={},accs=new Map();
+    B.L.forEach(x=>{if(!accs.has(x.a))accs.set(x.a,{a:x.a,open:0,lines:[]});const g=accs.get(x.a);if(x.dn<R.st0)g.open+=x.v;else if(x.dn<=R.cut&&x.y===Y&&!x.sa){const k=SK.get(x.vb+'|'+x.a+'|'+Math.round(x.v)),sk=k&&k.length?k.shift():'',vo=x.v<0?tdVol(x.k):{},sup=x.sup||'';
+      g.lines.push({x,a:x.a,sk,no:(cnt[x.a+sup]=(cnt[x.a+sup]||0)+1),jenis:['GGS','DGAS','APE','PRD','PTG'].includes(sup)||/\bCNG\b/i.test(x.k)?'CNG':x.a==='3111004'||sup==='HIN'?'ASPAL CURAH':'BULK',qty:vo.kg?Math.round(vo.kg):vo.cng?Math.round(vo.cng):null,supN:sup&&!/^\d/.test(sup)?tdSupN(sup):(jrName(sup||x.a)||'').trim(),fill:TDCLR[sup]})}});
+    var LGH=xlLedger(wb,`Ledger HD ${xlMon(m)}'${String(Y).slice(2)}`,[...accs.values()].filter(g=>Math.round(g.open)||g.lines.length).sort((a,b)=>a.a.localeCompare(b.a)))}
   const ws=wb.sheet(wb0?`Rekap Hutang Dagang ${xlMon(m)}'${String(Y).slice(2)}`:'Rekap Hutang Dagang',{cols:[2.9,10,9.14,13.9,45.9,14.6,17.7,15.4,17.3,18,15.4,15.4,15.4,10.4,16.6,12.3,13.7,13.4,15.9,18.4,16.1,19.1,16.3]});
   ws.set(1,1,'Laporan Aging Hutang Dagang Lengkap (s/d >1 Tahun)',s({b:1,h:'center'}));ws.merge(1,1,1,22);
   ws.set(2,4,'Tanggal Cut-Off:',s({}));const cd=new Date(R.cut*864e5);ws.set(2,5,XL.ser(cd.getUTCFullYear(),cd.getUTCMonth()+1,cd.getUTCDate()),s({nf:DU}));
@@ -4255,7 +4282,10 @@ function xlHd(m,wb0){const R=hdRep(m);if(!R)throw new Error('Data hutang dagang 
   R.rows.forEach((x,i)=>{const p=x.pays,lp=p[p.length-1],d0=new Date(x.it.x.dn*864e5);
     c(1,i+1,{h:'center'});c(2,'PT GBU ');c(3,x.unit);c(4,x.nm);c(5,XL.ser(d0.getUTCFullYear(),d0.getUTCMonth()+1,d0.getUTCDate()),{nf:DU,h:'center'});c(6,x.it.x.vb,{h:'center'});c(7,Math.round(x.sa),{nf:NF});
     if(lp){const dp=new Date(lp.x.dn*864e5);c(8,XL.ser(dp.getUTCFullYear(),dp.getUTCMonth()+1,dp.getUTCDate()),{nf:DU,h:'center'})}else c(8,null);
-    c(9,p.map(q=>q.x.vb).join(', '),{h:'center'});c(10,Math.round(x.D),{nf:NF});c(11,Math.round(x.K),{nf:NF});
+    c(9,p.map(q=>q.x.vb).join(', '),{h:'center'});
+    {const pd=p.map(q=>Math.abs(q.t-q.x.v)<1&&LGH.ref(q.x,6)?LGH.ref(q.x,6):String(Math.round(q.t))),cr=x.it.cr.filter(q=>q.x.dn>=R.st0&&q.x.dn<=R.cut).map(q=>Math.abs(q.t+q.x.v)<1&&LGH.ref(q.x,7)?LGH.ref(q.x,7):String(Math.round(q.t)));
+      pd.some(z=>z.includes('!'))?ws.f(r,10,pd.join('+'),Math.round(x.D),s({nf:NF,bd:BD})):c(10,Math.round(x.D),{nf:NF});
+      cr.some(z=>z.includes('!'))?ws.f(r,11,cr.join('+'),Math.round(x.K),s({nf:NF,bd:BD})):c(11,Math.round(x.K),{nf:NF})}
     const R1=r+1,ref=k=>XL.ref(r,k);ws.f(r,12,`${ref(7)}-${ref(10)}+${ref(11)}`,Math.round(x.end),s({nf:NF,bd:BD}));ws.f(r,13,`${F3}-${ref(5)}`,x.age,s({nf:'0',bd:BD,h:'center'}));
     const M=ref(12),N=ref(13),b=tdBk(x.age);
     const fs=[`IF(${N}<=30, ${M}, 0)`,`IF(AND(${N}>30, ${N}<=60), ${M}, 0)`,`IF(AND(${N}>60, ${N}<=90), ${M}, 0)`,`IF(AND(${N}>90, ${N}<=180), ${M}, 0)`,`IF(AND(${N}>180, ${N}<=270), ${M}, 0)`,`IF(AND(${N}>270, ${N}<=365), ${M}, 0)`,`IF(${N}>365, ${M}, 0)`];
