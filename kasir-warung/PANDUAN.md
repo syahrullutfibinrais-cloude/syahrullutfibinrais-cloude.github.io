@@ -65,6 +65,7 @@ Kalau nanti `index.html` diubah, cukup upload ulang ke GitHub. APK otomatis mema
 ## Fitur
 
 - Login pemilik (nama pengguna + sandi) dan login cepat kasir dengan PIN 4 angka
+- Lupa sandi: pulihkan dengan kunci rahasia Spreadsheet, kode pemulihan (dibuat saat ganti sandi), atau PIN pemilik, tanpa kehilangan data
 - Daftar barang awal warung (harga diisi sendiri), barang bisa disembunyikan
 - Kasir: cari barang, filter kategori, scan barcode dengan kamera, tambah cepat barang baru
 - Pembayaran tunai, QRIS, transfer, atau kasbon. Kembalian dihitung otomatis, bisa diberi diskon

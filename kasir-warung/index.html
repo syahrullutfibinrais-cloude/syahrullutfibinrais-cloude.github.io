@@ -361,6 +361,7 @@ function toast(msg) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg; t.style.display = 'block';
+  const sheetOpen = !!($('#layer') && $('#layer').innerHTML); t.style.top = sheetOpen ? '16px' : ''; t.style.bottom = sheetOpen ? 'auto' : '';
   clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 2600);
 }
 let sheetHandlers = {};
@@ -472,6 +473,7 @@ VIEWS.login = () => {
     <h2 style="margin:0;font-size:20px">Masuk ke akun</h2>
     <label class="f">Nama pengguna<input class="inp" name="u" id="lu" autocomplete="username" autocapitalize="none" required></label>
     <label class="f">Kata sandi<span style="position:relative;display:block"><input class="inp" name="p" id="lp" type="password" autocomplete="current-password" required style="padding-right:48px"><button type="button" class="back" data-a="togglepass" aria-label="Tampilkan kata sandi" style="position:absolute;right:2px;top:2px;margin:0">${ic('eye', 20)}</button></span></label>
+    <button type="button" class="link" data-a="forgot" style="align-self:flex-end;padding:0;min-height:32px;margin-top:-6px">Lupa sandi?</button>
     <button class="btn" type="submit">Masuk</button>
     <div class="row" style="color:var(--mut);font-size:13px"><span style="flex:1;height:1px;background:var(--line)"></span>atau<span style="flex:1;height:1px;background:var(--line)"></span></div>
     <button type="button" class="btn o" data-a="go" data-v="pin">${ic('lock', 20)}Masuk cepat dengan PIN kasir</button>
@@ -1632,6 +1634,7 @@ VIEWS.akun = () => {
     <section class="card row"><span style="width:48px;height:48px;border-radius:50%;background:var(--a);color:#17201B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">${esc(initials(U.user.name).slice(0, 1))}</span>
       <span class="col" style="flex:1"><b style="font-size:16px">${esc(U.user.name)}</b><span class="mut" style="font-size:13px">${own ? 'Pemilik' : 'Kasir'} · ${esc(s.storeName)}</span></span>
       ${U.user.username ? `<button class="btn s n" data-a="chpass">Ganti sandi</button>` : ''}</section>
+    ${own && U.user.username ? `<section class="card row"><span class="th ba">${ic('lock', 20)}</span><span class="col" style="flex:1"><b style="font-size:14px">Kode pemulihan sandi</b><span class="mut">${U.user.recovery ? 'Sudah dibuat. Simpan di tempat aman.' : 'Belum dibuat. Dipakai kalau lupa sandi.'}</span></span><button class="btn s n" data-a="newrec">${U.user.recovery ? 'Buat baru' : 'Buat'}</button></section>` : ''}
     ${U.user.defaultPass ? `<div class="warn" style="cursor:default">${ic('alert')}<span>Anda masih memakai sandi awal <b>admin123</b>. Ganti sekarang supaya aman.</span></div>` : ''}
     ${PREVIEW ? `<div class="card" style="background:var(--b2);border:0;font-size:13px;color:var(--ink)"><b>Mode pratinjau.</b> Sinkron Spreadsheet, backup GitHub, kamera, cetak, dan unduh file baru aktif setelah aplikasi dipasang dari GitHub Pages. Data pratinjau hanya tersimpan di browser ini.</div>` : ''}
     <section class="card col" style="gap:10px"><div class="row"><span class="th bb">${ic('print', 20)}</span><span class="col" style="flex:1"><h2>Printer struk</h2><span class="mut">${s.printer === 'bt' ? (s.btName ? 'Bluetooth · ' + esc(s.btName) : 'Bluetooth · belum dipilih') : s.printer === 'rawbt' ? 'Lewat aplikasi RawBT' : 'Printer biasa / simpan PDF'}</span></span></div>
@@ -1704,7 +1707,7 @@ function passSheet(first) {
       const u = S.users.find(x => x.id === U.user.id);
       if (await hash($('#op').value) !== u.pass) return toast('Sandi lama salah');
       const n = $('#np').value; if (n.length < 6) return toast('Sandi baru minimal 6 karakter'); if (n !== $('#np2').value) return toast('Ulangi sandi tidak sama');
-      u.pass = await hash(n); u.defaultPass = false; U.user = u; await save('users'); closeSheet(); toast('Sandi diganti'); render();
+      u.pass = await hash(n); u.defaultPass = false; U.user = u; await save('users'); closeSheet(); toast('Sandi diganti'); render(); if (!u.recovery) setTimeout(() => newRecovery(u), 300);
     }
   });
 }
@@ -1810,6 +1813,65 @@ async function importBackup(file) {
     }, true);
   } catch (e) { toast('Gagal: ' + (e.message || e)); }
 }
+
+// ===== Lupa sandi & kode pemulihan =====
+function recCode() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; const r = new Uint8Array(8);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 8; i++) r[i] = Math.floor(Math.random() * 256); }
+  const s = [...r].map(b => A[b % A.length]).join(''); return s.slice(0, 4) + '-' + s.slice(4);
+}
+const recNorm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function newRecovery(u) {
+  const code = recCode(); u.recovery = await hash('rec:' + recNorm(code)); await save('users'); if (U.view === 'akun') render();
+  openSheet(`<h3>Kode pemulihan sandi</h3><p class="mut" style="margin:0">Tulis kode ini di buku atau simpan di tempat aman. Kalau lupa sandi, kode ini dipakai untuk membuat sandi baru. Kode hanya ditampilkan sekali.</p>
+    <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;letter-spacing:3px;text-align:center;background:var(--a2);border-radius:14px;padding:16px">${code}</div>
+    <div class="g2c"><button class="btn n" data-a="sh-copy">${ic('copy', 18)}Salin</button><button class="btn" data-a="close">Sudah saya catat</button></div>`, { copy: () => copyText(code) });
+}
+function forgotSheet() {
+  const owner = S.users.find(u => u.role === 'pemilik'); if (!owner) return;
+  const m = [];
+  if (S.settings.sheetKey) m.push(['key', 'Pakai kunci rahasia Spreadsheet', 'Kata rahasia yang Anda tulis di Code.gs (KUNCI_RAHASIA)']);
+  if (owner.recovery) m.push(['code', 'Pakai kode pemulihan', 'Kode 8 huruf yang dulu dicatat, contoh ABCD-2345']);
+  if (owner.pin) m.push(['pin', 'Pakai PIN pemilik', 'PIN 4 angka milik akun pemilik']);
+  openSheet(`<h3>Lupa sandi</h3><p class="mut" style="margin:0">Nama pengguna pemilik: <b>${esc(owner.username)}</b>. Pilih cara membuktikan bahwa Anda pemilik warung, lalu buat sandi baru. Data warung tidak hilang.</p>
+    ${m.length ? m.map(([k, t, s]) => `<button class="card col" data-a="sh-m${k}" style="text-align:left;cursor:pointer;color:var(--ink);gap:2px"><b style="font-size:15px">${t}</b><span class="mut">${s}</span></button>`).join('')
+      : `<div class="card" style="background:var(--a2);border:0;font-size:13px">Belum ada cara pemulihan di HP/laptop ini (Spreadsheet belum disambungkan, belum ada kode pemulihan atau PIN pemilik). Pilihan terakhir: <b>Mulai ulang</b> di bawah. Data di HP ini terhapus, tapi produk bisa diambil lagi dari Spreadsheet atau dari file cadangan.</div>
+         <button class="btn d" data-a="sh-wipe">Mulai ulang dari awal</button>`}
+    <button class="btn n" data-a="close">Batal</button>`, {
+    mkey: () => verifySheet(owner, 'key'), mcode: () => verifySheet(owner, 'code'), mpin: () => verifySheet(owner, 'pin'),
+    wipe: () => ask('Mulai ulang dari awal?', 'Semua data di perangkat ini dihapus dan akun kembali ke admin / admin123.', 'Hapus semua', async () => {
+      for (const k of KEYS) S[k] = k === 'settings' ? { ...DEF_SET } : k === 'ai' ? {} : [];
+      await ensureAdmin(); await save(...KEYS); toast('Silakan masuk dengan admin / admin123'); render();
+    }, true)
+  });
+}
+function verifySheet(owner, how) {
+  const lab = { key: 'Kunci rahasia Spreadsheet', code: 'Kode pemulihan', pin: 'PIN pemilik (4 angka)' }[how];
+  openSheet(`<h3>${lab}</h3><label class="f">${lab}<input class="inp" id="vf" ${how === 'pin' ? 'inputmode="numeric" maxlength="4"' : 'autocapitalize="none"'} type="${how === 'code' ? 'text' : 'password'}" placeholder="${how === 'code' ? 'ABCD-2345' : ''}" style="font-size:18px;font-weight:700"></label>
+    <button class="btn" data-a="sh-ok">Lanjut</button><button class="btn n" data-a="sh-back">Kembali</button>`, {
+    back: () => forgotSheet(),
+    ok: async () => {
+      const v = $('#vf').value.trim(); let good = false;
+      if (how === 'key') good = !!v && v === String(S.settings.sheetKey || '').trim();
+      if (how === 'pin') good = v.length === 4 && owner.pin === await hash('pin:' + v);
+      if (how === 'code') good = !!owner.recovery && owner.recovery === await hash('rec:' + recNorm(v));
+      if (!good) return toast(lab + ' tidak cocok');
+      resetPassSheet(owner);
+    }
+  });
+}
+function resetPassSheet(owner) {
+  openSheet(`<h3>Buat sandi baru</h3><p class="mut" style="margin:0">Nama pengguna: <b>${esc(owner.username)}</b></p>
+    <label class="f">Sandi baru (min. 6 karakter)<input class="inp" id="rp1" type="password"></label><label class="f">Ulangi sandi baru<input class="inp" id="rp2" type="password"></label>
+    <button class="btn" data-a="sh-ok">Simpan sandi baru</button>`, {
+    ok: async () => {
+      const a = $('#rp1').value; if (a.length < 6) return toast('Sandi minimal 6 karakter'); if (a !== $('#rp2').value) return toast('Ulangi sandi tidak sama');
+      owner.pass = await hash(a); owner.defaultPass = false; await save('users'); closeSheet();
+      const lu = $('#lu'); if (lu) lu.value = owner.username; const lp = $('#lp'); if (lp) { lp.value = ''; lp.focus(); }
+      toast('Sandi baru tersimpan. Silakan masuk.');
+    }
+  });
+}
 // ===== Aksi tombol =====
 const A = {
   go: el => { if (el.dataset.for) U.scanFor = el.dataset.for; if (el.dataset.v === 'setup') U.setup = null; if (el.dataset.v === 'opname' && U.view !== 'opname') U.opn = null; go(el.dataset.v); },
@@ -1906,6 +1968,8 @@ const A = {
   rday: el => { const d = +el.dataset.d; const n = startOfDay(U.rDay) + d * 864e5 + 36e5; if (n <= Date.now()) { U.rDay = n; render(); } },
   rmethod: el => { U.rMethod = el.dataset.m; render(); },
   chpass: () => passSheet(),
+  forgot: () => forgotSheet(),
+  newrec: () => newRecovery(S.users.find(u => u.id === U.user.id)),
   install: async () => { if (installEvt) { installEvt.prompt(); installEvt = null; render(); } },
   syncnow: () => syncSheet(true),
   pull: () => pullProducts(),
