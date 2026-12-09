@@ -3215,7 +3215,7 @@ async function expireNow(){
   if(GBU_BOOT.master){GBU_BOOT.admLock=1;render();showLock('admin',{exp:1});setChip('err','Terkunci · login sudah 1 hari')}
   else{await wipeLocal();showLock('exp');setChip('err','Login berakhir')}
   return true}
-const CS={busy:false,last:0,ver:null,at:null,ui:null,people:null,warned:false};
+const CS={busy:false,pushing:0,last:0,ver:null,at:null,ui:null,people:null,warned:false};
 const devName=()=>{const u=navigator.userAgent,os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Lainnya',br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';return os+' · '+br};
 async function gzB64(str){const buf=new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
 async function unB64(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
@@ -3368,12 +3368,18 @@ async function check(manual){
     if(!m.data&&CLOUD.role==='admin'&&!NODATA&&!CS.autoPush){CS.autoPush=1;setChip('busy','Mengirim data pertama ke Google Sheet…');
       try{await pushData('Data awal '+Y+' s/d '+MNF[LAST-1]);return check('quiet')}catch(e){setChip('err','Data belum terkirim: '+e.message);return}}
     if(m.data){
-      if(!cur||!cur.D||cur.ver!==m.data.ver){
-        toast('<span class="spin">⟳</span> <b>Data baru tersedia</b> — memperbarui…');setChip('busy','Mengunduh data…');
-        const r=await api({a:'data',k:CLOUD.code},90000);
-        if(r.ok&&r.gz){const Dn=JSON.parse(await unB64(r.gz));try{await IDB.set(DKEY,{ver:r.ver,at:r.at,D:Dn})}catch(e){}useData(Dn,r.ver,r.at);toast(`✓ Data diperbarui · s/d ${MNF[LAST-1]} ${Y}`,3000);cur={ver:r.ver,at:r.at}}
-      }else if(NODATA||DATA_META.src!=='cloud')useData(cur.D,cur.ver,cur.at);
-      CS.ver=m.data.ver;CS.at=m.data.at;setChip('ok','Terbaru · data per '+fAt(m.data.at));
+      /* upload admin yang belum terkirim (src 'excel'), atau sedang dalam proses kirim: JANGAN ditimpa data lama dari cloud/cache */
+      const pendLocal=(DATA_META.src==='excel'&&CLOUD.role==='admin');
+      if(pendLocal||CS.pushing){CS.ver=m.data.ver;CS.at=m.data.at;
+        if(pendLocal&&!CS.pushing)setChip('off','Data hasil upload belum dikirim · buka Google Sheet lalu “Kirim data sekarang”');
+      }else{
+        if(!cur||!cur.D||cur.ver!==m.data.ver){
+          toast('<span class="spin">⟳</span> <b>Data baru tersedia</b> — memperbarui…');setChip('busy','Mengunduh data…');
+          const r=await api({a:'data',k:CLOUD.code},90000);
+          if(r.ok&&r.gz){const Dn=JSON.parse(await unB64(r.gz));try{await IDB.set(DKEY,{ver:r.ver,at:r.at,D:Dn})}catch(e){}useData(Dn,r.ver,r.at);toast(`✓ Data diperbarui · s/d ${MNF[LAST-1]} ${Y}`,3000);cur={ver:r.ver,at:r.at}}
+        }else if(NODATA||DATA_META.src==='bawaan')useData(cur.D,cur.ver,cur.at);
+        CS.ver=m.data.ver;CS.at=m.data.at;setChip('ok','Terbaru · data per '+fAt(m.data.at));
+      }
     }else{CS.ver=null;CS.at=null;
       if(NODATA&&CLOUD.role!=='admin')view.innerHTML=`<div class="grid">${card('c12','Menunggu data','',`<div class="note">Dashboard sudah tersambung, tetapi pengelola belum mengirim data ke spreadsheet.</div>`)}</div>`;
       setChip('ok',CLOUD.role==='admin'?'Tersambung · data belum dikirim ke spreadsheet':'Tersambung · menunggu data dari pengelola')}
@@ -3406,10 +3412,13 @@ function summaryRows(){const out=[];let t={s:0,h:0,b:0,op:0};
   for(let m=1;m<=LAST;m++){const c=pl(Y,'ALL',m,m),k=kbTot(m,isCash);t.s+=c.s;t.h+=c.h;t.b+=c.b;t.op+=c.op;out.push([MNF[m-1]+' '+Y,+(c.s/1e6).toFixed(1),+(c.h/1e6).toFixed(1),+(c.b/1e6).toFixed(1),+(c.op/1e6).toFixed(1),c.s?+(c.op/c.s).toFixed(4):0,+(k/1e6).toFixed(1)])}
   out.push(['Total Jan–'+MN[LAST-1],+(t.s/1e6).toFixed(1),+(t.h/1e6).toFixed(1),+(t.b/1e6).toFixed(1),+(t.op/1e6).toFixed(1),t.s?+(t.op/t.s).toFixed(4):0,+(kbTot(LAST,isCash)/1e6).toFixed(1)]);return out}
 async function pushData(note){
-  const gz=await gzB64(JSON.stringify(D));
-  const r=await api({a:'push',k:CLOUD.code,kind:'data',gz,note:note||('Data '+Y+' s/d '+MNF[LAST-1]),dev:devName(),sum:[],sumTitle:'Ringkasan disembunyikan demi keamanan. Angka hanya bisa dilihat di dashboard (dengan ID & kode)'},180000);
-  if(!r.ok)throw new Error(r.err==='kode'?'Kode update tidak berlaku.':'Spreadsheet menolak: '+(r.msg||r.err));
-  try{await IDB.set(DKEY,{ver:r.ver,at:r.at,D})}catch(e){}CS.ver=r.ver;CS.at=r.at;DATA_META={src:'cloud',ts:r.at,ver:r.ver};setChip('ok','Terbaru · data per '+fAt(r.at));return r}
+  CS.pushing=1;
+  try{
+    const Dsnap=D,gz=await gzB64(JSON.stringify(Dsnap));
+    const r=await api({a:'push',k:CLOUD.code,kind:'data',gz,note:note||('Data '+Y+' s/d '+MNF[LAST-1]),dev:devName(),sum:[],sumTitle:'Ringkasan disembunyikan demi keamanan. Angka hanya bisa dilihat di dashboard (dengan ID & kode)'},180000);
+    if(!r.ok)throw new Error(r.err==='kode'?'Kode update tidak berlaku.':'Spreadsheet menolak: '+(r.msg||r.err));
+    try{await IDB.set(DKEY,{ver:r.ver,at:r.at,D:Dsnap})}catch(e){}CS.ver=r.ver;CS.at=r.at;if(D===Dsnap)DATA_META={src:'cloud',ts:r.at,ver:r.ver};setChip('ok','Terbaru · data per '+fAt(r.at));return r;
+  }finally{CS.pushing=0}}
 function shellHTML(n){
   let h=SRC.replace(/\/\*CFG-START\*\/[\s\S]*?\/\*CFG-END\*\//,'/*CFG-START*/'+JSON.stringify({url:CLOUD.url,ui:n,shell:1})+'/*CFG-END*/');
   const a=h.indexOf('/*DATA-START*/'),b=h.indexOf('/*DATA-END*/',a);return h.slice(0,a)+'/*DATA-START*/null'+h.slice(b)}
