@@ -2970,8 +2970,18 @@ async function kwExtract(wb){
     const vol=r.kg!=null?r.kg:r.q,qty=r.kg!=null?r.q:0;o.r.push([r.m,r.d,UNITS.indexOf(r.u),ix[nm],r.kw,r3(vol),r3(qty),r2(r.rev),r2(r.ar)])});
   const years=Object.keys(kw).map(Number).sort(),main=years.reduce((a,y)=>kw[y].r.length>(kw[a]?.r.length||0)?y:a,years[0]);
   const lastM=Math.max(...kw[main].r.map(r=>r[0]));
-  return{kw,years,main,lastM,rows:R.length,customers:kw[main].c.length};
+  const firstM=Math.min(...kw[main].r.map(r=>r[0]));
+  return{kw,years,main,firstM,lastM,rows:R.length,customers:kw[main].c.length};
 }
+/* gabung kwitansi per BULAN: bulan yang ada di file baru menggantikan bulan itu; bulan lain yang sudah ada tetap dipertahankan.
+   Jadi file Jan–bulan berjalan memperbarui semua bulannya, file satu bulan hanya memperbarui bulan itu. */
+function kwMerge(base,add){const out={...(base||{})};
+  for(const y in add){const ex=out[y]||{c:[],r:[]},nw=add[y],months=new Set(nw.r.map(r=>r[0]));
+    const c=ex.c.slice(),ci=new Map(c.map((n,i)=>[n,i])),idxOf=n=>{if(ci.has(n))return ci.get(n);const i=c.length;c.push(n);ci.set(n,i);return i};
+    const r=ex.r.filter(row=>!months.has(row[0]));
+    nw.r.forEach(row=>{const row2=row.slice();row2[3]=idxOf(nw.c[row[3]]);r.push(row2)});
+    out[y]={c,r}}
+  return out}
 /* ----- Daftar aset tetap (sheet GBU) ----- */
 const ASU={asc:'Ascur (Aspal Curah)',bulk:'LPG Bulk',tab:'LPG Tabung',cng:'Jargas (CNG)'};
 const asUnit=h=>{const H=h.toUpperCase();if(H.includes('CNG'))return'cng';if(H.includes('TABUNG'))return'tab';if(/ASPAL|CIREBON|CRB|MERAK|MRK/.test(H))return'asc';if(/LPG|CIKARANG|SURABAYA/.test(H))return'bulk';return null};
@@ -3168,7 +3178,7 @@ document.getElementById('dFile').onchange=async e=>{
     const dropAll=new Set();
     for(const it of items){
       if(it.tpl){nd=it.tpl;kinds.add('excel');lines.push(`<b>${esc(it.f.name)}</b>: Excel dashboard.`);continue}
-      if(it.kw){const k=it.kw;nd={...nd,kw:{...(nd.kw||{}),...k.kw}};kinds.add('kwitansi');lines.push(`<b>${esc(it.f.name)}</b>: Kwitansi penjualan ${k.main} · ${nf(k.rows)} kwitansi · ${k.customers} pelanggan · s/d ${MNF[k.lastM-1]}`);continue}
+      if(it.kw){const k=it.kw;nd={...nd,kw:kwMerge(nd.kw,k.kw)};kinds.add('kwitansi');const rng=k.firstM===k.lastM?MNF[k.lastM-1]:MNF[k.firstM-1]+'–'+MNF[k.lastM-1];lines.push(`<b>${esc(it.f.name)}</b>: Kwitansi penjualan ${k.main} · ${nf(k.rows)} kwitansi · ${k.customers} pelanggan · bulan <b>${rng}</b> diperbarui (bulan lain yang sudah ada tetap dipertahankan)`);continue}
       if(it.aset){const a=it.aset;nd={...nd,aset:a};kinds.add('aset');lines.push(`<b>${esc(it.f.name)}</b>: Daftar aset tetap ${a.y} · ${nf(a.items.length)} aset · penyusutan s/d ${MNF[a.m-1]}`);continue}
       const r=it.raw,res=rawMerge(nd,r);nd=res.nd;kinds.add('raw');(res.dropped||[]).forEach(v=>dropAll.add(v));
       lines.push(`<b>${esc(it.f.name)}</b>: Excel mentah ${r.year} · ${nf(r.info.ledgerRows)} baris ledger · data s/d ${r.info.lastM?MNF[r.info.lastM-1]:'–'} · ${res.cur?'tahun berjalan':'pembanding tahun lalu'}`+r.checks.map(([ok,tx])=>ok?`<br>&nbsp;&nbsp;✓ ${tx}`:`<span class="ckw">⚠ ${tx}</span>`).join(''))}
