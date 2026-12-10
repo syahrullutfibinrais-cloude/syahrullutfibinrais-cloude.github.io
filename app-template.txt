@@ -284,6 +284,20 @@ body.has-mini .app{padding-bottom:160px}
 .spill .dot{width:8px;height:8px;border-radius:50%;background:#94A3B8}
 .spill.ok .dot{background:#34D399}.spill.busy .dot{background:#FBBF24}.spill.off .dot{background:#F87171}
 .rbtn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;height:30px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
+.rbtn.ibtn{width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(255,255,255,.25)}
+#printArea .prc{font:7.4pt Arial,"Liberation Sans",sans-serif;color:#000}
+#printArea .ps{break-before:page;page-break-before:always}
+#printArea .ps:first-child{break-before:auto;page-break-before:auto}
+#printArea .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1.5pt solid #1E1B4B;padding:0 0 2pt;margin:0 0 3pt}
+#printArea .ph b{font-size:10pt;color:#1E1B4B}
+#printArea .ph span{font-size:6.6pt;color:#444;text-align:right}
+#printArea .pcols{column-count:2;column-gap:5mm;column-rule:.4pt solid #bbb}
+#printArea .pk{margin:0 0 2.5pt}
+#printArea .pkh{background:#E8E7F5;padding:1pt 3pt;font-size:7.2pt;break-after:avoid;page-break-after:avoid;break-inside:avoid}
+#printArea .pr{display:flex;gap:3pt;padding:.3pt 3pt;border-bottom:.3pt solid #ddd;break-inside:avoid;line-height:1.18}
+#printArea .pn{width:12pt;flex:none;color:#555;text-align:right}
+#printArea .pt2{flex:1;min-width:0}
+#printArea .py{flex:none;max-width:38%;text-align:right;color:#333}
 .srv{background:#0F172A;color:#fff;border-radius:18px;padding:16px}
 .srv h2{color:#fff;margin:0 0 4px;font-size:16px}.srv .sub{color:#A5B4FC}
 .srv .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -399,7 +413,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v8)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v8)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><button type="button" class="rbtn ibtn" id="btnPrint" aria-label="Print laporan" title="Print laporan"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg></button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -537,30 +551,6 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     </div>
     <div class="msg" id="msg" role="status"></div>
     <div class="upcards">
-    <div class="card" id="repcard">
-      <h2>Laporan perubahan</h2>
-      <p class="sub">Data yang ditambah / diubah lewat aplikasi (APK atau web), dipisah per PT, penambahan, status, dan lokasi rak. Bisa diunduh Excel atau di-print.</p>
-      <div class="form">
-        <label>Periode<select id="rp_per"><option value="today">Hari ini</option><option value="7" selected>7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="month">Bulan ini</option><option value="all">Semua perubahan</option><option value="custom">Pilih tanggal…</option></select></label>
-        <div class="row2" id="rp_custom" style="display:none"><label>Dari<input type="date" id="rp_from"></label><label>Sampai<input type="date" id="rp_to"></label></div>
-      </div>
-      <div class="rpsum" id="rp_sum"></div>
-      <details class="rpd"><summary>Pilih isi laporan</summary>
-        <div class="rpopt">
-          <label><input type="checkbox" class="rpo" value="pt" checked>Per PT (JTI, dll)</label>
-          <label><input type="checkbox" class="rpo" value="add" checked>Penambahan</label>
-          <label><input type="checkbox" class="rpo" value="st" checked>Dimusnahkan · Out · Dipinjam</label>
-          <label><input type="checkbox" class="rpo" value="rakupd" checked>Rak diupdate</label>
-          <label><input type="checkbox" class="rpo" value="rak1" checked>Sudah ada rak</label>
-          <label><input type="checkbox" class="rpo" value="rak0" checked>Belum ada rak</label>
-          <label><input type="checkbox" class="rpo" value="del" checked>Data dihapus</label>
-        </div>
-      </details>
-      <div class="row" style="display:flex;gap:8px;margin-top:10px">
-        <button type="button" class="act a-green" id="btnRepXl" style="flex:1">Download Excel</button>
-        <button type="button" class="act a-print" id="btnRepPr" style="flex:1">Print laporan</button>
-      </div>
-    </div>
     <div class="card">
       <h2>Data terhapus <span class="badge" id="trn">0</span></h2>
       <p class="sub">Dokumen / kardus yang pernah dihapus (disimpan di sheet ARSIP Terhapus). Centang lalu pulihkan jika terhapus tidak sengaja.</p>
@@ -646,12 +636,13 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-10", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["Dashboard: kartu Sudah masuk rak & Belum ada rak (bisa diklik)",0],
+const APP_BUILD="v8-2026-12-10b", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["Ikon 🖨 Print di bagian atas: cetak Gudang Bogor, Gudang Matra, atau per PT — padat, tiap PT di kertas A4 sendiri",0],
+ ["Dashboard: kartu Sudah masuk rak & Belum ada rak (bisa diklik)",0],
  ["Isi kardus: centang beberapa dokumen lalu hapus sekaligus",1],
  ["Tombol ✏️ Edit langsung di tiap dokumen, dan Edit kardus untuk mengganti No. kardus / PT / No. urut sekaligus",1],
  ["Hapus bisa dibatalkan (tombol Batalkan), dan data terhapus bisa dipulihkan dari menu Admin",1],
- ["Laporan perubahan: Excel & Print, dipisah per PT, Penambahan, status, dan rak",1]];
+ ["Print bisa difilter: status, sudah/belum ada rak, dan data yang baru ditambah / diubah",1]];
 const verNum=v=>{const m=/^v(\d+)([a-z]?)/.exec(v||"");return m?+m[1]*100+(m[2]?m[2].charCodeAt(0)-96:0):0};
 const PAGE_SRC="<!doctype html>\n"+document.documentElement.outerHTML;
 const TPL_URL="https://syahrullutfibinrais-cloude.github.io/app-template.txt";
@@ -989,7 +980,7 @@ function render(keep){
 <span>${esc(l.g)} · ${esc(l.w)}${l.who?" · "+esc(l.who):""}</span>
 </div>`).join(""):'<p class="sub" style="margin:0">Belum ada perubahan.</p>';
   setSync(SYNC.st==="idle"?(API?"busy":"nolink"):SYNC.st,SYNC.msg);
-  if(ADMIN){renderTrash();repSummary()}
+  if(ADMIN)renderTrash()
   const mi=R.filter(r=>r.st==="Dimusnahkan").length, mb=uniqBoxes(r=>r.st==="Dimusnahkan");
   $("#musinfo").textContent=mi?`${mb} kardus / ${mi} item berstatus Dimusnahkan masih tercatat.`:"Tidak ada data berstatus Dimusnahkan.";
   $("#btnPurge").disabled=!mi; $("#btnPurge").style.opacity=mi?1:.5;
@@ -1211,6 +1202,7 @@ function act(a){
 </div>`)} if(a==="close")return closeSheet();
   if(a==="rak")return formRak(); if(a==="status")return formStatus(); if(a==="edit")return formEdit(false); if(a==="del")return formDel();
   if(a==="editBox")return formEditBox();
+  if(a==="prGo")return prGo(); if(a==="close")return closeSheet();
   if(a==="saveBox"){
     const all=boxRows(r),box=fval("f_box"),pt=fval("f_pt"),nu=$("#f_nu")?fval("f_nu"):null,tgl=fval("f_tgl");
     if(!box){toast("No. kardus wajib diisi");return}
@@ -1422,102 +1414,68 @@ function download(){
   const m=$("#msg");m.className="msg ok";m.textContent=`File ${name} sedang diunduh — cek folder Download.`;
 }
 
-/* ---------- LAPORAN PERUBAHAN ---------- */
-function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} sedang diunduh`)}
+/* ---------- PRINT LAPORAN (ikon printer) ---------- */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-function repRange(){
-  const v=$("#rp_per").value, t=new Date(), sod=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(), eod=sod+864e5-1;
-  if(v==="today")return[sod,eod,"Hari ini"];
-  if(v==="7")return[sod-6*864e5,eod,"7 hari terakhir"];
-  if(v==="30")return[sod-29*864e5,eod,"30 hari terakhir"];
-  if(v==="month")return[new Date(t.getFullYear(),t.getMonth(),1).getTime(),eod,"Bulan ini"];
-  if(v==="all")return[1,eod,"Semua perubahan"];
-  const f=$("#rp_from").value,u=$("#rp_to").value;if(!f||!u)return null;
-  const a=new Date(f+"T00:00:00").getTime(),b=new Date(u+"T00:00:00").getTime()+864e5-1;return a<=b?[a,b,`${fts(a)} – ${fts(b)}`]:null;
+function prRange(v){const t=new Date(),sod=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(),eod=sod+864e5-1;
+  if(v==="today")return[sod,eod,"hari ini"];if(v==="7")return[sod-6*864e5,eod,"7 hari terakhir"];if(v==="30")return[sod-29*864e5,eod,"30 hari terakhir"];
+  if(v==="month")return[new Date(t.getFullYear(),t.getMonth(),1).getTime(),eod,"bulan ini"];
+  const f=$("#pr_from")&&$("#pr_from").value,u=$("#pr_to")&&$("#pr_to").value;if(!f||!u)return null;
+  const a=new Date(f+"T00:00:00").getTime(),b=new Date(u+"T00:00:00").getTime()+864e5-1;return a<=b?[a,b,`${fts(a)} – ${fts(b)}`]:null}
+function prForm(){
+  const pts=[...new Set(DB.rows.map(r=>r.pt))].sort();
+  openSheet(`<h3 id="dtitle">Print laporan</h3><p class="sub">Pilih yang mau dicetak. Setiap PT dicetak di kertas A4 tersendiri (tidak dicampur), dibuat padat agar hemat kertas.</p>
+  <div class="form">
+   <div class="row2"><label>Gudang<select id="pr_g"><option value="0">Gudang Bogor</option><option value="1">Gudang Matra</option><option value="">Bogor & Matra</option></select></label>
+   <label>PT<select id="pr_pt"><option value="">Semua PT</option>${pts.map(p=>`<option value="${esc(p)}">${esc(p)}${DB.pt[p]?" — "+esc(DB.pt[p]):""}</option>`).join("")}</select></label></div>
+   <div class="row2"><label>Status<select id="pr_st"><option value="live">Masih di gudang (Tersimpan + Dipinjam)</option><option value="">Semua status</option>${STATUSES.map(x=>`<option>${x}</option>`).join("")}</select></label>
+   <label>Lokasi rak<select id="pr_rak"><option value="">Semua</option><option value="1">Sudah ada rak</option><option value="0">Belum ada rak</option></select></label></div>
+   ${ADMIN?`<div class="row2"><label>Data<select id="pr_data"><option value="">Semua data</option><option value="baru">Hanya yang baru ditambah</option><option value="chg">Hanya yang ditambah / diubah</option></select></label>
+   <label id="pr_perw" style="display:none">Periode<select id="pr_per"><option value="today">Hari ini</option><option value="7" selected>7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="month">Bulan ini</option><option value="custom">Pilih tanggal…</option></select></label></div>
+   <div class="row2" id="pr_cus" style="display:none"><label>Dari<input type="date" id="pr_from"></label><label>Sampai<input type="date" id="pr_to"></label></div>`:""}
+   <div class="rpsum" id="pr_sum"></div>
+   <button type="button" class="act a-print" data-act="prGo">🖨 Print</button>
+  </div>`);
+  ["#pr_g","#pr_pt","#pr_st","#pr_rak","#pr_data","#pr_per","#pr_from","#pr_to"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",prSum)});
+  prSum();
 }
-function repData(quiet){
-  const rg=repRange();if(!rg){if(!quiet)toast("Pilih tanggal Dari dan Sampai");return null}
-  const [a,b,label]=rg, inP=t=>t&&t>=a&&t<=b, opts=new Set($$(".rpo:checked").map(x=>x.value));
-  const rows=DB.rows, chg=rows.filter(r=>inP(r.cr)||inP(r.up)).map(r=>({...r,kind:inP(r.cr)?"Baru":"Diubah",when:inP(r.cr)?r.cr:r.up})).sort((x,y)=>y.when-x.when);
-  const bx=new Map();rows.forEach(r=>{if(!live(r))return;const k=r.g+"|"+r.box;if(!bx.has(k))bx.set(k,{g:r.g,pt:r.pt,box:r.box,nu:r.nu,rak:r.rak,n:0,up:0});const o=bx.get(k);o.n++;if(r.rak&&!o.rak)o.rak=r.rak;o.up=Math.max(o.up,r.up||0)});
-  const boxes=[...bx.values()].sort((x,y)=>x.g-y.g||x.box.localeCompare(y.box,"id",{numeric:true}));
-  const R={a,b,label,opts,chg,add:chg.filter(r=>r.kind==="Baru"),
-    st:["Dimusnahkan","Out","Dipinjam"].map(k=>[k,chg.filter(r=>r.st===k)]),
-    rak1:boxes.filter(x=>x.rak),rak0:boxes.filter(x=>!x.rak),rakupd:boxes.filter(x=>x.rak&&inP(x.up)),
-    del:(D.trash||[]).filter(t=>inP(t.at)).sort((x,y)=>y.at-x.at),
-    pts:[...new Set(chg.map(r=>r.pt))].sort(),tag:ymd(new Date(a<2?Date.now():a))+(a<2?"_semua":"_sd_"+ymd(new Date(b)))};
-  return R;
+function prPick(){
+  const g=$("#pr_g").value,pt=$("#pr_pt").value,st=$("#pr_st").value,rk=$("#pr_rak").value,dt=$("#pr_data")?$("#pr_data").value:"";
+  let rg=null;if(dt){rg=prRange($("#pr_per").value);if(!rg)return null}
+  const inP=t=>t&&t>=rg[0]&&t<=rg[1];
+  const rows=DB.rows.filter(r=>(g===""||r.g===+g)&&(!pt||r.pt===pt)&&(st==="live"?live(r):!st||r.st===st)
+    &&(!dt||(dt==="baru"?inP(r.cr):inP(r.cr)||inP(r.up))));
+  // rak dinilai per kardus
+  const bx=new Map();rows.forEach(r=>{const k=r.g+"|"+r.box;if(!bx.has(k))bx.set(k,[]);bx.get(k).push(r)});
+  const boxes=[...bx.values()].filter(a=>!rk||(rk==="1")===a.some(x=>x.rak));
+  const secs=new Map();boxes.forEach(a=>{const k=a[0].g+"|"+a[0].pt;if(!secs.has(k))secs.set(k,[]);secs.get(k).push(a)});
+  const out=[...secs.entries()].map(([k,bs])=>{const [gg,p]=k.split("|");bs.sort((x,y)=>x[0].box.localeCompare(y[0].box,"id",{numeric:true}));
+    return{g:+gg,pt:p,boxes:bs,items:bs.reduce((n,a)=>n+a.length,0)}}).sort((x,y)=>x.g-y.g||x.pt.localeCompare(y.pt));
+  const lab=[GNAME[+g]||"Bogor & Matra",pt?("PT "+pt):"semua PT",st==="live"?"masih di gudang":st||"semua status",rk==="1"?"sudah ada rak":rk==="0"?"belum ada rak":"",
+    dt?(dt==="baru"?"baru ditambah ":"ditambah/diubah ")+rg[2]:""].filter(Boolean).join(" · ");
+  return{secs:out,lab};
 }
-function repSummary(){
-  const el=$("#rp_sum");if(!el)return;const R=repData(true);if(!R){el.innerHTML='<span>Pilih tanggal dulu</span>';return}
-  const c=(l,n,u)=>`<span>${l} <b>${fmt(n)}</b>${u?" "+u:""}</span>`;
-  el.innerHTML=c("Baru",R.add.length,"item")+c("Diubah",R.chg.length-R.add.length,"item")+R.st.map(([k,v])=>c(k,v.length)).join("")
-    +c("Rak diupdate",R.rakupd.length,"kardus")+c("Sudah ada rak",R.rak1.length,`kardus (Bogor ${R.rak1.filter(x=>x.g===0).length} · Matra ${R.rak1.filter(x=>x.g===1).length})`)+c("Belum ada rak",R.rak0.length,`kardus (Bogor ${R.rak0.filter(x=>x.g===0).length} · Matra ${R.rak0.filter(x=>x.g===1).length})`)+c("Dihapus",R.del.length,"item");
+function prSum(){
+  const pw=$("#pr_perw");if(pw){const on=!!$("#pr_data").value;pw.style.display=on?"":"none";$("#pr_cus").style.display=on&&$("#pr_per").value==="custom"?"":"none"}
+  const P=prPick(),el=$("#pr_sum");if(!el)return;if(!P){el.innerHTML="<span>Pilih tanggal Dari dan Sampai</span>";return}
+  const nb=P.secs.reduce((n,s)=>n+s.boxes.length,0),ni=P.secs.reduce((n,s)=>n+s.items,0);
+  const pages=P.secs.reduce((n,s)=>n+Math.max(1,Math.ceil((s.items+s.boxes.length*1.6+4)/150)),0);
+  el.innerHTML=`<span>PT <b>${P.secs.length}</b></span><span>Kardus <b>${fmt(nb)}</b></span><span>Dokumen <b>${fmt(ni)}</b></span><span>Perkiraan <b>±${pages}</b> lembar A4</span>`;
+  const b=$("[data-act=prGo]");if(b)b.disabled=!ni;
 }
-const H_CHG=["No","Perubahan","Tanggal","Gudang","Kode PT","No. Kardus / Kotak","No. Urut","Isi Dokumen","Tahun / Periode","Lokasi Rak","Status","Keterangan"];
-const W_CHG=[6,11,13,14,9,18,8,44,16,18,13,30];
-const rowChg=(r,k)=>[k+1,r.kind,fts(r.when),GNAME[r.g],r.pt,r.box,numOr(r.nu),r.isi,r.th,r.rak||"(belum ada)",r.st,r.ket];
-const H_BOX=["No","Gudang","Kode PT","No. Kardus / Kotak","No. Urut","Lokasi Rak","Jumlah Item","Terakhir Diubah"];
-const W_BOX=[6,14,9,20,9,22,12,16];
-const rowBox=(x,k)=>[k+1,GNAME[x.g],x.pt,x.box,numOr(x.nu),x.rak||"(belum ada)",x.n,x.up?fts(x.up):"-"];
-const H_DEL=["No","Dihapus","Oleh","Aksi","Gudang","Kode PT","No. Kardus / Kotak","Isi Dokumen","Tahun / Periode","Lokasi Rak"];
-const W_DEL=[6,13,14,18,14,9,18,44,16,18];
-const rowDel=(t,k)=>[k+1,fts(t.at),t.by,t.aksi,GNAME[t.g]||"",t.pt,t.box,t.isi,t.th,t.rak];
-function repSections(R){
-  const S=[],o=R.opts;
-  if(o.has("pt"))R.pts.forEach(p=>{const v=R.chg.filter(r=>r.pt===p);S.push({name:p,title:`${p} — ${DB.pt[p]||""}`,sub:`Semua dokumen PT ${p} yang ditambah / diubah`,H:H_CHG,W:W_CHG,rows:v.map(rowChg),pb:true})});
-  if(o.has("add"))S.push({name:"Penambahan",title:"Penambahan",sub:"Dokumen yang baru ditambahkan (juga tercantum di sheet PT-nya)",H:H_CHG,W:W_CHG,rows:R.add.map(rowChg),pb:true});
-  if(o.has("st"))R.st.forEach(([k,v])=>S.push({name:k,title:`Status ${k}`,sub:`Dokumen berstatus ${k} yang diubah pada periode ini`,H:H_CHG,W:W_CHG,rows:v.map(rowChg),pb:true}));
-  if(o.has("rakupd"))S.push({name:"Rak Diupdate",title:"Lokasi rak diupdate",sub:"Kardus yang sudah ada rak dan diubah pada periode ini",H:H_BOX,W:W_BOX,rows:R.rakupd.map(rowBox),pb:true});
-  if(o.has("rak1"))S.push({name:"Sudah Ada Rak",title:"Sudah masuk rak",sub:"Semua kardus yang masih di gudang dan sudah punya lokasi rak",H:H_BOX,W:W_BOX,rows:R.rak1.map(rowBox),pb:true});
-  if(o.has("rak0"))S.push({name:"Belum Ada Rak",title:"Belum ada rak",sub:"Semua kardus yang masih di gudang dan belum punya lokasi rak",H:H_BOX,W:W_BOX,rows:R.rak0.map(rowBox),pb:true});
-  if(o.has("del"))S.push({name:"Dihapus",title:"Data dihapus",sub:"Dokumen yang dihapus pada periode ini (bisa dipulihkan dari menu Admin)",H:H_DEL,W:W_DEL,rows:R.del.map(rowDel),pb:true});
-  return S;
-}
-function repSheets(R){
-  const stamp=now(), used=new Set(), nm=n=>{let b=String(n).replace(/[\[\]\*\?\/\\:]/g," ").slice(0,28).trim()||"Sheet",x=b,i=2;while(used.has(x.toLowerCase()))x=b.slice(0,25)+" "+i++;used.add(x.toLowerCase());return x};
-  const secs=repSections(R);
-  const sum=[{cells:[{v:"Laporan Perubahan Arsip",s:5}],h:22},{cells:[{v:`Periode: ${R.label} · dibuat ${stamp}`,s:6}]},null,
-    {cells:["Bagian","Jumlah","Satuan"].map(v=>({v,s:3})),h:22},
-    {cells:[{v:"Penambahan"},{v:R.add.length},{v:"item"}]},{cells:[{v:"Diubah"},{v:R.chg.length-R.add.length},{v:"item"}]},
-    ...R.st.map(([k,v])=>({cells:[{v:k},{v:v.length},{v:"item"}]})),
-    {cells:[{v:"Rak diupdate"},{v:R.rakupd.length},{v:"kardus"}]},{cells:[{v:"Sudah ada rak"},{v:R.rak1.length},{v:"kardus"}]},{cells:[{v:"Belum ada rak"},{v:R.rak0.length},{v:"kardus"}]},{cells:[{v:"Dihapus"},{v:R.del.length},{v:"item"}]},
-    null,{cells:["Kode PT","Nama Perusahaan","Baru","Diubah"].map(v=>({v,s:7})),h:22},
-    ...R.pts.map(p=>({cells:[{v:p},{v:DB.pt[p]||""},{v:R.add.filter(r=>r.pt===p).length},{v:R.chg.filter(r=>r.pt===p&&r.kind==="Diubah").length}]}))];
-  const out=[[nm("Ringkasan"),sheetXml(sum,[22,34,10,10],4)]];
-  secs.forEach(x=>{const rows=[{cells:[{v:x.title,s:5}],h:22},{cells:[{v:`${x.sub} · Periode: ${R.label}`,s:6}]},null,{cells:x.H.map(v=>({v,s:x.H===H_BOX?2:x.H===H_DEL?7:1})),h:26},
-    ...(x.rows.length?x.rows.map(r=>({cells:r.map(v=>({v}))})):[{cells:[{v:"Tidak ada data pada periode ini",s:6}]}])];
-    out.push([nm(x.name),sheetXml(rows,x.W,4)])});
-  return out;
-}
-function repPrint(R){
-  const secs=repSections(R), td=v=>`<td>${esc(v??"")}</td>`;
-  const head=`<h1>Laporan Perubahan Arsip</h1><p class="rpsub">Periode: ${esc(R.label)} · dicetak ${esc(now())}</p>
-<table><tr><th>Bagian</th><th>Jumlah</th></tr>
-<tr><td>Penambahan</td><td>${R.add.length} item</td></tr><tr><td>Diubah</td><td>${R.chg.length-R.add.length} item</td></tr>
-${R.st.map(([k,v])=>`<tr><td>${k}</td><td>${v.length} item</td></tr>`).join("")}
-<tr><td>Rak diupdate</td><td>${R.rakupd.length} kardus</td></tr><tr><td>Sudah ada rak</td><td>${R.rak1.length} kardus</td></tr><tr><td>Belum ada rak</td><td>${R.rak0.length} kardus</td></tr><tr><td>Dihapus</td><td>${R.del.length} item</td></tr></table>`;
-  const body=secs.map(x=>`<div class="${x.pb?"pb":""}"><h2>${esc(x.title)}</h2><p class="rpsub">${esc(x.sub)} · ${x.rows.length} baris</p>
-${x.rows.length?`<table><tr>${x.H.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${x.rows.map(r=>`<tr>${r.map(td).join("")}</tr>`).join("")}</table>`:'<p class="rpsub">Tidak ada data pada periode ini.</p>'}</div>`).join("");
-  $("#printArea").innerHTML=`<div class="rpt">${head}${body}</div>`;
+function prGo(){
+  const P=prPick();if(!P||!P.secs.length){toast("Tidak ada data untuk dicetak");return}
+  const stamp=now();
+  const html=P.secs.map(s=>{
+    const blocks=s.boxes.map(a=>{const f=a[0],sts=[...new Set(a.map(x=>x.st))],rak=(a.find(x=>x.rak)||{}).rak;
+      return`<div class="pk"><div class="pkh"><b>${esc(f.box)}</b>${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?"Rak "+esc(rak):"<i>belum ada rak</i>"}${sts.length===1?" · "+esc(sts[0]):""} · ${a.length} item</div>`
+        +a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}${sts.length>1?` <i>(${esc(x.st)})</i>`:""}</span><span class="py">${esc(x.th)}</span></div>`).join("")+`</div>`}).join("");
+    return`<section class="ps"><div class="ph"><b>${esc(GNAME[s.g])} · ${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""}</b><span>${s.boxes.length} kardus · ${fmt(s.items)} dokumen · ${esc(P.lab)} · dicetak ${esc(stamp)}</span></div><div class="pcols">${blocks}</div></section>`}).join("");
+  $("#printArea").innerHTML=`<div class="prc">${html}</div>`;
   let st=$("#rpPage");if(!st){st=document.createElement("style");st.id="rpPage";document.head.appendChild(st)}
-  st.textContent="@media print{@page{size:A4 landscape;margin:10mm}}";
-  setTimeout(()=>window.print(),150);
+  st.textContent="@media print{@page{size:A4 portrait;margin:8mm}}";
+  closeSheet();setTimeout(()=>window.print(),200);
 }
 window.addEventListener("afterprint",()=>{const st=$("#rpPage");if(st)st.textContent=""});
-function xlsxBlob(sheets){
-  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
-    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
-    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/styles.xml",STYLES],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s[1]])];
-  return zip(files);
-}
 
 /* ---------- EVENTS ---------- */
 function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search"&&!nf)setTimeout(()=>$("#q").focus(),60)}
@@ -1549,10 +1507,7 @@ $("#btnAdd").addEventListener("click",()=>{CUR=null;formEdit(true)});
 $("#btnDl").addEventListener("click",download);
 $("#undobtn").addEventListener("click",doUndo);
 $("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(x=>x.value);if(ids.length&&confirm(`Pulihkan ${ids.length} data ke gudang asalnya?`))restoreTrash(ids)});
-$("#rp_per").addEventListener("change",()=>{$("#rp_custom").style.display=$("#rp_per").value==="custom"?"":"none";repSummary()});
-["#rp_from","#rp_to"].forEach(id=>$(id).addEventListener("change",repSummary));
-$("#btnRepXl").addEventListener("click",()=>{const R=repData();if(!R)return;dlBlob(xlsxBlob(repSheets(R)),`Laporan_Arsip_${R.tag}.xlsx`)});
-$("#btnRepPr").addEventListener("click",()=>{const R=repData();if(!R)return;repPrint(R)});
+$("#btnPrint").addEventListener("click",prForm);
 $("#btnPurge").addEventListener("click",()=>{
   const ids=DB.rows.filter(r=>r.st==="Dimusnahkan");if(!ids.length)return;
   const boxes=new Set(ids.map(r=>r.g+"|"+r.box));
