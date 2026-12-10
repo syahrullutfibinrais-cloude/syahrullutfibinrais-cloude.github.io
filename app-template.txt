@@ -294,6 +294,40 @@ body.has-mini .app{padding-bottom:160px}
 
 /* ===== PRINT LABEL ===== */
 .a-print{background:#1E1B4B;color:#fff}
+.bi2{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.bi2 .bi{flex:1;min-width:0;border-bottom:0}
+.bi2 .bi span:first-child{overflow-wrap:anywhere}
+.selc{width:22px;height:22px;accent-color:#DC2626;flex:none;margin:0;cursor:pointer}
+.editb{border:0;background:#EEF2FF;color:#4338CA;border-radius:10px;min-width:44px;height:40px;flex:none;cursor:pointer;font:700 12px inherit;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}
+.selbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
+.selall{display:flex!important;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
+.selall input{width:22px;height:22px;accent-color:#DC2626;margin:0}
+.act.sm{min-height:40px;padding:6px 14px;font-size:13px}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.undobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;background:#1E1B4B;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(15,13,40,.35);width:min(92vw,460px);font-size:14px}
+.undobar[hidden]{display:none}
+.undobar span{flex:1}
+.undobar button{border:0;background:#FBBF24;color:#1E1B4B;font:800 14px inherit;border-radius:10px;padding:10px 14px;cursor:pointer}
+.trl{max-height:420px;overflow:auto;margin:8px 0}
+.tri{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.tri input{width:20px;height:20px;accent-color:#4F46E5;margin:2px 0 0;flex:none}
+.tri small{display:block;color:var(--muted);margin-top:2px}
+.rpsum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.rpsum span{background:#F1F5F9;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;color:#334155}
+.rpsum b{color:#4338CA}
+.rpopt{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0 4px;font-size:13.5px}
+.rpopt label{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.rpopt input{width:18px;height:18px;accent-color:#4F46E5;margin:0}
+details.rpd summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#4338CA;margin:4px 0}
+#printArea .rpt{font:9.5pt Arial,sans-serif;color:#111;padding:0}
+#printArea .rpt h1{font-size:15pt;margin:0 0 2px;color:#1E1B4B}
+#printArea .rpt h2{font-size:12pt;margin:14px 0 4px;color:#1E1B4B;border-bottom:2px solid #1E1B4B;padding-bottom:2px}
+#printArea .rpt .rpsub{color:#555;font-size:8.5pt;margin:0 0 6px}
+#printArea .rpt table{width:100%;border-collapse:collapse;margin:4px 0 8px}
+#printArea .rpt th{background:#1E1B4B;color:#fff;font-size:8.5pt;text-align:left;padding:4px 5px}
+#printArea .rpt td{border-bottom:1px solid #ccc;padding:3px 5px;font-size:8.5pt;vertical-align:top}
+#printArea .rpt .pb{break-before:page;page-break-before:always}
+#printArea .rpt tr{break-inside:avoid}
 .prevwrap{background:#E5E7EB;border-radius:12px;padding:8px;margin:12px 0;overflow:hidden}
 .prevpage{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);margin:0 auto 8px;overflow:hidden;position:relative}
 .prevpage>.ppage{transform-origin:0 0;position:absolute;left:0;top:0}
@@ -444,7 +478,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       <button type="button" class="chip" data-g="0">Gudang Bogor</button>
       <button type="button" class="chip" data-g="1">Gudang Matra</button>
       <label class="chip"><span>PT</span><select id="fpt" aria-label="Filter perusahaan"><option value="">Semua</option></select></label>
-      <label class="chip"><span>Status</span><select id="fst" aria-label="Filter status"><option value="">Semua</option><option>Tersimpan</option><option>Dimusnahkan</option><option>Out</option><option>Dipinjam</option><option value="__live">Masih di gudang</option><option value="__new">Baru (30 hari)</option><option value="__upd">Diupdate (30 hari)</option></select></label>
+      <label class="chip"><span>Status</span><select id="fst" aria-label="Filter status"><option value="">Semua</option><option>Tersimpan</option><option>Dimusnahkan</option><option>Out</option><option>Dipinjam</option><option value="__live">Masih di gudang</option><option value="__new">Baru (30 hari)</option><option value="__upd">Diupdate (30 hari)</option><option value="__rak1">Sudah ada rak</option><option value="__rak0">Belum ada rak</option></select></label>
     </div>
     <div class="rakin">
       <label style="flex:1;display:flex"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Lokasi rak</span>
@@ -503,6 +537,37 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     </div>
     <div class="msg" id="msg" role="status"></div>
     <div class="upcards">
+    <div class="card" id="repcard">
+      <h2>Laporan perubahan</h2>
+      <p class="sub">Data yang ditambah / diubah lewat aplikasi (APK atau web), dipisah per PT, penambahan, status, dan lokasi rak. Bisa diunduh Excel atau di-print.</p>
+      <div class="form">
+        <label>Periode<select id="rp_per"><option value="today">Hari ini</option><option value="7" selected>7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="month">Bulan ini</option><option value="all">Semua perubahan</option><option value="custom">Pilih tanggal…</option></select></label>
+        <div class="row2" id="rp_custom" style="display:none"><label>Dari<input type="date" id="rp_from"></label><label>Sampai<input type="date" id="rp_to"></label></div>
+      </div>
+      <div class="rpsum" id="rp_sum"></div>
+      <details class="rpd"><summary>Pilih isi laporan</summary>
+        <div class="rpopt">
+          <label><input type="checkbox" class="rpo" value="pt" checked>Per PT (JTI, dll)</label>
+          <label><input type="checkbox" class="rpo" value="add" checked>Penambahan</label>
+          <label><input type="checkbox" class="rpo" value="st" checked>Dimusnahkan · Out · Dipinjam</label>
+          <label><input type="checkbox" class="rpo" value="rakupd" checked>Rak diupdate</label>
+          <label><input type="checkbox" class="rpo" value="rak1" checked>Sudah ada rak</label>
+          <label><input type="checkbox" class="rpo" value="rak0" checked>Belum ada rak</label>
+          <label><input type="checkbox" class="rpo" value="del" checked>Data dihapus</label>
+        </div>
+      </details>
+      <div class="row" style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="act a-green" id="btnRepXl" style="flex:1">Download Excel</button>
+        <button type="button" class="act a-print" id="btnRepPr" style="flex:1">Print laporan</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Data terhapus <span class="badge" id="trn">0</span></h2>
+      <p class="sub">Dokumen / kardus yang pernah dihapus (disimpan di sheet ARSIP Terhapus). Centang lalu pulihkan jika terhapus tidak sengaja.</p>
+      <div class="selbar" id="trbar"><label class="selall"><input type="checkbox" id="trAll">Pilih semua</label>
+      <button type="button" class="act a-solid sm" id="btnRestore" disabled style="background:#4F46E5">Pulihkan (0)</button></div>
+      <div class="trl" id="trlist"></div>
+    </div>
     <div class="card">
       <h2>Bagikan ke pembaca</h2>
       <p class="sub">File pembaca hanya bisa melihat & mencari, tanpa tombol edit. Otomatis mengambil data terbaru setiap ada internet — cukup dibagikan sekali (WA / copy).</p>
@@ -541,6 +606,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="undobar" id="undobar" hidden role="status"><span id="undotxt"></span><button type="button" id="undobtn">Batalkan</button></div>
 <div id="printArea" aria-hidden="true"></div>
 <div class="login" id="login" hidden>
   <div class="lcard">
@@ -551,7 +617,8 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       <p>Masukkan password admin. Cukup <b>sekali</b> di perangkat ini; setelah itu data tersambung otomatis.</p>
       <p class="lwarn" id="lnolink" hidden>File ini belum tersambung ke server. Buka aplikasi admin lewat <b>link admin</b> dari pengelola (berakhiran <b>/exec?page=admin</b>).</p>
       <input type="text" name="username" id="luser" value="admin-arsip" autocomplete="username" hidden>
-      <label><span id="lplab">Password</span><span class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="leye" aria-label="Tampilkan password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+      <label><span id="lplab">Password</span><span class="pw"><input id="lpw" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="leye" aria-label="Tampilkan password"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><
+path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <label class="lrem"><input type="checkbox" id="lrem" checked><span>Ingat password di perangkat ini</span></label>
       <button type="submit" class="lbtn" id="lgo">Masuk</button>
       <p class="lerr" id="lerr" role="alert"></p>
@@ -579,11 +646,12 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const WHATS_NEW=[["Pengamanan data: arsip bisa dikunci dengan Kode Pembaca",0],
- ["File HTML tidak lagi membawa salinan data arsip di dalamnya",0],
- ["Password admin & kode pembaca disimpan sebagai hash di Spreadsheet",1],
- ["Data yang dihapus disalin ke sheet ARSIP Terhapus (bisa dipulihkan)",1],
- ["Riwayat perubahan hanya terlihat oleh admin; keluar admin menghapus data di perangkat",1]];
+const APP_BUILD="v8-2026-12-10", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["Dashboard: kartu Sudah masuk rak & Belum ada rak (bisa diklik)",0],
+ ["Isi kardus: centang beberapa dokumen lalu hapus sekaligus",1],
+ ["Tombol ✏️ Edit langsung di tiap dokumen, dan Edit kardus untuk mengganti No. kardus / PT / No. urut sekaligus",1],
+ ["Hapus bisa dibatalkan (tombol Batalkan), dan data terhapus bisa dipulihkan dari menu Admin",1],
+ ["Laporan perubahan: Excel & Print, dipisah per PT, Penambahan, status, dan rak",1]];
 const verNum=v=>{const m=/^v(\d+)([a-z]?)/.exec(v||"");return m?+m[1]*100+(m[2]?m[2].charCodeAt(0)-96:0):0};
 const PAGE_SRC="<!doctype html>\n"+document.documentElement.outerHTML;
 const TPL_URL="https://syahrullutfibinrais-cloude.github.io/app-template.txt";
@@ -664,7 +732,44 @@ function load(){
 function persist(){if(!store(K_DATA,JSON.stringify(D)))toast("Peringatan: memori browser penuh, perubahan belum tersimpan.");prep();render(true)}
 function logit(aksi,r,detail){D.log.unshift({w:now(),who:lsget(K_NAME)||"",aksi,g:GNAME[r[0]]||"",box:r[2],isi:r[4],detail,pending:true});}
 const rowObj=nr=>({g:nr[0],pt:nr[1],box:nr[2],nu:nr[3],isi:nr[4],th:nr[5],rak:nr[6],tgl:nr[7],st:nr[8],ket:nr[9],dept:nr[10],id:nr[11]});
-function queue(op){op.opId=uid();OPS.push(op);store(K_OPS,JSON.stringify(OPS));setTimeout(syncNow,50)}
+function queue(op,hold){op.opId=uid();if(hold)op.hold=Date.now()+hold;OPS.push(op);store(K_OPS,JSON.stringify(OPS));setTimeout(syncNow,hold?hold+300:50);return op.opId}
+// Hapus beberapa baris; penghapusan ditahan 12 detik di perangkat agar bisa dibatalkan.
+let UNDO=null, INFLIGHT=new Set();
+function removeRows(idxs,label,one,logAksi){
+  const ks=[...new Set(idxs)].sort((a,b)=>b-a), copies=ks.map(k=>D.rows[k].slice()), ops=[];
+  if(one){ops.push(queue(one,12000));logit(logAksi||"Hapus",copies[copies.length-1],`${copies.length} item`)}
+  else copies.forEach(c=>{ops.push(queue({type:"del",id:c[11]},12000));logit("Hapus dokumen",c,"")});
+  ks.forEach(k=>D.rows.splice(k,1)); persist(); showUndo({copies,ops},label);
+}
+function showUndo(u,label){UNDO=u;const b=$("#undobar");$("#undotxt").textContent=label;b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true;UNDO=null},12000)}
+function doUndo(){
+  const u=UNDO;UNDO=null;$("#undobar").hidden=true;if(!u)return;
+  const pend=new Set(OPS.filter(o=>!INFLIGHT.has(o.opId)).map(o=>o.opId)), sent=u.ops.some(id=>!pend.has(id));
+  OPS=OPS.filter(o=>!(u.ops.includes(o.opId)&&!INFLIGHT.has(o.opId)));store(K_OPS,JSON.stringify(OPS));
+  if(sent)queue({type:"restore",ids:u.copies.map(c=>c[11])});
+  D.log=D.log.filter(l=>!(l.pending&&l.aksi==="Hapus dokumen"&&u.copies.some(c=>c[11]&&c[2]===l.box&&c[4]===l.isi)));
+  u.copies.reverse().forEach(c=>{if(!D.rows.some(x=>x[11]===c[11]))D.rows.push(c)});
+  persist();toast(`Dibatalkan — ${u.copies.length} data kembali`);
+  if(sent&&!(D.caps||[]).includes("restore"))toast("Perlu Code.gs terbaru agar pembatalan tersimpan di server");
+}
+function renderTrash(){
+  const box=$("#trlist");if(!box)return;
+  const have=new Set(D.rows.map(x=>x[11])), T=(D.trash||[]).filter(t=>!have.has(t.id));
+  $("#trn").textContent=T.length; $("#trbar").style.display=T.length?"":"none";
+  box.innerHTML=T.length?T.slice(0,150).map(t=>`<label class="tri"><input type="checkbox" class="trc" value="${esc(t.id)}"><span><b>${esc(t.isi||"-")}</b>
+<small>${esc(t.box)} · ${esc(GNAME[t.g]||"")} · ${esc(t.aksi||"Hapus")} ${t.at?fts(t.at):""}${t.by?" oleh "+esc(t.by):""}</small></span></label>`).join("")
+   :`<p class="sub" style="margin:0">${(D.caps||[]).includes("trash")?"Tidak ada data terhapus.":"Perlu Code.gs terbaru untuk menampilkan data terhapus."}</p>`;
+  trCount();
+}
+function trCount(){const c=$$(".trc:checked").length,b=$("#btnRestore");if(b){b.disabled=!c;b.textContent=`Pulihkan (${c})`}const a=$("#trAll"),n=$$(".trc").length;if(a){a.checked=n>0&&c===n;a.indeterminate=c>0&&c<n}}
+document.addEventListener("change",e=>{if(e.target.id==="trAll"){$$(".trc").forEach(x=>x.checked=e.target.checked);trCount()}else if(e.target.classList.contains("trc"))trCount()});
+function restoreTrash(ids){
+  const T=(D.trash||[]).filter(t=>ids.includes(t.id)&&!D.rows.some(x=>x[11]===t.id));if(!T.length)return;
+  T.forEach(t=>D.rows.push([t.g,t.pt,t.box,t.nu,t.isi,t.th,t.rak,t.tgl||"",t.st||"Tersimpan",t.ket||"",t.dept||"",t.id,Date.now(),0]));
+  D.trash=(D.trash||[]).filter(t=>!ids.includes(t.id));
+  queue({type:"restore",ids:T.map(t=>t.id)});logit("Pulihkan",[T[0].g,"",T.length>1?`${T.length} item`:T[0].box,"",T.length>1?"":T[0].isi],"dari Data terhapus");
+  persist();renderTrash();toast(`${T.length} data dipulihkan`);
+}
 
 /* ---------- SERVER ---------- */
 const GSR=(()=>{try{return !!(window.google&&google.script&&google.script.run)&&(/googleusercontent\.com$/.test(location.hostname)||window.__FORCE_GSR__===true)}catch(e){return false}})();
@@ -700,7 +805,8 @@ async function refresh(manual){
   if(ADMIN&&OPS.length)return syncNow();
   if(busy)return; busy=true; setSync("busy","Mengambil data terbaru…");
   try{const d=await apiGet(); if(!(ADMIN&&OPS.length))applyServer(d); setSync("ok"); if(manual)toast("Data sudah yang terbaru")}
-  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{const had=!!vGet();vSet(null);if(!ADMIN){wipeLocal(true)}showLogin(had?"Password sudah diganti pengelola. Masukkan password terbaru.":"","viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg); console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
+  catch(e){if(e instanceof AuthErr){if(e.kind==="admin"){logoutLocal();wipeLocal(false);showLogin(e.message)}else{const had=!!vGet();vSet(null);if(!ADMIN){wipeLocal(true)}showLogin(had?"Password sudah diganti pengelola. Masukkan password terbaru.":"","viewer")}setSync("off","");return}const msg=e&&e.message?e.message:String(e);(D.rows&&D.rows.length)?setSync("off",""):setSync("err",msg);
+ console.warn("refresh gagal",e); if(manual)toast("Tidak tersambung: "+(e&&e.message?e.message:"cek internet"))}
   finally{busy=false}
 }
 async function syncNow(){
@@ -708,30 +814,33 @@ async function syncNow(){
   const tok=lsget(K_TOK); if(!tok){showLogin();return}
   if(!OPS.length)return refresh();
   if(busy){setTimeout(syncNow,800);return}
-  busy=true; setSync("busy","Menyimpan perubahan…"); const n=Math.min(OPS.length,100);
+  let n=0;while(n<OPS.length&&n<100&&!(OPS[n].hold>Date.now()))n++;
+  if(!n){const w=(OPS[0].hold||0)-Date.now();setTimeout(syncNow,Math.max(w,0)+300);return}
+  busy=true; setSync("busy","Menyimpan perubahan…");
   let again=false;
   try{
-    const j=await apiPost({action:"sync",token:tok,ops:OPS.slice(0,n)});
+    const batch=OPS.slice(0,n); INFLIGHT=new Set(batch.map(o=>o.opId));
+    const j=await apiPost({action:"sync",token:tok,ops:batch});
     if(j.auth===false){logoutLocal();showLogin(j.error);return}
     if(!j.ok)throw Object.assign(new Error(j.error||"Server menolak"),{server:true});
-    OPS=OPS.slice(n); store(K_OPS,JSON.stringify(OPS));
+    OPS=OPS.filter(o=>!INFLIGHT.has(o.opId)); store(K_OPS,JSON.stringify(OPS));
     if(!OPS.length)applyServer(j.data); else again=true;
     setSync("ok"); toast(n===1?"Perubahan tersimpan ke server":`${n} perubahan tersimpan ke server`);
   }catch(e){setSync(e.server?"err":"off",e.server?e.message:"")}
-  finally{busy=false; if(again)setTimeout(syncNow,200)}
+  finally{busy=false; INFLIGHT=new Set(); if(again)setTimeout(syncNow,200)}
 }
 function showVer(){
   const fromSrv=D.source==="Google Spreadsheet", old=fromSrv&&verNum(D.sv)<verNum(NEED_SV);
   const vi=$("#verinfo"); if(vi)vi.innerHTML=`Versi aplikasi <b>${APP_VER}</b> (otomatis dari GitHub) · Code.gs di Spreadsheet: <b>${fromSrv?(D.sv||"versi lama"):"belum dicek"}</b> ${fromSrv?(old?"⚠️ perlu diganti ke "+NEED_SV:"✅ sudah sesuai"):""}`;
-  const open=fromSrv&&!old&&D.vc===false;
-  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&(old||open)?"block":"none";w.textContent=old?`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur & pengamanan berjalan penuh.`:"🔓 Data arsip masih bisa dilihat siapa saja yang punya link / file pembaca. Isi Kode Pembaca di sheet ARSIP Pengaturan untuk menguncinya."}
+  const open=fromSrv&&!old&&D.vc===false, nocap=fromSrv&&!old&&!(D.caps||[]).includes("restore");
+  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&(old||open||nocap)?"block":"none";w.textContent=nocap&&!old?"⚠️ Pasang Code.gs v8 terbaru (10 Des) agar fitur Pulihkan data terhapus & Batalkan hapus tersimpan di server.":old?`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur & pengamanan berjalan penuh.`:"🔓 Data arsip masih bisa dilihat siapa saja yang punya link / file pembaca. Isi Kode Pembaca di sheet ARSIP Pengaturan untuk menguncinya."}
 }
 function whatsNew(){
-  const k="arsip-seen-ver",seen=lsget(k)||(HAD_DATA?"versi sebelumnya":"");store(k,APP_VER);
-  if(!seen||seen===APP_VER)return;
+  const k="arsip-seen-ver",seen=lsget(k)||(HAD_DATA?"versi sebelumnya":"");store(k,APP_BUILD);
+  if(!seen||seen===APP_BUILD)return;
   const items=WHATS_NEW.filter(x=>ADMIN||!x[1]).map(x=>`<li>${esc(x[0])}</li>`).join("");
   const d=document.createElement("div");d.className="wn";d.setAttribute("role","dialog");
-  d.innerHTML=`<div><h3>Aplikasi sudah diperbarui</h3><div class="vv">${esc(seen)} → ${APP_VER}</div><ul>${items}</ul><button type="button">Oke, mengerti</button></div>`;
+  d.innerHTML=`<div><h3>Aplikasi sudah diperbarui</h3><div class="vv">${esc(/^v8-/.test(seen)?"v8":seen==="v8"?"v8":seen)} → ${esc(APP_BUILD_LBL)}</div><ul>${items}</ul><button type="button">Oke, mengerti</button></div>`;
   d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);
 }
 function logoutLocal(){store(K_TOK,null);store(K_NAME,null);store(K_EXP,null);showWho()}
@@ -798,7 +907,7 @@ function prep(){
   const loansActive=new Set((d.loans||[]).filter(l=>l.status!=="Dikembalikan").map(l=>l.box));
   const T=Date.now();
   const rows=d.rows.map((r,i)=>{
-    const o={i,g:r[0],pt:r[1]||"Tidak disebut",box:r[2],nu:r[3],isi:r[4],th:r[5],rak:r[6],tgl:r[7],st:r[8]||"Tersimpan",ket:r[9]||"",dept:r[10]||""};
+    const o={i,g:r[0],pt:r[1]||"Tidak disebut",box:r[2],nu:r[3],isi:r[4],th:r[5],rak:r[6],tgl:r[7],st:r[8]||"Tersimpan",ket:r[9]||"",dept:r[10]||"",id:r[11]};
     o.cr=+r[13]||idTime(r[11]);o.up=+r[12]||0;o.nw=o.cr&&T-o.cr<NEWMS?"baru":o.up&&T-o.up<NEWMS?"update":"";o.yr=yearOf(o.th); if(o.st==="Tersimpan"&&loansActive.has(o.box))o.st="Dipinjam";
     o.hay=(o.box+" "+o.isi+" "+o.th+" "+o.pt+" "+(d.pt[o.pt]||"")+" "+o.rak+" "+o.ket+" "+o.st+" "+GNAME[o.g]).toLowerCase();
     return o;
@@ -855,7 +964,9 @@ function render(keep){
   const nwB=uniqBoxes(r=>r.g===0&&r.nw==="baru"), nwM=uniqBoxes(r=>r.g===1&&r.nw==="baru");
   $("#statusstats").innerHTML=[["Tersimpan",kB,rk[0],"#D5F0DD","#166534","0|__live||box"],["Dimusnahkan",mus,rk[1],"#FBDADA","#B91C1C","0|Dimusnahkan||box"],["Out",out,rk[2],"#FDEBC8","#B45309","0|Out||box"]]
     .map(s=>`<button type="button" class="stat" data-j="${s[5]}" style="background:${s[3]};color:${s[4]}"><span>${s[0]}</span><b>${s[1]} kode kardus${s[2]!=null?` · rekap ${s[2]}`:""}</b></button>`).join("")
-    +`<button type="button" class="stat" data-j="0|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C"><span><span class="nb sm">NEW</span>Baru</span><b>${nwB} kardus (30 hari)</b></button>`;
+    +`<button type="button" class="stat" data-j="0|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C"><span><span class="nb sm">NEW</span>Baru</span><b>${nwB} kardus (30 hari)</b></button>`
+    +`<button type="button" class="stat" data-j="0|__rak1||box" style="background:#DBEAFE;color:#1D4ED8"><span>Sudah masuk rak</span><b>${kB-noRak} kardus</b></button>`
+    +`<button type="button" class="stat" data-j="0|__rak0|kosong|box" style="background:#FFEDD5;color:#C2410C"><span>Belum ada rak</span><b>${noRak} kardus</b></button>`;
   $("#matranew").innerHTML=`<button type="button" class="stat" data-j="1|__new||box" style="background:linear-gradient(90deg,#FFE4E6,#FFEDD5);color:#BE123C;margin-top:10px"><span><span class="nb sm">NEW</span>Box baru</span><b>${nwM} box (30 hari)</b></button>`;
   const dm={};R.filter(r=>r.g===1&&r.tgl).forEach(r=>{(dm[r.tgl]=dm[r.tgl]||new Set()).add(r.box)});
   const ds=Object.keys(dm).sort(), mm=Math.max(1,...ds.map(d=>dm[d].size));
@@ -878,6 +989,7 @@ function render(keep){
 <span>${esc(l.g)} · ${esc(l.w)}${l.who?" · "+esc(l.who):""}</span>
 </div>`).join(""):'<p class="sub" style="margin:0">Belum ada perubahan.</p>';
   setSync(SYNC.st==="idle"?(API?"busy":"nolink"):SYNC.st,SYNC.msg);
+  if(ADMIN){renderTrash();repSummary()}
   const mi=R.filter(r=>r.st==="Dimusnahkan").length, mb=uniqBoxes(r=>r.st==="Dimusnahkan");
   $("#musinfo").textContent=mi?`${mb} kardus / ${mi} item berstatus Dimusnahkan masih tercatat.`:"Tidak ada data berstatus Dimusnahkan.";
   $("#btnPurge").disabled=!mi; $("#btnPurge").style.opacity=mi?1:.5;
@@ -911,7 +1023,7 @@ function groupOf(list){const m=new Map();list.forEach(r=>{const k=r.g+"|"+r.box;
 function search(keep){
   const words=$("#q").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const pt=$("#fpt").value, st=$("#fst").value, rak=$("#frak").value.trim().toLowerCase();
-  const stOk=r=>!st||(st==="__live"?live(r):st==="__new"?r.nw==="baru":st==="__upd"?r.nw==="update":r.st===st);
+  const stOk=r=>!st||(st==="__live"?live(r):st==="__new"?r.nw==="baru":st==="__upd"?r.nw==="update":st==="__rak1"?live(r)&&!!r.rak:st==="__rak0"?live(r)&&!r.rak:r.st===st);
   S.list=DB.rows.filter(r=>(S.g===""||r.g===+S.g)&&(!pt||r.pt===pt)&&stOk(r)&&
     (!rak||(rak==="kosong"?!r.rak:r.rak.toLowerCase().includes(rak)))&&words.every(w=>r.hay.includes(w)));
   if(st==="__new")S.list.sort((a,b)=>b.cr-a.cr); else if(st==="__upd")S.list.sort((a,b)=>b.up-a.up);
@@ -1014,13 +1126,34 @@ function boxDetail(i){
     <button type="button" class="act a-purple" data-act="addto">Tambah isi kardus</button>
     <button type="button" class="act a-red" data-act="delBoxAsk">Hapus kardus</button>
   </div>
+  ${ADMIN?`<button type="button" class="act a-orange adm" data-act="editBox" style="width:100%;margin-top:8px">Edit kardus (No. kardus · PT · No. urut)</button>`:""}
   <button type="button" class="act a-print" data-print="${f.i}" style="width:100%;margin-top:8px">Print label kardus</button>
   <div class="boxlist" style="margin-top:16px">
-<h4>Isi kardus (${all.length} item) ${ADMIN?"— sentuh untuk edit / hapus satu item":""}</h4>${all.map(x=>`<button type="button" class="bi tap" data-item="${x.i}">
+<h4>Isi kardus (${all.length} item)</h4>
+${ADMIN?`<div class="selbar"><label class="selall"><input type="checkbox" id="selAll">Pilih semua</label>
+<button type="button" class="act a-redsolid sm" data-act="delSel" id="btnDelSel" disabled>Hapus yang ditandai (0)</button></div>
+<p class="sub" style="margin:2px 0 6px">Centang untuk menghapus beberapa sekaligus · tombol <b>✏️ Edit</b> untuk mengubah isi dokumen</p>`:""}
+${all.map(x=>`<div class="bi2">${ADMIN?`<input type="checkbox" class="selc" value="${x.i}" aria-label="Pilih ${esc(x.isi)}">`:""}<button type="button" class="bi tap" data-item="${x.i}">
 <span>${nb(x,1)}${esc(x.isi)}</span>
 <span>${esc(x.th)}</span>
-</button>`).join("")}</div>`);
+</button>${ADMIN?`<button type="button" class="editb" data-edit="${x.i}" aria-label="Edit ${esc(x.isi)}">✏️ Edit</button>`:""}</div>`).join("")}</div>`);
 }
+function selCount(){const c=$$(".selc:checked").length,b=$("#btnDelSel");if(b){b.disabled=!c;b.textContent=`Hapus yang ditandai (${c})`}const a=$("#selAll");if(a){const n=$$(".selc").length;a.checked=n>0&&c===n;a.indeterminate=c>0&&c<n}}
+document.addEventListener("change",e=>{if(e.target.id==="selAll"){$$(".selc").forEach(x=>x.checked=e.target.checked);selCount()}else if(e.target.classList.contains("selc"))selCount()});
+let SEL=[];
+function formEditBox(){const r=DB.rows[CUR],all=boxRows(r),isM=r.g===1;
+  openSheet(`<h3 id="dtitle">Edit kardus</h3><p class="sub">${esc(r.box)} · ${GNAME[r.g]} · berlaku untuk <b>${all.length} item</b> di kardus ini</p>
+  <div class="form">
+   <div class="row2"><label>No. kardus / kotak<input id="f_box" value="${esc(r.box)}" autocomplete="off"></label>
+   <label>Kode PT<select id="f_pt">${opt(Object.keys(DB.pt),r.pt)}</select></label></div>
+   <div class="row2">${isM?"":`<label>No. urut kardus<input id="f_nu" value="${esc(boxNu(all))}" inputmode="numeric"></label>`}
+   <label>Tgl masuk gudang<input id="f_tgl" type="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(r.tgl)?r.tgl:"")}"></label></div>
+   <p class="sub" style="margin:-4px 0 0">${isM?"":"No. urut disamakan untuk semua isi kardus (memperbaiki nomor yang dobel). "}Kosongkan tanggal jika tidak ingin diubah.</p>
+   <button type="button" class="act a-solid" data-act="saveBox">Simpan untuk ${all.length} item</button>
+   <button type="button" class="act a-grey" data-act="back">Batal</button>
+  </div>`)}
+// No. urut kardus Bogor = nomor yang paling banyak dipakai di kardus itu
+function boxNu(all){const c={};all.forEach(x=>{if(x.nu)c[x.nu]=(c[x.nu]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""}
 const opt=(arr,v)=>arr.map(a=>`<option${a===v?" selected":""}>${esc(a)}</option>`).join("");
 function formRak(){const r=DB.rows[CUR],n=boxRows(r).length;
   openSheet(`<h3 id="dtitle">Ubah lokasi rak</h3><p class="sub">${esc(r.box)} · ${GNAME[r.g]} · berlaku untuk ${n} item di kardus ini</p>
@@ -1034,7 +1167,7 @@ function formStatus(){const r=DB.rows[CUR],n=boxRows(r).length;
   <button type="button" class="act a-solid" data-act="saveStatus">Simpan status</button><button type="button" class="act a-grey" data-act="back">Batal</button></div>`)}
 function formEdit(add,pre){
   const b=pre&&CUR!=null?DB.rows[CUR]:null;
-  const r=add?{g:b?b.g:0,pt:b?b.pt:"",box:b?b.box:"",nu:b?String((boxRows(b).reduce((m,x)=>Math.max(m,parseInt(x.nu,10)||0),0))+1):"",isi:"",th:"",rak:b?b.rak:"",tgl:b?b.tgl:"",st:"Tersimpan",ket:b&&b.g===1?"No. Kontrol "+matraParts(b.ket).ctl:"",dept:"ACCOUNTING"}:DB.rows[CUR];
+  const r=add?{g:b?b.g:0,pt:b?b.pt:"",box:b?b.box:"",nu:b?(b.g===0?boxNu(boxRows(b)):String((boxRows(b).reduce((m,x)=>Math.max(m,parseInt(x.nu,10)||0),0))+1)):"",isi:"",th:"",rak:b?b.rak:"",tgl:b?b.tgl:"",st:"Tersimpan",ket:b&&b.g===1?"No. Kontrol "+matraParts(b.ket).ctl:"",dept:"ACCOUNTING"}:DB.rows[CUR];
   const mp=matraParts(r.ket), isM=r.g===1;
   openSheet(`<h3 id="dtitle">${add?"Tambah dokumen":"Edit dokumen"}</h3>
   <div class="form">
@@ -1059,7 +1192,7 @@ function formEdit(add,pre){
 }
 function formDel(){const r=DB.rows[CUR],n=boxRows(r).length;
   openSheet(`<h3 id="dtitle">Hapus data</h3><p class="sub">${esc(r.box)} · ${GNAME[r.g]}</p>
-  <div class="danger">Data dihapus dari Google Spreadsheet untuk semua orang. Tercatat di Riwayat.</div>
+  <div class="danger">Data dihapus untuk semua orang. Bisa dibatalkan sesaat setelah dihapus, dan tetap bisa dipulihkan dari menu Admin → Data terhapus.</div>
   <div class="form"><button type="button" class="act a-red" data-act="delOne">Hapus dokumen ini saja<br><small style="font-weight:500">${esc(r.isi)}</small></button>
   ${n>1?`<button type="button" class="act a-redsolid" data-act="delBox">Hapus seluruh kardus (${n} item)</button>`:""}
   <button type="button" class="act a-grey" data-act="back">Batal</button></div>`)}
@@ -1071,24 +1204,45 @@ function act(a){
   if(a==="addto")return formEdit(true,true);
   if(a==="delBoxAsk"){const n=boxRows(r).length;return openSheet(`<h3 id="dtitle">Hapus kardus ${esc(r.box)}?</h3>
 <p class="sub">${GNAME[r.g]} · ${n} item</p>
-<div class="danger">Seluruh isi kardus dihapus dari Google Spreadsheet untuk semua orang. Tercatat di Riwayat.</div>
+<div class="danger">Seluruh isi kardus dihapus untuk semua orang. Bisa dibatalkan sesaat setelah dihapus, dan tetap bisa dipulihkan dari menu Admin → Data terhapus.</div>
 <div class="form">
 <button type="button" class="act a-redsolid" data-act="delBox">Ya, hapus kardus (${n} item)</button>
 <button type="button" class="act a-grey" data-act="back">Batal</button>
 </div>`)} if(a==="close")return closeSheet();
   if(a==="rak")return formRak(); if(a==="status")return formStatus(); if(a==="edit")return formEdit(false); if(a==="del")return formDel();
+  if(a==="editBox")return formEditBox();
+  if(a==="saveBox"){
+    const all=boxRows(r),box=fval("f_box"),pt=fval("f_pt"),nu=$("#f_nu")?fval("f_nu"):null,tgl=fval("f_tgl");
+    if(!box){toast("No. kardus wajib diisi");return}
+    if(box!==r.box&&D.rows.some(x=>x[0]===r.g&&x[2]===box)&&!confirm(`Kardus ${box} sudah ada di ${GNAME[r.g]}.\n\nIsi kardus ini akan DIGABUNG ke kardus ${box}. Lanjutkan?`))return;
+    let n=0;const ch=[];
+    if(box!==r.box)ch.push(`Kardus: ${r.box} → ${box}`);if(pt!==r.pt)ch.push(`PT: ${r.pt} → ${pt}`);if(nu!=null&&all.some(x=>x.nu!==nu))ch.push(`No. urut → ${nu||"(kosong)"}`);if(tgl&&all.some(x=>x.tgl!==tgl))ch.push(`Tgl → ${tgl}`);
+    if(!ch.length){toast("Tidak ada perubahan");return ret()}
+    all.forEach(x=>{const o=D.rows[x.i],nr=o.slice();nr[2]=box;nr[1]=pt;if(nu!=null)nr[3]=nu;if(tgl)nr[7]=tgl;nr[12]=Date.now();
+      if(nr.some((v,k)=>k<10&&String(v??"")!==String(o[k]??""))){D.rows[x.i]=nr;queue({type:"edit",id:nr[11],row:rowObj(nr),detail:"Edit kardus · "+ch.join("; ")});n++}});
+    logit("Edit kardus",D.rows[r.i],`${n} item · `+ch.join("; "));persist();toast(`Kardus diperbarui (${n} item)`);return boxDetail(CUR)}
+  if(a==="delSel"){SEL=$$(".selc:checked").map(x=>+x.value);if(!SEL.length)return;const rs=SEL.map(i=>DB.rows[i]);
+    return openSheet(`<h3 id="dtitle">Hapus ${SEL.length} dokumen?</h3><p class="sub">${esc(r.box)} · ${GNAME[r.g]}</p>
+    <div class="danger">Bisa dibatalkan sesaat setelah dihapus, dan tetap bisa dipulihkan dari menu Admin → Data terhapus.</div>
+    <div class="boxlist" style="max-height:240px;overflow:auto">${rs.map(x=>`<div class="bi"><span>${esc(x.isi)}</span><span>${esc(x.th)}</span></div>`).join("")}</div>
+    <div class="form" style="margin-top:10px"><button type="button" class="act a-redsolid" data-act="delSelYes">Ya, hapus ${SEL.length} dokumen</button><button type="button" class="act a-grey" data-act="back">Batal</button></div>`)}
+  if(a==="delSelYes"){const idx=SEL.slice();SEL=[];const keep=boxRows(r).find(x=>!idx.includes(x.i));
+    removeRows(idx,`${idx.length} dokumen dihapus`);
+    if(keep){const k=D.rows.findIndex(x=>x[11]===keep.id);if(k>=0){CUR=k;return boxDetail(k)}}CUR=null;closeSheet();return}
   if(a==="saveRak"){const v=fval("f_rak");boxRows(r).forEach(x=>{D.rows[x.i][6]=v;D.rows[x.i][12]=Date.now()});queue({type:"rak",g:r.g,box:r.box,rak:v});logit("Ubah rak",raw,`${r.rak||"(kosong)"} → ${v||"(kosong)"} (${boxRows(r).length} item)`);persist();toast("Lokasi rak disimpan");return ret()}
   if(a==="saveStatus"){const v=fval("f_st"),k=fval("f_ket");boxRows(r).forEach(x=>{D.rows[x.i][8]=v;if(k)D.rows[x.i][9]=k;D.rows[x.i][12]=Date.now()});queue({type:"status",g:r.g,box:r.box,st:v,ket:k});logit("Ubah status",raw,`${r.st} → ${v}${k?" · "+k:""}`);persist();toast("Status disimpan");return ret()}
   if(a==="saveEdit"||a==="saveAdd"){
     const box=fval("f_box"),isi=fval("f_isi");if(!box||!isi){toast("No. kardus dan isi dokumen wajib diisi");return}
     const gg=+fval("f_g"), ketv=gg===1?[fval("f_desc")?"Ket: "+fval("f_desc"):"",fval("f_ctl")?"No. Kontrol "+fval("f_ctl"):""].filter(Boolean).join(" · "):fval("f_ket");
     const nr=[gg,fval("f_pt"),box,fval("f_nu"),isi,fval("f_th"),fval("f_rak"),fval("f_tgl"),fval("f_st"),ketv,raw&&a==="saveEdit"?raw[10]:"ACCOUNTING",raw&&a==="saveEdit"?raw[11]:newId(),Date.now(),raw&&a==="saveEdit"?(raw[13]||""):Date.now()];
+    if(a==="saveEdit"&&(nr[2]!==raw[2]||nr[0]!==raw[0])){const ex=D.rows.some((x,k)=>k!==r.i&&x[0]===nr[0]&&x[2]===nr[2]);
+      if(!confirm(ex?`Pindahkan dokumen ini ke kardus ${nr[2]} (${GNAME[nr[0]]})?`:`Kardus ${nr[2]} belum ada di ${GNAME[nr[0]]}.\n\nDokumen ini akan DIPINDAH ke kardus BARU. Lanjutkan?\n\n(Untuk mengganti nomor seluruh kardus, pakai tombol "Edit kardus".)`))return}
     if(a==="saveEdit"){const ch=[];const L=["Gudang","PT","Kardus","Urut","Isi","Tahun","Rak","Tgl","Status","Ket"];L.forEach((l,k)=>{if(String(raw[k]??"")!==String(nr[k]))ch.push(`${l}: ${raw[k]===""?"(kosong)":k===0?GNAME[raw[k]]:raw[k]} → ${nr[k]===""?"(kosong)":k===0?GNAME[nr[k]]:nr[k]}`)});
       if(!ch.length){toast("Tidak ada perubahan");return detail(CUR)}
-      D.rows[r.i]=nr;queue({type:"edit",id:nr[11],row:rowObj(nr),detail:ch.join("; ")});logit("Edit",nr,ch.join("; "));persist();toast("Perubahan disimpan");return detail(CUR)}
+      D.rows[r.i]=nr;queue({type:"edit",id:nr[11],row:rowObj(nr),detail:ch.join("; ")});logit("Edit",nr,ch.join("; "));persist();toast("Perubahan disimpan");return ret()}
     D.rows.push(nr);queue({type:"add",row:rowObj(nr)});logit("Tambah",nr,`${GNAME[nr[0]]} · ${nr[1]} · rak ${nr[6]||"(kosong)"}`);persist();toast("Dokumen ditambahkan");CUR=D.rows.length-1;return VIEW==="box"&&nr[2]===(DB.rows[CUR]||{}).box?boxDetail(CUR):detail(CUR)}
-  if(a==="delOne"){const sib=boxRows(r).find(x=>x.i!==r.i);queue({type:"del",id:raw[11]});logit("Hapus dokumen",raw,"");D.rows.splice(r.i,1);persist();toast("Dokumen dihapus");if(sib){CUR=sib.i>r.i?sib.i-1:sib.i;return boxDetail(CUR)}CUR=null;closeSheet();return}
-  if(a==="delBox"){const ids=boxRows(r).map(x=>x.i).sort((a,b)=>b-a);queue({type:"delBox",g:r.g,box:r.box});logit("Hapus kardus",raw,`${ids.length} item`);ids.forEach(k=>D.rows.splice(k,1));CUR=null;persist();closeSheet();toast("Kardus dihapus");return}
+  if(a==="delOne"){const sib=boxRows(r).find(x=>x.i!==r.i);removeRows([r.i],"Dokumen dihapus");if(sib){const k=D.rows.findIndex(x=>x[11]===sib.id);if(k>=0){CUR=k;return boxDetail(k)}}CUR=null;closeSheet();return}
+  if(a==="delBox"){const idx=boxRows(r).map(x=>x.i);removeRows(idx,`Kardus ${r.box} dihapus (${idx.length} item)`,{type:"delBox",g:r.g,box:r.box},"Hapus kardus");CUR=null;closeSheet();return}
 }
 
 /* ---------- XLSX READER ---------- */
@@ -1268,11 +1422,109 @@ function download(){
   const m=$("#msg");m.className="msg ok";m.textContent=`File ${name} sedang diunduh — cek folder Download.`;
 }
 
+/* ---------- LAPORAN PERUBAHAN ---------- */
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`${name} sedang diunduh`)}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function repRange(){
+  const v=$("#rp_per").value, t=new Date(), sod=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(), eod=sod+864e5-1;
+  if(v==="today")return[sod,eod,"Hari ini"];
+  if(v==="7")return[sod-6*864e5,eod,"7 hari terakhir"];
+  if(v==="30")return[sod-29*864e5,eod,"30 hari terakhir"];
+  if(v==="month")return[new Date(t.getFullYear(),t.getMonth(),1).getTime(),eod,"Bulan ini"];
+  if(v==="all")return[1,eod,"Semua perubahan"];
+  const f=$("#rp_from").value,u=$("#rp_to").value;if(!f||!u)return null;
+  const a=new Date(f+"T00:00:00").getTime(),b=new Date(u+"T00:00:00").getTime()+864e5-1;return a<=b?[a,b,`${fts(a)} – ${fts(b)}`]:null;
+}
+function repData(quiet){
+  const rg=repRange();if(!rg){if(!quiet)toast("Pilih tanggal Dari dan Sampai");return null}
+  const [a,b,label]=rg, inP=t=>t&&t>=a&&t<=b, opts=new Set($$(".rpo:checked").map(x=>x.value));
+  const rows=DB.rows, chg=rows.filter(r=>inP(r.cr)||inP(r.up)).map(r=>({...r,kind:inP(r.cr)?"Baru":"Diubah",when:inP(r.cr)?r.cr:r.up})).sort((x,y)=>y.when-x.when);
+  const bx=new Map();rows.forEach(r=>{if(!live(r))return;const k=r.g+"|"+r.box;if(!bx.has(k))bx.set(k,{g:r.g,pt:r.pt,box:r.box,nu:r.nu,rak:r.rak,n:0,up:0});const o=bx.get(k);o.n++;if(r.rak&&!o.rak)o.rak=r.rak;o.up=Math.max(o.up,r.up||0)});
+  const boxes=[...bx.values()].sort((x,y)=>x.g-y.g||x.box.localeCompare(y.box,"id",{numeric:true}));
+  const R={a,b,label,opts,chg,add:chg.filter(r=>r.kind==="Baru"),
+    st:["Dimusnahkan","Out","Dipinjam"].map(k=>[k,chg.filter(r=>r.st===k)]),
+    rak1:boxes.filter(x=>x.rak),rak0:boxes.filter(x=>!x.rak),rakupd:boxes.filter(x=>x.rak&&inP(x.up)),
+    del:(D.trash||[]).filter(t=>inP(t.at)).sort((x,y)=>y.at-x.at),
+    pts:[...new Set(chg.map(r=>r.pt))].sort(),tag:ymd(new Date(a<2?Date.now():a))+(a<2?"_semua":"_sd_"+ymd(new Date(b)))};
+  return R;
+}
+function repSummary(){
+  const el=$("#rp_sum");if(!el)return;const R=repData(true);if(!R){el.innerHTML='<span>Pilih tanggal dulu</span>';return}
+  const c=(l,n,u)=>`<span>${l} <b>${fmt(n)}</b>${u?" "+u:""}</span>`;
+  el.innerHTML=c("Baru",R.add.length,"item")+c("Diubah",R.chg.length-R.add.length,"item")+R.st.map(([k,v])=>c(k,v.length)).join("")
+    +c("Rak diupdate",R.rakupd.length,"kardus")+c("Sudah ada rak",R.rak1.length,`kardus (Bogor ${R.rak1.filter(x=>x.g===0).length} · Matra ${R.rak1.filter(x=>x.g===1).length})`)+c("Belum ada rak",R.rak0.length,`kardus (Bogor ${R.rak0.filter(x=>x.g===0).length} · Matra ${R.rak0.filter(x=>x.g===1).length})`)+c("Dihapus",R.del.length,"item");
+}
+const H_CHG=["No","Perubahan","Tanggal","Gudang","Kode PT","No. Kardus / Kotak","No. Urut","Isi Dokumen","Tahun / Periode","Lokasi Rak","Status","Keterangan"];
+const W_CHG=[6,11,13,14,9,18,8,44,16,18,13,30];
+const rowChg=(r,k)=>[k+1,r.kind,fts(r.when),GNAME[r.g],r.pt,r.box,numOr(r.nu),r.isi,r.th,r.rak||"(belum ada)",r.st,r.ket];
+const H_BOX=["No","Gudang","Kode PT","No. Kardus / Kotak","No. Urut","Lokasi Rak","Jumlah Item","Terakhir Diubah"];
+const W_BOX=[6,14,9,20,9,22,12,16];
+const rowBox=(x,k)=>[k+1,GNAME[x.g],x.pt,x.box,numOr(x.nu),x.rak||"(belum ada)",x.n,x.up?fts(x.up):"-"];
+const H_DEL=["No","Dihapus","Oleh","Aksi","Gudang","Kode PT","No. Kardus / Kotak","Isi Dokumen","Tahun / Periode","Lokasi Rak"];
+const W_DEL=[6,13,14,18,14,9,18,44,16,18];
+const rowDel=(t,k)=>[k+1,fts(t.at),t.by,t.aksi,GNAME[t.g]||"",t.pt,t.box,t.isi,t.th,t.rak];
+function repSections(R){
+  const S=[],o=R.opts;
+  if(o.has("pt"))R.pts.forEach(p=>{const v=R.chg.filter(r=>r.pt===p);S.push({name:p,title:`${p} — ${DB.pt[p]||""}`,sub:`Semua dokumen PT ${p} yang ditambah / diubah`,H:H_CHG,W:W_CHG,rows:v.map(rowChg),pb:true})});
+  if(o.has("add"))S.push({name:"Penambahan",title:"Penambahan",sub:"Dokumen yang baru ditambahkan (juga tercantum di sheet PT-nya)",H:H_CHG,W:W_CHG,rows:R.add.map(rowChg),pb:true});
+  if(o.has("st"))R.st.forEach(([k,v])=>S.push({name:k,title:`Status ${k}`,sub:`Dokumen berstatus ${k} yang diubah pada periode ini`,H:H_CHG,W:W_CHG,rows:v.map(rowChg),pb:true}));
+  if(o.has("rakupd"))S.push({name:"Rak Diupdate",title:"Lokasi rak diupdate",sub:"Kardus yang sudah ada rak dan diubah pada periode ini",H:H_BOX,W:W_BOX,rows:R.rakupd.map(rowBox),pb:true});
+  if(o.has("rak1"))S.push({name:"Sudah Ada Rak",title:"Sudah masuk rak",sub:"Semua kardus yang masih di gudang dan sudah punya lokasi rak",H:H_BOX,W:W_BOX,rows:R.rak1.map(rowBox),pb:true});
+  if(o.has("rak0"))S.push({name:"Belum Ada Rak",title:"Belum ada rak",sub:"Semua kardus yang masih di gudang dan belum punya lokasi rak",H:H_BOX,W:W_BOX,rows:R.rak0.map(rowBox),pb:true});
+  if(o.has("del"))S.push({name:"Dihapus",title:"Data dihapus",sub:"Dokumen yang dihapus pada periode ini (bisa dipulihkan dari menu Admin)",H:H_DEL,W:W_DEL,rows:R.del.map(rowDel),pb:true});
+  return S;
+}
+function repSheets(R){
+  const stamp=now(), used=new Set(), nm=n=>{let b=String(n).replace(/[\[\]\*\?\/\\:]/g," ").slice(0,28).trim()||"Sheet",x=b,i=2;while(used.has(x.toLowerCase()))x=b.slice(0,25)+" "+i++;used.add(x.toLowerCase());return x};
+  const secs=repSections(R);
+  const sum=[{cells:[{v:"Laporan Perubahan Arsip",s:5}],h:22},{cells:[{v:`Periode: ${R.label} · dibuat ${stamp}`,s:6}]},null,
+    {cells:["Bagian","Jumlah","Satuan"].map(v=>({v,s:3})),h:22},
+    {cells:[{v:"Penambahan"},{v:R.add.length},{v:"item"}]},{cells:[{v:"Diubah"},{v:R.chg.length-R.add.length},{v:"item"}]},
+    ...R.st.map(([k,v])=>({cells:[{v:k},{v:v.length},{v:"item"}]})),
+    {cells:[{v:"Rak diupdate"},{v:R.rakupd.length},{v:"kardus"}]},{cells:[{v:"Sudah ada rak"},{v:R.rak1.length},{v:"kardus"}]},{cells:[{v:"Belum ada rak"},{v:R.rak0.length},{v:"kardus"}]},{cells:[{v:"Dihapus"},{v:R.del.length},{v:"item"}]},
+    null,{cells:["Kode PT","Nama Perusahaan","Baru","Diubah"].map(v=>({v,s:7})),h:22},
+    ...R.pts.map(p=>({cells:[{v:p},{v:DB.pt[p]||""},{v:R.add.filter(r=>r.pt===p).length},{v:R.chg.filter(r=>r.pt===p&&r.kind==="Diubah").length}]}))];
+  const out=[[nm("Ringkasan"),sheetXml(sum,[22,34,10,10],4)]];
+  secs.forEach(x=>{const rows=[{cells:[{v:x.title,s:5}],h:22},{cells:[{v:`${x.sub} · Periode: ${R.label}`,s:6}]},null,{cells:x.H.map(v=>({v,s:x.H===H_BOX?2:x.H===H_DEL?7:1})),h:26},
+    ...(x.rows.length?x.rows.map(r=>({cells:r.map(v=>({v}))})):[{cells:[{v:"Tidak ada data pada periode ini",s:6}]}])];
+    out.push([nm(x.name),sheetXml(rows,x.W,4)])});
+  return out;
+}
+function repPrint(R){
+  const secs=repSections(R), td=v=>`<td>${esc(v??"")}</td>`;
+  const head=`<h1>Laporan Perubahan Arsip</h1><p class="rpsub">Periode: ${esc(R.label)} · dicetak ${esc(now())}</p>
+<table><tr><th>Bagian</th><th>Jumlah</th></tr>
+<tr><td>Penambahan</td><td>${R.add.length} item</td></tr><tr><td>Diubah</td><td>${R.chg.length-R.add.length} item</td></tr>
+${R.st.map(([k,v])=>`<tr><td>${k}</td><td>${v.length} item</td></tr>`).join("")}
+<tr><td>Rak diupdate</td><td>${R.rakupd.length} kardus</td></tr><tr><td>Sudah ada rak</td><td>${R.rak1.length} kardus</td></tr><tr><td>Belum ada rak</td><td>${R.rak0.length} kardus</td></tr><tr><td>Dihapus</td><td>${R.del.length} item</td></tr></table>`;
+  const body=secs.map(x=>`<div class="${x.pb?"pb":""}"><h2>${esc(x.title)}</h2><p class="rpsub">${esc(x.sub)} · ${x.rows.length} baris</p>
+${x.rows.length?`<table><tr>${x.H.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${x.rows.map(r=>`<tr>${r.map(td).join("")}</tr>`).join("")}</table>`:'<p class="rpsub">Tidak ada data pada periode ini.</p>'}</div>`).join("");
+  $("#printArea").innerHTML=`<div class="rpt">${head}${body}</div>`;
+  let st=$("#rpPage");if(!st){st=document.createElement("style");st.id="rpPage";document.head.appendChild(st)}
+  st.textContent="@media print{@page{size:A4 landscape;margin:10mm}}";
+  setTimeout(()=>window.print(),150);
+}
+window.addEventListener("afterprint",()=>{const st=$("#rpPage");if(st)st.textContent=""});
+function xlsxBlob(sheets){
+  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",STYLES],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s[1]])];
+  return zip(files);
+}
+
 /* ---------- EVENTS ---------- */
 function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search"&&!nf)setTimeout(()=>$("#q").focus(),60)}
 function jump(spec){const [g,st,rak,view]=spec.split("|");S.g=g;$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===g));$("#fpt").value="";$("#q").value="";$("#fst").value=st||"";$("#frak").value=rak||"";if(view){S.view=view;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}search();go("search",true)}
 document.addEventListener("click",e=>{
   const ac=e.target.closest("[data-act]");if(ac){act(ac.dataset.act);return}
+  const ed=e.target.closest("[data-edit]");if(ed){CUR=+ed.dataset.edit;VIEW="box";formEdit(false);return}
   if(ADMIN&&lsget(K_TOK)&&!sessionOk())return;
   const jp=e.target.closest("[data-j]");if(jp){jump(jp.dataset.j);return}
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
@@ -1295,19 +1547,24 @@ $("#more").addEventListener("click",more);
 $("#dclose").addEventListener("click",closeSheet);
 $("#btnAdd").addEventListener("click",()=>{CUR=null;formEdit(true)});
 $("#btnDl").addEventListener("click",download);
+$("#undobtn").addEventListener("click",doUndo);
+$("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(x=>x.value);if(ids.length&&confirm(`Pulihkan ${ids.length} data ke gudang asalnya?`))restoreTrash(ids)});
+$("#rp_per").addEventListener("change",()=>{$("#rp_custom").style.display=$("#rp_per").value==="custom"?"":"none";repSummary()});
+["#rp_from","#rp_to"].forEach(id=>$(id).addEventListener("change",repSummary));
+$("#btnRepXl").addEventListener("click",()=>{const R=repData();if(!R)return;dlBlob(xlsxBlob(repSheets(R)),`Laporan_Arsip_${R.tag}.xlsx`)});
+$("#btnRepPr").addEventListener("click",()=>{const R=repData();if(!R)return;repPrint(R)});
 $("#btnPurge").addEventListener("click",()=>{
   const ids=DB.rows.filter(r=>r.st==="Dimusnahkan");if(!ids.length)return;
   const boxes=new Set(ids.map(r=>r.g+"|"+r.box));
   openSheet(`<h3 id="dtitle">Hapus yang sudah dimusnahkan?</h3>
 <p class="sub">${boxes.size} kardus · ${ids.length} item</p>
-<div class="danger">Semua data berstatus Dimusnahkan dihapus dari Google Spreadsheet untuk semua orang. Tercatat di Riwayat.</div>
+<div class="danger">Semua data berstatus Dimusnahkan dihapus dari Google Spreadsheet untuk semua orang. Salinannya tetap ada di menu Admin → Data terhapus.</div>
 <div class="form">
 <button type="button" class="act a-redsolid" id="purgeYes">Ya, hapus ${ids.length} item</button>
 <button type="button" class="act a-grey" data-act="close">Batal</button>
 </div>`);
   $("#purgeYes").addEventListener("click",()=>{
-    [...boxes].forEach(k=>{const r=ids.find(x=>x.g+"|"+x.box===k);logit("Hapus kardus (dimusnahkan)",D.rows[r.i],`${ids.filter(x=>x.g+"|"+x.box===k).length} item`)});
-    queue({type:"purge"});ids.map(r=>r.i).sort((a,b)=>b-a).forEach(k=>D.rows.splice(k,1));persist();closeSheet();toast(`${ids.length} item dimusnahkan dihapus`)});
+    removeRows(ids.map(r=>r.i),`${ids.length} item dimusnahkan dihapus`,{type:"purge"},"Hapus semua Dimusnahkan");closeSheet()});
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
