@@ -574,8 +574,10 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="kpis" style="margin-top:14px">
       <button type="button" class="kpi k4" id="btnAdd" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Tambah dokumen</div><div class="v" style="font-size:26px">+</div><div class="n">Catat dokumen / kardus baru</div></button>
       <button type="button" class="kpi k3" id="btnDl" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Download Excel</div><div class="v" style="font-size:22px">.xlsx</div><div class="n">Data terbaru dari server</div></button>
-      <button type="button" class="kpi k1" id="btnScan" style="border:0;text-align:left;cursor:pointer;min-height:96px;grid-column:1/-1"><div class="l">Scan label kardus</div><div class="v" style="font-size:24px">📷</div><div class="n">Foto label → dibaca otomatis → periksa & edit → simpan</div></button>
+      <button type="button" class="kpi k1" id="btnScan" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Scan label (kamera)</div><div class="v" style="font-size:24px">📷</div><div class="n">Foto label kardus langsung</div></button>
+      <button type="button" class="kpi k2" id="btnUpl" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Upload gambar label</div><div class="v" style="font-size:24px">🖼️</div><div class="n">Pilih foto / screenshot dari galeri</div></button>
       <input type="file" id="scanIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="uplIn" accept="image/*" hidden>
     </div>
     <div class="msg" id="msg" role="status"></div>
     <div class="upcards">
@@ -664,8 +666,9 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-10c", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["📷 Scan label kardus: foto label, tulisan dibaca otomatis, periksa & edit, lalu simpan",1],
+const APP_BUILD="v8-2026-12-10d", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["Tombol Kembali di HP: menutup jendela / kembali ke Dashboard dulu, tidak langsung keluar aplikasi",0],
+ ["📷 Scan label kardus: foto langsung atau 🖼️ upload gambar dari galeri, dibaca otomatis, periksa & edit, lalu simpan",1],
  ["Print lebih rapi: satu kardus tidak dipotong, PT kecil digabung saat cetak semua PT",0],
  ["Ikon 🖨 Print di bagian atas: cetak Gudang Bogor, Gudang Matra, atau per PT",0],
  ["Dashboard: kartu Sudah masuk rak & Belum ada rak (bisa diklik)",0],
@@ -1118,6 +1121,22 @@ let CUR=null;
 const boxRows=r=>DB.rows.filter(x=>x.g===r.g&&x.box===r.box);
 function openSheet(html){$("#dbody").innerHTML=html;$("#sheet").classList.add("open");$("#sheet").setAttribute("aria-hidden","false");$(".panel").scrollTop=0}
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").setAttribute("aria-hidden","true")}
+// Tombol Kembali HP: tutup jendela / kembali ke Dashboard dulu, baru keluar aplikasi jika ditekan 2x di Dashboard.
+const BACKNAV=(()=>{try{return !GSR&&!!(window.history&&history.pushState)}catch(e){return false}})();
+let BACK_T=0;
+function backGuard(){if(!BACKNAV)return;try{if(!(history.state&&history.state.ga==="guard"))history.pushState({ga:"guard"},"")}catch(e){}}
+function onBack(){
+  const sh=$("#sheet").classList.contains("open");
+  if(document.querySelector(".wn")){document.querySelector(".wn").remove();return backGuard()}
+  if(sh){const bk=$("#dbody [data-act=back]");if(bk){bk.click()}else closeSheet();return backGuard()}
+  if(!$("#undobar").hidden){$("#undobar").hidden=true;return backGuard()}
+  const pg=($$(".page.on")[0]||{}).id;
+  if(pg&&pg!=="p-home"){go("home",true);return backGuard()}
+  if(Date.now()-BACK_T<2000){try{history.back()}catch(e){}return}
+  BACK_T=Date.now();toast("Tekan Kembali sekali lagi untuk keluar");backGuard();
+}
+if(BACKNAV){try{history.replaceState({ga:"root"},"");history.pushState({ga:"guard"},"")}catch(e){}
+  window.addEventListener("popstate",e=>{if(e.state&&e.state.ga==="guard")return;onBack()})}
 function detail(i){
   const r=DB.rows[i]; CUR=i; VIEW="item"; const inbox=boxRows(r);
   openSheet(`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag g${r.g}">${GNAME[r.g]}</span><span class="st s-${esc(r.st)}">${esc(r.st)}</span>${nb(r)}</div>
@@ -1235,6 +1254,7 @@ function act(a){
   if(a==="editBox")return formEditBox();
   if(a==="prGo")return prGo(); if(a==="close")return closeSheet();
   if(a==="scanAgain"){SCAN=null;closeSheet();$("#scanIn").value="";return $("#scanIn").click()}
+  if(a==="scanUpl"){SCAN=null;closeSheet();$("#uplIn").value="";return $("#uplIn").click()}
   if(a==="scanAdd"){scanSync();SCAN.items.push({isi:"",bln:"",thn:""});scanReview();const r=$$("#sc_rows .sci");if(r.length)r[r.length-1].focus();return}
   if(a==="scanDel"){scanSync();const k=+(LASTACT&&LASTACT.dataset.k);SCAN.items.splice(k,1);if(!SCAN.items.length)SCAN.items.push({isi:"",bln:"",thn:""});return scanReview()}
   if(a==="scanSave")return scanSave();
@@ -1623,7 +1643,7 @@ function scanReview(){
    <button type="button" class="act a-grey" data-act="scanAdd">+ Tambah baris</button>
    <details><summary style="cursor:pointer;font-weight:700;font-size:13px;color:#4338CA">Lihat teks yang terbaca dari foto</summary><div class="scraw">${esc(S.raw)}</div></details>
    <button type="button" class="act a-solid" data-act="scanSave" id="sc_save">Simpan</button>
-   <button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button>
+   <div class="row2"><button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button><button type="button" class="act a-grey" data-act="scanUpl">🖼️ Pilih gambar lain</button></div>
   </div>`);
   ["#sc_g","#sc_box"].forEach(id=>$(id).addEventListener("change",()=>{scanSync();SCAN.nu=null;SCAN.rak=null;scanReview()}));
   scCount();
@@ -1685,6 +1705,8 @@ $("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(
 $("#btnPrint").addEventListener("click",prForm);
 $("#btnScan").addEventListener("click",()=>{$("#scanIn").value="";$("#scanIn").click()});
 $("#scanIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
+$("#btnUpl").addEventListener("click",()=>{$("#uplIn").value="";$("#uplIn").click()});
+$("#uplIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
 $("#btnPurge").addEventListener("click",()=>{
   const ids=DB.rows.filter(r=>r.st==="Dimusnahkan");if(!ids.length)return;
   const boxes=new Set(ids.map(r=>r.g+"|"+r.box));
