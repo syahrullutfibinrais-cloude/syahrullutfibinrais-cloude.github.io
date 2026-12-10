@@ -1532,7 +1532,7 @@ function prGo(){
   const secs=P.secs.map(s=>{
     const head=`<div class="pth"><b>${esc(GNAME[s.g])} · ${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""} · ${esc(s.st)}</b><span>${s.boxes.length} kardus · ${fmt(s.items)} dok</span></div>`;
     const boxes=s.boxes.map(a=>{const f=a[0],rak=(a.find(x=>x.rak)||{}).rak;
-      const hd=(c)=>`<div class="pkh"><b>${esc(f.box)}</b>${c?" (lanjutan)":""}${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?`<b class="lrk">Lokasi Rak ( ${esc(rak)} )</b>`:"<i>belum ada rak</i>"}</div>`;
+      const hd=(c)=>`<div class="pkh"><b>${esc(f.box)}</b>${c?" (lanjutan)":""}${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?`Lokasi Rak ( <b class="lrk">${esc(rak)}</b> )`:"<i>belum ada rak</i>"}</div>`;
       const rows=a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}</span><span class="py">${esc(x.th)}</span></div>`);
       const html=`<div class="pk">${hd(0)}${rows.join("")}</div>`;
       return{hd,rows,html,h:hOf(html)}});
