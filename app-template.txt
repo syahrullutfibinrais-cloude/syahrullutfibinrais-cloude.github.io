@@ -658,8 +658,9 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-10d", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["Tombol Kembali di HP: menutup jendela / kembali ke Dashboard dulu, tidak langsung keluar aplikasi",0],
+const APP_BUILD="v8-2026-12-10e", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["Print: status (Tersimpan, Dimusnahkan, Out, Dipinjam) jadi judul bagian, tiap kardus lebih ringkas",0],
+ ["Tombol Kembali di HP: menutup jendela / kembali ke Dashboard dulu, tidak langsung keluar aplikasi",0],
  ["📷 Scan label kardus: foto langsung atau 🖼️ upload gambar dari galeri, dibaca otomatis, periksa & edit, lalu simpan",1],
  ["Print lebih rapi: satu kardus tidak dipotong, PT kecil digabung saat cetak semua PT",0],
  ["Ikon 🖨 Print di bagian atas: cetak Gudang Bogor, Gudang Matra, atau per PT",0],
@@ -1494,9 +1495,10 @@ function prPick(){
   // rak dinilai per kardus
   const bx=new Map();rows.forEach(r=>{const k=r.g+"|"+r.box;if(!bx.has(k))bx.set(k,[]);bx.get(k).push(r)});
   const boxes=[...bx.values()].filter(a=>!rk||(rk==="1")===a.some(x=>x.rak));
-  const secs=new Map();boxes.forEach(a=>{const k=a[0].g+"|"+a[0].pt;if(!secs.has(k))secs.set(k,[]);secs.get(k).push(a)});
-  const out=[...secs.entries()].map(([k,bs])=>{const [gg,p]=k.split("|");bs.sort((x,y)=>x[0].box.localeCompare(y[0].box,"id",{numeric:true}));
-    return{g:+gg,pt:p,boxes:bs,items:bs.reduce((n,a)=>n+a.length,0)}}).sort((x,y)=>x.g-y.g||x.pt.localeCompare(y.pt));
+  const secs=new Map();boxes.forEach(a=>a.forEach(x=>{const k=x.g+"|"+x.pt+"|"+x.st;if(!secs.has(k))secs.set(k,new Map());const m=secs.get(k);if(!m.has(x.box))m.set(x.box,[]);m.get(x.box).push(x)}));
+  const SO=s=>{const i=STATUSES.indexOf(s);return i<0?9:i};
+  const out=[...secs.entries()].map(([k,m])=>{const [gg,p,st2]=k.split("|");const bs=[...m.values()].sort((x,y)=>x[0].box.localeCompare(y[0].box,"id",{numeric:true}));
+    return{g:+gg,pt:p,st:st2,boxes:bs,items:bs.reduce((n,a)=>n+a.length,0)}}).sort((x,y)=>x.g-y.g||x.pt.localeCompare(y.pt)||SO(x.st)-SO(y.st));
   const lab=[GNAME[+g]||"Bogor & Matra",pt?("PT "+pt):"semua PT",st==="live"?"masih di gudang":st||"semua status",rk==="1"?"sudah ada rak":rk==="0"?"belum ada rak":"",
     dt?(dt==="baru"?"baru ditambah ":"ditambah/diubah ")+rg[2]:""].filter(Boolean).join(" · ");
   return{secs:out,lab};
@@ -1504,9 +1506,9 @@ function prPick(){
 function prSum(){
   const pw=$("#pr_perw");if(pw){const on=!!$("#pr_data").value;pw.style.display=on?"":"none";$("#pr_cus").style.display=on&&$("#pr_per").value==="custom"?"":"none"}
   const P=prPick(),el=$("#pr_sum");if(!el)return;if(!P){el.innerHTML="<span>Pilih tanggal Dari dan Sampai</span>";return}
-  const nb=P.secs.reduce((n,s)=>n+s.boxes.length,0),ni=P.secs.reduce((n,s)=>n+s.items,0);
+  const nb=new Set(P.secs.flatMap(s=>s.boxes.map(a=>a[0].g+"|"+a[0].box))).size,ni=P.secs.reduce((n,s)=>n+s.items,0);
   const pages=Math.max(1,Math.ceil(P.secs.reduce((n,s)=>n+s.items+s.boxes.length*1.7+2,0)/150));
-  el.innerHTML=`<span>PT <b>${P.secs.length}</b></span><span>Kardus <b>${fmt(nb)}</b></span><span>Dokumen <b>${fmt(ni)}</b></span><span>Perkiraan <b>±${pages}</b> lembar A4</span>`;
+  el.innerHTML=`<span>PT <b>${new Set(P.secs.map(s=>s.pt)).size}</b></span><span>Kardus <b>${fmt(nb)}</b></span><span>Dokumen <b>${fmt(ni)}</b></span><span>Perkiraan <b>±${pages}</b> lembar A4</span>`;
   const b=$("[data-act=prGo]");if(b)b.disabled=!ni;
 }
 // Susun halaman sendiri: kardus tidak dipotong (turun ke bawah dulu, penuh baru pindah ke kolom kanan),
@@ -1519,10 +1521,10 @@ function prGo(){
   const mm=px=>px*25.4/96, hOf=html=>{col.innerHTML=html;const e=col.firstChild,cs=getComputedStyle(e);return mm(e.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+0.2};
   const COLH=279-4-2.5-2;                                     // tinggi kolom (mm)
   const secs=P.secs.map(s=>{
-    const head=`<div class="pth"><b>${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""}</b><span>${esc(GNAME[s.g])} · ${s.boxes.length} kardus · ${fmt(s.items)} dok</span></div>`;
-    const boxes=s.boxes.map(a=>{const f=a[0],sts=[...new Set(a.map(x=>x.st))],rak=(a.find(x=>x.rak)||{}).rak;
-      const hd=(c)=>`<div class="pkh"><b>${esc(f.box)}</b>${c?" (lanjutan)":""}${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?"Rak "+esc(rak):"<i>belum ada rak</i>"}${sts.length===1?" · "+esc(sts[0]):""} · ${a.length} item</div>`;
-      const rows=a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}${sts.length>1?` <i>(${esc(x.st)})</i>`:""}</span><span class="py">${esc(x.th)}</span></div>`);
+    const head=`<div class="pth"><b>${esc(GNAME[s.g])} · ${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""} · ${esc(s.st)}</b><span>${s.boxes.length} kardus · ${fmt(s.items)} dok</span></div>`;
+    const boxes=s.boxes.map(a=>{const f=a[0],rak=(a.find(x=>x.rak)||{}).rak;
+      const hd=(c)=>`<div class="pkh"><b>${esc(f.box)}</b>${c?" (lanjutan)":""}${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?"Rak "+esc(rak):"<i>belum ada rak</i>"}</div>`;
+      const rows=a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}</span><span class="py">${esc(x.th)}</span></div>`);
       const html=`<div class="pk">${hd(0)}${rows.join("")}</div>`;
       return{hd,rows,html,h:hOf(html)}});
     const hh=hOf(head);
@@ -1538,7 +1540,9 @@ function prGo(){
   let lastBig=false;
   secs.forEach(x=>{
     const big=x.h>COLH*2*0.98;
-    if(!pg||pg.g!==x.s.g||!allPT||big||lastBig||x.h>free())newPage(x.s.g);
+    const samePT=pg&&pg.g===x.s.g&&pg.pt===x.s.pt;
+    if(!pg||pg.g!==x.s.g||(!allPT&&!samePT)||(allPT&&(big||lastBig||x.h>free())))newPage(x.s.g);
+    pg.pt=x.s.pt;
     lastBig=big;
     const first=x.boxes[0];                                    // judul PT jangan sendirian di bawah kolom
     if(used+x.hh+(first?Math.min(first.h,COLH):0)>COLH&&used>0)nextCol(x.s.g);
@@ -1552,7 +1556,7 @@ function prGo(){
   });
   M.remove();
   const tot=pages.length;
-  $("#printArea").innerHTML=`<div class="prc">${pages.map((p,i)=>`<div class="ppg"><div class="pph"><b>${esc(GNAME[p.g])} · ${esc(P.lab)}</b><span>dicetak ${esc(stamp)} · hal. ${i+1}/${tot}</span></div>
+  $("#printArea").innerHTML=`<div class="prc">${pages.map((p,i)=>`<div class="ppg"><div class="pph"><b>${esc(P.lab)}</b><span>dicetak ${esc(stamp)} · hal. ${i+1}/${tot}</span></div>
 <div class="pc2"><div class="pcol">${p.cols[0].join("")}</div><div class="pcol">${p.cols[1].join("")}</div></div></div>`).join("")}</div>`;
   let st=$("#rpPage");if(!st){st=document.createElement("style");st.id="rpPage";document.head.appendChild(st)}
   st.textContent="@media print{@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important}}";
