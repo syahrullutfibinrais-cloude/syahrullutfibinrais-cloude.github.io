@@ -285,19 +285,22 @@ body.has-mini .app{padding-bottom:160px}
 .spill.ok .dot{background:#34D399}.spill.busy .dot{background:#FBBF24}.spill.off .dot{background:#F87171}
 .rbtn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;height:30px;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
 .rbtn.ibtn{width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(255,255,255,.25)}
-#printArea .prc{font:7.4pt Arial,"Liberation Sans",sans-serif;color:#000}
-#printArea .ps{break-before:page;page-break-before:always}
-#printArea .ps:first-child{break-before:auto;page-break-before:auto}
-#printArea .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1.5pt solid #1E1B4B;padding:0 0 2pt;margin:0 0 3pt}
-#printArea .ph b{font-size:10pt;color:#1E1B4B}
-#printArea .ph span{font-size:6.6pt;color:#444;text-align:right}
-#printArea .pcols{column-count:2;column-gap:5mm;column-rule:.4pt solid #bbb}
-#printArea .pk{margin:0 0 2.5pt}
-#printArea .pkh{background:#E8E7F5;padding:1pt 3pt;font-size:7.2pt;break-after:avoid;page-break-after:avoid;break-inside:avoid}
-#printArea .pr{display:flex;gap:3pt;padding:.3pt 3pt;border-bottom:.3pt solid #ddd;break-inside:avoid;line-height:1.18}
-#printArea .pn{width:12pt;flex:none;color:#555;text-align:right}
-#printArea .pt2{flex:1;min-width:0}
-#printArea .py{flex:none;max-width:38%;text-align:right;color:#333}
+.prc{font:7.4pt Arial,"Liberation Sans",sans-serif;color:#000}
+.prc .ppg{width:194mm;height:279mm;overflow:hidden;break-after:page;page-break-after:always;display:flex;flex-direction:column}
+.prc .ppg:last-child{break-after:auto;page-break-after:auto}
+.prc .pph{display:flex;justify-content:space-between;gap:8px;font-size:6.6pt;color:#444;border-bottom:1pt solid #1E1B4B;padding:0 0 1.5pt;margin:0 0 2.5pt;height:4mm;box-sizing:border-box}
+.prc .pc2{display:flex;gap:0;flex:1;min-height:0}
+.prc .pcol{width:92.5mm;flex:none;overflow:hidden;box-sizing:content-box}
+.prc .pc2 .pcol:first-child{padding-right:2.5mm;border-right:.4pt solid #bbb}
+.prc .pc2 .pcol+.pcol{padding-left:2.5mm}
+.prc .pth{background:#1E1B4B;color:#fff;padding:1.4pt 3pt;margin:0 0 2pt;font-size:8pt}
+.prc .pth span{font-size:6.4pt;opacity:.85;margin-left:4pt}
+.prc .pk{margin:0 0 1.8pt}
+.prc .pkh{background:#E8E7F5;padding:.5pt 3pt;font-size:7.2pt;line-height:1.15}
+.prc .pr{display:flex;gap:3pt;padding:0 3pt;border-bottom:.3pt solid #ddd;line-height:1.12}
+.prc .pn{width:12pt;flex:none;color:#555;text-align:right}
+.prc .pt2{flex:1;min-width:0}
+.prc .py{flex:none;max-width:38%;text-align:right;color:#333}
 .srv{background:#0F172A;color:#fff;border-radius:18px;padding:16px}
 .srv h2{color:#fff;margin:0 0 4px;font-size:16px}.srv .sub{color:#A5B4FC}
 .srv .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -312,6 +315,17 @@ body.has-mini .app{padding-bottom:160px}
 .bi2 .bi{flex:1;min-width:0;border-bottom:0}
 .bi2 .bi span:first-child{overflow-wrap:anywhere}
 .selc{width:22px;height:22px;accent-color:#DC2626;flex:none;margin:0;cursor:pointer}
+.scimg{width:100%;max-height:190px;object-fit:contain;background:#0F0D28;border-radius:12px;margin:6px 0 10px}
+.scrow{display:grid;grid-template-columns:24px 1fr 1fr 38px;grid-template-areas:"c i i d" ". b t .";gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.scrow .scc{grid-area:c}.scrow .sci{grid-area:i}.scrow .scb{grid-area:b}.scrow .sct{grid-area:t}.scrow .scdel{grid-area:d}
+.scrow input[type=text]{height:38px!important;font-size:14px!important;padding:0 8px!important;min-width:0;width:100%;box-sizing:border-box}
+.scrow input[type=checkbox]{width:20px;height:20px;accent-color:#16A34A;margin:0}
+.scrow .scdel{border:0;background:#FEE2E2;color:#B91C1C;border-radius:8px;height:34px;font-weight:800;cursor:pointer}
+.scrow.dup input[type=text]{background:#FEF3C7}
+.schd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.scinfo{background:#EEF2FF;color:#3730A3;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0 6px}
+.scinfo.warn{background:#FEF3C7;color:#92400E}
+.scraw{white-space:pre-wrap;font:12px ui-monospace,monospace;background:#F8FAFC;border-radius:8px;padding:8px;max-height:200px;overflow:auto}
 .editb{border:0;background:#EEF2FF;color:#4338CA;border-radius:10px;min-width:44px;height:40px;flex:none;cursor:pointer;font:700 12px inherit;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}
 .selbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
 .selall{display:flex!important;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
@@ -413,7 +427,11 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="hello">
       <h1 id="greet">Selamat datang</h1>
       <p id="srcinfo"></p>
-      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v8)</span></span><button type="button" class="rbtn" id="btnRefresh">Perbarui</button><button type="button" class="rbtn ibtn" id="btnPrint" aria-label="Print laporan" title="Print laporan"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg></button><span class="spill adm" id="whoami" style="display:none"></span><button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
+      <div class="syncrow"><span class="spill" id="spill"><span class="dot"></span><span id="stxt">Menyiapkan… (v8)</span></span>
+<button type="button" class="rbtn" id="btnRefresh">Perbarui</button>
+<button type="button" class="rbtn ibtn" id="btnPrint" aria-label="Print laporan" title="Print laporan"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg></button>
+<span class="spill adm" id="whoami" style="display:none"></span>
+<button type="button" class="rbtn" id="btnLogout2" style="display:none;background:rgba(244,63,94,.85)">Keluar</button></div>
     </div>
   </header>
   <div class="wrap">
@@ -548,6 +566,8 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="kpis" style="margin-top:14px">
       <button type="button" class="kpi k4" id="btnAdd" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Tambah dokumen</div><div class="v" style="font-size:26px">+</div><div class="n">Catat dokumen / kardus baru</div></button>
       <button type="button" class="kpi k3" id="btnDl" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Download Excel</div><div class="v" style="font-size:22px">.xlsx</div><div class="n">Data terbaru dari server</div></button>
+      <button type="button" class="kpi k1" id="btnScan" style="border:0;text-align:left;cursor:pointer;min-height:96px;grid-column:1/-1"><div class="l">Scan label kardus</div><div class="v" style="font-size:24px">📷</div><div class="n">Foto label → dibaca otomatis → periksa & edit → simpan</div></button>
+      <input type="file" id="scanIn" accept="image/*" capture="environment" hidden>
     </div>
     <div class="msg" id="msg" role="status"></div>
     <div class="upcards">
@@ -636,8 +656,10 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-10b", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["Ikon 🖨 Print di bagian atas: cetak Gudang Bogor, Gudang Matra, atau per PT — padat, tiap PT di kertas A4 sendiri",0],
+const APP_BUILD="v8-2026-12-10c", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["📷 Scan label kardus: foto label, tulisan dibaca otomatis, periksa & edit, lalu simpan",1],
+ ["Print lebih rapi: satu kardus tidak dipotong, PT kecil digabung saat cetak semua PT",0],
+ ["Ikon 🖨 Print di bagian atas: cetak Gudang Bogor, Gudang Matra, atau per PT",0],
  ["Dashboard: kartu Sudah masuk rak & Belum ada rak (bisa diklik)",0],
  ["Isi kardus: centang beberapa dokumen lalu hapus sekaligus",1],
  ["Tombol ✏️ Edit langsung di tiap dokumen, dan Edit kardus untuk mengganti No. kardus / PT / No. urut sekaligus",1],
@@ -823,8 +845,9 @@ async function syncNow(){
 function showVer(){
   const fromSrv=D.source==="Google Spreadsheet", old=fromSrv&&verNum(D.sv)<verNum(NEED_SV);
   const vi=$("#verinfo"); if(vi)vi.innerHTML=`Versi aplikasi <b>${APP_VER}</b> (otomatis dari GitHub) · Code.gs di Spreadsheet: <b>${fromSrv?(D.sv||"versi lama"):"belum dicek"}</b> ${fromSrv?(old?"⚠️ perlu diganti ke "+NEED_SV:"✅ sudah sesuai"):""}`;
-  const open=fromSrv&&!old&&D.vc===false, nocap=fromSrv&&!old&&!(D.caps||[]).includes("restore");
-  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&(old||open||nocap)?"block":"none";w.textContent=nocap&&!old?"⚠️ Pasang Code.gs v8 terbaru (10 Des) agar fitur Pulihkan data terhapus & Batalkan hapus tersimpan di server.":old?`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur & pengamanan berjalan penuh.`:"🔓 Data arsip masih bisa dilihat siapa saja yang punya link / file pembaca. Isi Kode Pembaca di sheet ARSIP Pengaturan untuk menguncinya."}
+  const open=fromSrv&&!old&&D.vc===false, nocap=fromSrv&&!old&&!(D.caps||[]).includes("ocr");
+  const w=$("#svwarn"); if(w){w.style.display=ADMIN&&(old||open||nocap)?"block":"none";
+    w.textContent=nocap&&!old?"⚠️ Pasang Code.gs v8 terbaru (10 Des) agar fitur Scan label, Pulihkan data terhapus & Batalkan hapus berjalan di server.":old?`⚠️ Code.gs di Spreadsheet masih ${D.sv||"versi lama"}. Pasang Code.gs ${NEED_SV} agar semua fitur & pengamanan berjalan penuh.`:"🔓 Data arsip masih bisa dilihat siapa saja yang punya link / file pembaca. Isi Kode Pembaca di sheet ARSIP Pengaturan untuk menguncinya."}
 }
 function whatsNew(){
   const k="arsip-seen-ver",seen=lsget(k)||(HAD_DATA?"versi sebelumnya":"");store(k,APP_BUILD);
@@ -1203,6 +1226,10 @@ function act(a){
   if(a==="rak")return formRak(); if(a==="status")return formStatus(); if(a==="edit")return formEdit(false); if(a==="del")return formDel();
   if(a==="editBox")return formEditBox();
   if(a==="prGo")return prGo(); if(a==="close")return closeSheet();
+  if(a==="scanAgain"){SCAN=null;closeSheet();$("#scanIn").value="";return $("#scanIn").click()}
+  if(a==="scanAdd"){scanSync();SCAN.items.push({isi:"",bln:"",thn:""});scanReview();const r=$$("#sc_rows .sci");if(r.length)r[r.length-1].focus();return}
+  if(a==="scanDel"){scanSync();const k=+(LASTACT&&LASTACT.dataset.k);SCAN.items.splice(k,1);if(!SCAN.items.length)SCAN.items.push({isi:"",bln:"",thn:""});return scanReview()}
+  if(a==="scanSave")return scanSave();
   if(a==="saveBox"){
     const all=boxRows(r),box=fval("f_box"),pt=fval("f_pt"),nu=$("#f_nu")?fval("f_nu"):null,tgl=fval("f_tgl");
     if(!box){toast("No. kardus wajib diisi");return}
@@ -1423,7 +1450,7 @@ function prRange(v){const t=new Date(),sod=new Date(t.getFullYear(),t.getMonth()
   const a=new Date(f+"T00:00:00").getTime(),b=new Date(u+"T00:00:00").getTime()+864e5-1;return a<=b?[a,b,`${fts(a)} – ${fts(b)}`]:null}
 function prForm(){
   const pts=[...new Set(DB.rows.map(r=>r.pt))].sort();
-  openSheet(`<h3 id="dtitle">Print laporan</h3><p class="sub">Pilih yang mau dicetak. Setiap PT dicetak di kertas A4 tersendiri (tidak dicampur), dibuat padat agar hemat kertas.</p>
+  openSheet(`<h3 id="dtitle">Print laporan</h3><p class="sub">Pilih yang mau dicetak. Satu kardus tidak dipotong. Cetak per PT: hanya PT itu. Cetak semua PT: PT yang sedikit digabung dalam satu lembar, PT yang banyak mulai di lembar baru.</p>
   <div class="form">
    <div class="row2"><label>Gudang<select id="pr_g"><option value="0">Gudang Bogor</option><option value="1">Gudang Matra</option><option value="">Bogor & Matra</option></select></label>
    <label>PT<select id="pr_pt"><option value="">Semua PT</option>${pts.map(p=>`<option value="${esc(p)}">${esc(p)}${DB.pt[p]?" — "+esc(DB.pt[p]):""}</option>`).join("")}</select></label></div>
@@ -1458,30 +1485,170 @@ function prSum(){
   const pw=$("#pr_perw");if(pw){const on=!!$("#pr_data").value;pw.style.display=on?"":"none";$("#pr_cus").style.display=on&&$("#pr_per").value==="custom"?"":"none"}
   const P=prPick(),el=$("#pr_sum");if(!el)return;if(!P){el.innerHTML="<span>Pilih tanggal Dari dan Sampai</span>";return}
   const nb=P.secs.reduce((n,s)=>n+s.boxes.length,0),ni=P.secs.reduce((n,s)=>n+s.items,0);
-  const pages=P.secs.reduce((n,s)=>n+Math.max(1,Math.ceil((s.items+s.boxes.length*1.6+4)/150)),0);
+  const pages=Math.max(1,Math.ceil(P.secs.reduce((n,s)=>n+s.items+s.boxes.length*1.7+2,0)/150));
   el.innerHTML=`<span>PT <b>${P.secs.length}</b></span><span>Kardus <b>${fmt(nb)}</b></span><span>Dokumen <b>${fmt(ni)}</b></span><span>Perkiraan <b>±${pages}</b> lembar A4</span>`;
   const b=$("[data-act=prGo]");if(b)b.disabled=!ni;
 }
+// Susun halaman sendiri: kardus tidak dipotong (turun ke bawah dulu, penuh baru pindah ke kolom kanan),
+// PT kecil digabung dalam satu lembar saat cetak semua PT, PT besar selalu mulai di lembar baru.
 function prGo(){
   const P=prPick();if(!P||!P.secs.length){toast("Tidak ada data untuk dicetak");return}
-  const stamp=now();
-  const html=P.secs.map(s=>{
-    const blocks=s.boxes.map(a=>{const f=a[0],sts=[...new Set(a.map(x=>x.st))],rak=(a.find(x=>x.rak)||{}).rak;
-      return`<div class="pk"><div class="pkh"><b>${esc(f.box)}</b>${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?"Rak "+esc(rak):"<i>belum ada rak</i>"}${sts.length===1?" · "+esc(sts[0]):""} · ${a.length} item</div>`
-        +a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}${sts.length>1?` <i>(${esc(x.st)})</i>`:""}</span><span class="py">${esc(x.th)}</span></div>`).join("")+`</div>`}).join("");
-    return`<section class="ps"><div class="ph"><b>${esc(GNAME[s.g])} · ${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""}</b><span>${s.boxes.length} kardus · ${fmt(s.items)} dokumen · ${esc(P.lab)} · dicetak ${esc(stamp)}</span></div><div class="pcols">${blocks}</div></section>`}).join("");
-  $("#printArea").innerHTML=`<div class="prc">${html}</div>`;
+  const stamp=now(), allPT=!$("#pr_pt").value;
+  const M=document.createElement("div");M.className="prc";M.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden";
+  M.innerHTML='<div class="pcol" id="prm" style="overflow:visible"></div>';document.body.appendChild(M);const col=M.firstChild;
+  const mm=px=>px*25.4/96, hOf=html=>{col.innerHTML=html;const e=col.firstChild,cs=getComputedStyle(e);return mm(e.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+0.2};
+  const COLH=279-4-2.5-2;                                     // tinggi kolom (mm)
+  const secs=P.secs.map(s=>{
+    const head=`<div class="pth"><b>${esc(s.pt)}${DB.pt[s.pt]?" — "+esc(DB.pt[s.pt]):""}</b><span>${esc(GNAME[s.g])} · ${s.boxes.length} kardus · ${fmt(s.items)} dok</span></div>`;
+    const boxes=s.boxes.map(a=>{const f=a[0],sts=[...new Set(a.map(x=>x.st))],rak=(a.find(x=>x.rak)||{}).rak;
+      const hd=(c)=>`<div class="pkh"><b>${esc(f.box)}</b>${c?" (lanjutan)":""}${f.nu&&f.g===0?` · No.${esc(f.nu)}`:""} · ${rak?"Rak "+esc(rak):"<i>belum ada rak</i>"}${sts.length===1?" · "+esc(sts[0]):""} · ${a.length} item</div>`;
+      const rows=a.map((x,k)=>`<div class="pr"><span class="pn">${f.g===1&&x.nu?esc(x.nu):k+1}</span><span class="pt2">${esc(x.isi)}${sts.length>1?` <i>(${esc(x.st)})</i>`:""}</span><span class="py">${esc(x.th)}</span></div>`);
+      const html=`<div class="pk">${hd(0)}${rows.join("")}</div>`;
+      return{hd,rows,html,h:hOf(html)}});
+    const hh=hOf(head);
+    return{s,head,hh,boxes,h:hh+boxes.reduce((n,b)=>n+b.h,0)};
+  });
+  // Cetak semua PT: PT besar (>1 lembar) dulu, masing-masing mulai lembar baru; PT kecil digabung di lembar bersama
+  if(allPT)secs.sort((x,y)=>x.s.g-y.s.g||((x.h>COLH*2*0.98)===(y.h>COLH*2*0.98)?0:(x.h>COLH*2*0.98?-1:1))||x.s.pt.localeCompare(y.s.pt));
+  const pages=[];let pg=null,ci=0,used=0;
+  const newPage=g=>{pg={g,cols:[[],[]]};pages.push(pg);ci=0;used=0};
+  const nextCol=g=>{if(pg&&ci===0){ci=1;used=0}else newPage(g)};
+  const put=(html,h,g)=>{if(!pg||pg.g!==g)newPage(g);if(used+h>COLH&&used>0)nextCol(g);pg.cols[ci].push(html);used+=h};
+  const free=()=>pg?(COLH-used)+(ci===0?COLH:0):0;
+  let lastBig=false;
+  secs.forEach(x=>{
+    const big=x.h>COLH*2*0.98;
+    if(!pg||pg.g!==x.s.g||!allPT||big||lastBig||x.h>free())newPage(x.s.g);
+    lastBig=big;
+    const first=x.boxes[0];                                    // judul PT jangan sendirian di bawah kolom
+    if(used+x.hh+(first?Math.min(first.h,COLH):0)>COLH&&used>0)nextCol(x.s.g);
+    put(x.head,x.hh,x.s.g);
+    x.boxes.forEach(b=>{
+      if(b.h<=COLH){put(b.html,b.h,x.s.g);return}
+      let part=[],ph=hOf(`<div class="pk">${b.hd(0)}</div>`),cont=0;      // kardus sangat panjang: dipecah
+      const flush=()=>{if(part.length){put(`<div class="pk">${b.hd(cont)}${part.join("")}</div>`,ph,x.s.g);cont=1;part=[];ph=hOf(`<div class="pk">${b.hd(1)}</div>`)}};
+      b.rows.forEach(r=>{const rh=hOf(`<div>${r}</div>`);if(used+ph+rh>COLH){flush();if(used>0)nextCol(x.s.g)}part.push(r);ph+=rh});flush();
+    });
+  });
+  M.remove();
+  const tot=pages.length;
+  $("#printArea").innerHTML=`<div class="prc">${pages.map((p,i)=>`<div class="ppg"><div class="pph"><b>${esc(GNAME[p.g])} · ${esc(P.lab)}</b><span>dicetak ${esc(stamp)} · hal. ${i+1}/${tot}</span></div>
+<div class="pc2"><div class="pcol">${p.cols[0].join("")}</div><div class="pcol">${p.cols[1].join("")}</div></div></div>`).join("")}</div>`;
   let st=$("#rpPage");if(!st){st=document.createElement("style");st.id="rpPage";document.head.appendChild(st)}
-  st.textContent="@media print{@page{size:A4 portrait;margin:8mm}}";
-  closeSheet();setTimeout(()=>window.print(),200);
+  st.textContent="@media print{@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important}}";
+  closeSheet();toast(`Menyiapkan ${tot} lembar A4…`);setTimeout(()=>window.print(),250);
 }
 window.addEventListener("afterprint",()=>{const st=$("#rpPage");if(st)st.textContent=""});
+
+/* ---------- SCAN LABEL KARDUS ---------- */
+const BLN="JAN|JANUARI|FEB|FEBRUARI|MAR|MARET|APR|APRIL|MEI|JUN|JUNI|JUL|JULI|AGU|AGS|AGT|AGUSTUS|AUG|SEP|SEPT|SEPTEMBER|OKT|OKTOBER|OCT|NOV|NOVEMBER|NOP|DES|DESEMBER|DEC";
+const RE_BLN=new RegExp(`^(?:${BLN})(?:\\s*[-–—/]\\s*(?:${BLN}))?$`,"i");
+const RE_THN=/^(?:19|20)\d{2}(?:\s*(?:[-–—/&]|S\/D)\s*(?:19|20)\d{2})?$/i;
+const HDR=/^(NO\.?|NO KARDUS|KOTAK\s*ARSIP|BOX\s*DATA|KETERANGAN\s*ISI|KETERANGAN|BULAN|TAHUN|ISI|DESCRIPTION|CONTROL\s*NO\.?)$/i;
+function parseLabel(text){
+  const L=String(text||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/[|_]+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+  const up=L.join("\n").toUpperCase(), g=/BOX\s*DATA/.test(up)?1:0;
+  // No. kardus: pola "JTI 032 ACC", cocokkan juga dengan kardus yang sudah ada
+  let box="";const known=new Map(DB.rows.map(r=>[r.box.replace(/\s+/g,"").toUpperCase(),r.box]));
+  for(const l of L){const m=l.toUpperCase().replace(/O(?=\d)|(?<=\d)O/g,"0").match(/\b([A-Z]{2,5})\s*[-.]?\s*(\d{2,4})\s*([A-Z]{2,4})?\b/);
+    if(m&&!/^(NO|PT|TAHUN)$/.test(m[1])){const c=[m[1],m[2],m[3]].filter(Boolean).join(" ");box=known.get(c.replace(/\s+/g,""))||c;break}}
+  // PT: dari awalan No. kardus atau dari baris nama "PT ..."
+  let pt="";const pre=box.split(" ")[0];if(DB.pt[pre]!==undefined)pt=pre;
+  if(!pt){const nl=L.find(l=>/^PT\b/i.test(l));if(nl){const n=nl.toUpperCase().replace(/^PT\.?\s*/,"");
+    pt=Object.keys(DB.pt).find(k=>String(DB.pt[k]||"").toUpperCase().replace(/^PT\.?\s*/,"")===n)||Object.keys(DB.pt).find(k=>n&&String(DB.pt[k]||"").toUpperCase().includes(n.slice(0,12)))||""}}
+  // Baris isi bernomor + bulan + tahun
+  const items=[],years=[],bulans=[];let cur=-1;
+  L.forEach(l=>{const U=l.toUpperCase();if(HDR.test(U)||/^PT\b/.test(U)||(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase()))return;
+    const m=U.match(/^(\d{1,2})\s*[.):-]?\s+(.+)$/);
+    if(m&&!RE_THN.test(U)){let t=m[2],th="",bl="";const ty=t.match(/\s((?:19|20)\d{2}(?:\s*[-–/&]\s*(?:19|20)\d{2})?)$/);if(ty){th=ty[1];t=t.slice(0,ty.index).trim()}
+      const tb=t.match(new RegExp(`\\s((?:${BLN})(?:\\s*[-–/]\\s*(?:${BLN}))?)$`,"i"));if(tb){bl=tb[1];t=t.slice(0,tb.index).trim()}
+      items.push({n:+m[1],isi:t,bln:bl,thn:th,segY:[],segB:[]});cur=items.length-1;return}
+    if(RE_THN.test(U)){years.push(U);if(cur>=0)items[cur].segY.push(U);return}
+    if(RE_BLN.test(U)){bulans.push(U);if(cur>=0)items[cur].segB.push(U);return}
+  });
+  const noY=items.filter(x=>!x.thn), noB=items.filter(x=>!x.bln);
+  if(years.length&&years.length===noY.length)noY.forEach((x,k)=>x.thn=years[k]);else items.forEach(x=>{if(!x.thn&&x.segY.length)x.thn=x.segY[0]});
+  if(bulans.length&&bulans.length===noB.length)noB.forEach((x,k)=>x.bln=bulans[k]);else items.forEach(x=>{if(!x.bln&&x.segB.length)x.bln=x.segB[0]});
+  items.sort((a,b)=>a.n-b.n);
+  return{g,box,pt,items:items.map(x=>({isi:x.isi,bln:x.bln.replace(/\s*[-–—]\s*/g," - "),thn:x.thn.replace(/\s*[-–—]\s*/g," - ")}))};
+}
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL("image/jpeg",0.85);return{dataUrl:d,b64:d.split(",")[1]}}finally{URL.revokeObjectURL(url)}
+}
+let SCAN=null, LASTACT=null;
+async function scanFile(file){
+  if(!file)return;
+  if(!navigator.onLine){toast("Scan butuh internet. Coba lagi saat ada sinyal.");return}
+  const tok=lsget(K_TOK);if(!tok){showLogin();return}
+  openSheet(`<h3 id="dtitle">Membaca foto…</h3><p class="sub">Tulisan di label sedang dibaca oleh Google. Biasanya 5–15 detik.</p>`);
+  try{
+    const im=await shrinkImage(file);
+    const j=GSR?await gsr("apiPost",JSON.stringify({action:"ocr",token:tok,image:im.b64}),true):await apiPost({action:"ocr",token:tok,image:im.b64});
+    if(!j.ok){if(j.auth===false){logoutLocal();closeSheet();showLogin(j.error);return}
+      openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(j.error||"Gagal membaca foto")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
+    const P=parseLabel(j.text);
+    SCAN={img:im.dataUrl,raw:j.text,g:P.g,box:P.box,pt:P.pt,items:P.items.length?P.items:[{isi:"",bln:"",thn:""}]};
+    scanReview();
+  }catch(e){openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(e.message||"Gagal")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`)}
+}
+function scanReview(){
+  const S=SCAN,ex=DB.rows.filter(r=>r.g===S.g&&r.box===S.box),f=ex[0];
+  const nu=S.nu!=null?S.nu:(f?(S.g===0?boxNu(ex):""):""), rak=S.rak!=null?S.rak:(f?(ex.find(x=>x.rak)||{}).rak||"":"");
+  openSheet(`<h3 id="dtitle">Periksa hasil scan</h3><p class="sub">Cek dan perbaiki dulu sebelum disimpan. Kotak kuning = dokumen yang sudah ada di kardus ini (tidak ikut disimpan).</p>
+  <img class="scimg" src="${S.img}" alt="Foto label kardus">
+  <div class="form">
+   <div class="row2"><label>Gudang<select id="sc_g">${GNAME.map((x,i)=>`<option value="${i}"${i===S.g?" selected":""}>${x}</option>`).join("")}</select></label>
+   <label>Kode PT<select id="sc_pt">${opt(Object.keys(DB.pt),S.pt||(f&&f.pt)||"")}</select></label></div>
+   <div class="row2"><label>No. kardus / kotak<input id="sc_box" value="${esc(S.box)}" placeholder="mis. JTI 032 ACC" autocomplete="off"></label>
+   <label>${S.g===0?"No. urut kardus":"No. urut"}<input id="sc_nu" value="${esc(nu)}" inputmode="numeric"></label></div>
+   <div class="row2"><label>Lokasi rak<input id="sc_rak" value="${esc(rak)}" placeholder="boleh dikosongkan"></label>
+   <label>Tgl masuk gudang<input id="sc_tgl" type="date" value="${esc(f&&/^\d{4}-\d{2}-\d{2}$/.test(f.tgl)?f.tgl:ymd(new Date()))}"></label></div>
+  </div>
+  <div class="scinfo${f?" warn":""}" id="sc_info">${f?`Kardus <b>${esc(S.box)}</b> sudah ada (${ex.length} item). Dokumen baru akan <b>ditambahkan</b> ke kardus ini.`:S.box?`Kardus <b>${esc(S.box)}</b> belum ada — akan dibuat <b>kardus baru</b>.`:"No. kardus belum terbaca, isi manual."}</div>
+  <div class="schd">Isi kardus — keterangan, lalu bulan & tahun (centang = disimpan)</div>
+  <div id="sc_rows">${S.items.map((x,k)=>scRow(x,k,ex)).join("")}</div>
+  <div class="form" style="margin-top:8px">
+   <button type="button" class="act a-grey" data-act="scanAdd">+ Tambah baris</button>
+   <details><summary style="cursor:pointer;font-weight:700;font-size:13px;color:#4338CA">Lihat teks yang terbaca dari foto</summary><div class="scraw">${esc(S.raw)}</div></details>
+   <button type="button" class="act a-solid" data-act="scanSave" id="sc_save">Simpan</button>
+   <button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button>
+  </div>`);
+  ["#sc_g","#sc_box"].forEach(id=>$(id).addEventListener("change",()=>{scanSync();SCAN.nu=null;SCAN.rak=null;scanReview()}));
+  scCount();
+}
+const nrm=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function scRow(x,k,ex){const fin=scFinal(x),dup=ex.some(r=>nrm(r.isi)===nrm(fin)&&(!x.thn||nrm(r.th)===nrm(x.thn)));
+  return`<div class="scrow${dup?" dup":""}" data-k="${k}"><input type="checkbox" class="scc"${dup||x.off?"":" checked"} aria-label="Simpan baris ${k+1}">
+<input type="text" class="sci" value="${esc(x.isi)}" aria-label="Keterangan isi"><input type="text" class="scb" value="${esc(x.bln)}" placeholder="Bulan" aria-label="Bulan"><input type="text" class="sct" value="${esc(x.thn)}" placeholder="Tahun" aria-label="Tahun">
+<button type="button" class="scdel" data-act="scanDel" data-k="${k}" aria-label="Hapus baris">×</button></div>`}
+const scFinal=x=>{const i=String(x.isi||"").trim(),b=String(x.bln||"").trim();return b&&!nrm(i).includes(nrm(b))?`${i} ${b}`:i};
+function scanSync(){const S=SCAN;if(!S)return;S.g=+$("#sc_g").value;S.pt=$("#sc_pt").value;S.box=fval("sc_box").toUpperCase().replace(/\s+/g," ").trim();S.nu=fval("sc_nu");S.rak=fval("sc_rak");S.tgl=fval("sc_tgl");
+  S.items=$$("#sc_rows .scrow").map(r=>({isi:r.querySelector(".sci").value.trim(),bln:r.querySelector(".scb").value.trim(),thn:r.querySelector(".sct").value.trim(),off:!r.querySelector(".scc").checked}))}
+function scCount(){const n=$$("#sc_rows .scc:checked").length,b=$("#sc_save");if(b){b.textContent=`Simpan ${n} dokumen`;b.disabled=!n}}
+document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("scc"))scCount()});
+function scanSave(){
+  scanSync();const S=SCAN;
+  if(!S.box){toast("No. kardus wajib diisi");return}
+  const rows=S.items.filter(x=>!x.off&&x.isi);if(!rows.length){toast("Belum ada dokumen yang dicentang");return}
+  const exist=D.rows.some(x=>x[0]===S.g&&x[2]===S.box);
+  if(exist&&S.rak){const cur=(D.rows.find(x=>x[0]===S.g&&x[2]===S.box&&x[6])||[])[6]||"";
+    if(cur!==S.rak){D.rows.forEach(x=>{if(x[0]===S.g&&x[2]===S.box){x[6]=S.rak;x[12]=Date.now()}});queue({type:"rak",g:S.g,box:S.box,rak:S.rak})}}
+  rows.forEach(x=>{const nr=[S.g,S.pt,S.box,S.nu,scFinal(x),x.thn,S.rak,S.tgl,"Tersimpan","","ACCOUNTING",newId(),Date.now(),Date.now()];
+    D.rows.push(nr);queue({type:"add",row:rowObj(nr)})});
+  logit("Tambah (scan)",[S.g,S.pt,S.box,S.nu,rows[0].isi],`${rows.length} dokumen dari foto label`);
+  persist();toast(`${rows.length} dokumen disimpan${exist?" ke kardus "+S.box:" — kardus baru "+S.box}`);
+  SCAN=null;const k=D.rows.length-1;CUR=k;VIEW="box";boxDetail(k);
+}
 
 /* ---------- EVENTS ---------- */
 function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search"&&!nf)setTimeout(()=>$("#q").focus(),60)}
 function jump(spec){const [g,st,rak,view]=spec.split("|");S.g=g;$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===g));$("#fpt").value="";$("#q").value="";$("#fst").value=st||"";$("#frak").value=rak||"";if(view){S.view=view;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}search();go("search",true)}
 document.addEventListener("click",e=>{
-  const ac=e.target.closest("[data-act]");if(ac){act(ac.dataset.act);return}
+  const ac=e.target.closest("[data-act]");if(ac){LASTACT=ac;act(ac.dataset.act);return}
   const ed=e.target.closest("[data-edit]");if(ed){CUR=+ed.dataset.edit;VIEW="box";formEdit(false);return}
   if(ADMIN&&lsget(K_TOK)&&!sessionOk())return;
   const jp=e.target.closest("[data-j]");if(jp){jump(jp.dataset.j);return}
@@ -1508,6 +1675,8 @@ $("#btnDl").addEventListener("click",download);
 $("#undobtn").addEventListener("click",doUndo);
 $("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(x=>x.value);if(ids.length&&confirm(`Pulihkan ${ids.length} data ke gudang asalnya?`))restoreTrash(ids)});
 $("#btnPrint").addEventListener("click",prForm);
+$("#btnScan").addEventListener("click",()=>{$("#scanIn").value="";$("#scanIn").click()});
+$("#scanIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
 $("#btnPurge").addEventListener("click",()=>{
   const ids=DB.rows.filter(r=>r.st==="Dimusnahkan");if(!ids.length)return;
   const boxes=new Set(ids.map(r=>r.g+"|"+r.box));
