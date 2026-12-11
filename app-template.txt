@@ -341,6 +341,9 @@ body.has-mini .app{padding-bottom:160px}
 .schd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
 .scinfo{background:#EEF2FF;color:#3730A3;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0 6px}
 .scinfo.warn{background:#FEF3C7;color:#92400E}
+.scinfo.bad{background:#FEE2E2;color:#991B1B}
+.nochip{display:inline-block;border:1px solid #C7D2FE;background:#fff;color:#3730A3;border-radius:999px;padding:3px 10px;margin:4px 4px 0 0;font-size:12px;font-weight:700;cursor:pointer}
+.nochip.on{background:#4338CA;color:#fff;border-color:#4338CA}
 .scraw{white-space:pre-wrap;font:12px ui-monospace,monospace;background:#F8FAFC;border-radius:8px;padding:8px;max-height:200px;overflow:auto}
 .editb{border:0;background:#EEF2FF;color:#4338CA;border-radius:10px;min-width:44px;height:40px;flex:none;cursor:pointer;font:700 12px inherit;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}
 .selbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
@@ -1249,7 +1252,16 @@ function formEdit(add,pre){
   </div>`);
   const tg=()=>{const m=$("#f_g").value==="1";$("#matraf").style.display=m?"":"none";$("#ketwrap").style.display=m?"none":"";$("#bulanhint").style.display=m?"none":"";$("#f_box").placeholder=m?"mis. Kotak 000913":"mis. JTI 096 ACC";$("#f_rak").placeholder=m?"mis. 2AA.15.02.05.AZ":"mis. Rak 6 B"};
   $("#f_g").addEventListener("change",tg); tg();
+  ADDPRE=add?(b?b.box:""):null;
+  if(add){$("#f_box").closest(".row2").insertAdjacentHTML("afterend",`<div class="scinfo" id="f_boxchk" style="display:none"></div>`);
+    const chk=()=>{const el=$("#f_boxchk"),g=+$("#f_g").value,bx=fval("f_box").toUpperCase(),pt=$("#f_pt").value;
+      const u=bx&&bx!==ADDPRE?boxUsed(g,bx):null;
+      if(u){el.className="scinfo bad";el.innerHTML=usedMsg(u,g)+`<br><span class="nochip" data-act="openBox" data-g="${g}" data-no="${esc(u.box)}">Buka kardus ${esc(u.box)} → Tambah isi kardus</span>`;el.style.display="";return}
+      if(g===0&&!ADDPRE&&pt){const fr=boxFreeNos(pt)[0];el.className="scinfo";el.innerHTML=`Nomor kosong terkecil untuk ${esc(pt)}: <span class="nochip" data-act="fillNo" data-no="${esc(fr)}">${esc(fr)}</span> <span style="font-size:12px">(ketuk untuk memakai, atau ketik sendiri)</span>`;el.style.display="";return}
+      el.style.display="none"};
+    ["#f_box","#f_g","#f_pt"].forEach(id=>{$(id).addEventListener("input",chk);$(id).addEventListener("change",chk)});chk()}
 }
+let ADDPRE=null;
 function formDel(){const r=DB.rows[CUR],n=boxRows(r).length;
   openSheet(`<h3 id="dtitle">Hapus data</h3><p class="sub">${esc(r.box)} · ${GNAME[r.g]}</p>
   <div class="danger">Data dihapus untuk semua orang. Bisa dibatalkan sesaat setelah dihapus, dan tetap bisa dipulihkan dari menu Admin → Data terhapus.</div>
@@ -1277,6 +1289,10 @@ function act(a){
   if(a==="scanAdd"){scanSync();SCAN.items.push({isi:"",bln:"",thn:""});scanReview();const r=$$("#sc_rows .sci");if(r.length)r[r.length-1].focus();return}
   if(a==="scanDel"){scanSync();const k=+(LASTACT&&LASTACT.dataset.k);SCAN.items.splice(k,1);if(!SCAN.items.length)SCAN.items.push({isi:"",bln:"",thn:""});return scanReview()}
   if(a==="scanSave")return scanSave();
+  if(a==="openBox"){const k=D.rows.findIndex(x=>x[0]===+LASTACT.dataset.g&&x[2]===LASTACT.dataset.no);if(k>=0){CUR=k;VIEW="box";return boxDetail(k)}return}
+  if(a==="fillNo"){$("#f_box").value=LASTACT.dataset.no;$("#f_box").dispatchEvent(new Event("input"));return}
+  if(a==="scanNew"){SCAN.auto=true;SCAN.box=SCAN.pt?boxFreeNos(SCAN.pt)[0]:"";return scanReview()}
+  if(a==="scanNo"){scanSync();SCAN.box=LASTACT.dataset.no;SCAN.auto=true;SCAN.nu=null;return scanReview()}
   if(a==="scanShowAdd")return scanReview();
   if(a==="scanFind"){const v=fval("sc_find").toUpperCase().replace(/\s+/g," ").trim();if(!v){toast("Ketik No. kardus dulu");return}SCAN.box=v;return scanRoute()}
   if(a==="saveBox"){
@@ -1301,6 +1317,8 @@ function act(a){
   if(a==="saveStatus"){const v=fval("f_st"),k=fval("f_ket");boxRows(r).forEach(x=>{D.rows[x.i][8]=v;if(k)D.rows[x.i][9]=k;D.rows[x.i][12]=Date.now()});queue({type:"status",g:r.g,box:r.box,st:v,ket:k});logit("Ubah status",raw,`${r.st} → ${v}${k?" · "+k:""}`);persist();toast("Status disimpan");return ret()}
   if(a==="saveEdit"||a==="saveAdd"){
     const box=fval("f_box"),isi=fval("f_isi");if(!box||!isi){toast("No. kardus dan isi dokumen wajib diisi");return}
+    if(a==="saveAdd"){const bx=box.toUpperCase().replace(/\s+/g," ");const u=bx!==ADDPRE?boxUsed(+fval("f_g"),bx):null;
+      if(u){toast("No. kardus "+u.box+" sudah ada — tidak bisa dipakai");$("#f_box").focus();return}}
     const gg=+fval("f_g"), ketv=gg===1?[fval("f_desc")?"Ket: "+fval("f_desc"):"",fval("f_ctl")?"No. Kontrol "+fval("f_ctl"):""].filter(Boolean).join(" · "):fval("f_ket");
     const nr=[gg,fval("f_pt"),box,fval("f_nu"),isi,fval("f_th"),fval("f_rak"),fval("f_tgl"),fval("f_st"),ketv,raw&&a==="saveEdit"?raw[10]:"ACCOUNTING",raw&&a==="saveEdit"?raw[11]:newId(),Date.now(),raw&&a==="saveEdit"?(raw[13]||""):Date.now()];
     if(a==="saveEdit"&&(nr[2]!==raw[2]||nr[0]!==raw[0])){const ex=D.rows.some((x,k)=>k!==r.i&&x[0]===nr[0]&&x[2]===nr[2]);
@@ -1684,9 +1702,11 @@ async function scanFile(file,ready){
 // Sudah tercatat → tampilkan rincian kardus (bisa langsung diedit); belum → layar tambah dari foto.
 function scanRoute(){
   const S=SCAN, key=t=>String(t||"").toUpperCase().replace(/\s+/g,"").replace(/O/g,"0");
+  if(S.g===0&&boxIncomplete(S.box)){const p=boxParse(S.box),pt=(p&&p.pt)||S.pt;
+    if(pt&&DB.pt[pt]!==undefined||pt&&D.rows.some(x=>x[1]===pt)){S.pt=S.pt||pt;S.lab=S.box;S.auto=true;S.box=boxFreeNos(pt,p&&p.suf)[0];S.nu=null;return scanReview()}}
   if(!S.box){openSheet(`<h3 id="dtitle">No. kardus belum terbaca</h3><p class="sub">Ketik No. kardus yang ada di label, lalu tekan Cari.</p>
     <img class="scimg" src="${S.img}" alt="Foto label kardus"><div class="form"><label>No. kardus / kotak<input id="sc_find" placeholder="mis. GAB 001 ACC" autocomplete="off"></label>
-    <button type="button" class="act a-solid" data-act="scanFind">Cari kardus</button><button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
+    <button type="button" class="act a-solid" data-act="scanFind">Cari kardus</button>${S.g===0?`<button type="button" class="act a-grey" data-act="scanNew">➕ Kardus baru — nomor otomatis</button>`:""}<button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
   let hit=DB.rows.filter(r=>key(r.box)===key(S.box));
   if(hit.some(r=>r.g===S.g))hit=hit.filter(r=>r.g===S.g);
   if(!hit.length)return scanReview();
@@ -1703,6 +1723,23 @@ function scanRoute(){
 // Saran No. urut kardus baru di Gudang Bogor: nomor terbesar kardus PT itu + 1
 function nextNu(pt){if(!pt)return"";const m=new Map();DB.rows.forEach(r=>{if(r.g===0&&r.pt===pt){const n=parseInt(r.nu,10);if(n>0)m.set(r.box,n)}});
   return m.size?String(Math.max(...m.values())+1):""}
+// ===== No. kardus: cek terpakai & cari nomor kosong (Gudang Bogor, format "PT 000 ACC") =====
+// Nomor dianggap TERPAKAI selama masih ada di data (status apa pun, termasuk Dimusnahkan).
+// Baru bebas dipakai lagi setelah datanya dihapus (masuk "Data terhapus").
+const boxParse=t=>{const m=String(t||"").toUpperCase().replace(/\s+/g," ").trim().match(/^([A-Z]{2,6})\s*-?\s*([0-9O]*)\s*-?\s*([A-Z]{0,6})$/);
+  if(!m)return null;const d=m[2].replace(/O/g,"0");return{pt:m[1],n:d?parseInt(d,10):0,w:d.length,suf:m[3]}};
+const boxKey=t=>{const p=boxParse(t);return p&&p.n?`${p.pt}|${p.n}|${p.suf}`:String(t||"").toUpperCase().replace(/\s+/g,"")};
+function boxUsed(g,box,skip){const k=boxKey(box);const rs=D.rows.filter(x=>x[0]===g&&x[2]!==skip&&boxKey(x[2])===k);
+  return rs.length?{box:rs[0][2],n:rs.length,st:[...new Set(rs.map(x=>x[8]||"Tersimpan"))]}:null}
+function boxSuf(pt){const c=new Map();D.rows.forEach(x=>{if(x[0]===0){const p=boxParse(x[2]);if(p&&p.pt===pt&&p.suf)c.set(p.suf,(c.get(p.suf)||0)+1)}});
+  return[...c.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"ACC"}
+function boxFreeNos(pt,suf){if(!pt)return[];suf=suf||boxSuf(pt);const used=new Set();let w=3,mx=0;
+  D.rows.forEach(x=>{if(x[0]!==0)return;const p=boxParse(x[2]);if(p&&p.pt===pt&&p.suf===suf&&p.n){used.add(p.n);mx=Math.max(mx,p.n);w=Math.max(w,p.w)}});
+  const f=n=>`${pt} ${String(n).padStart(w,"0")} ${suf}`.trim(),out=[];
+  for(let n=1;n<mx;n++)if(!used.has(n))out.push(f(n));out.push(f(mx+1));return out}
+const boxIncomplete=t=>{const p=boxParse(t);return!String(t||"").trim()||(p&&!p.n)};
+function usedMsg(u,g){return`No. kardus <b>${esc(u.box)}</b> sudah ada di ${GNAME[g]} (${u.n} item${u.st.length?", status "+esc(u.st.join("/")):""}). Nomor ini <b>tidak bisa dipakai</b> untuk kardus baru.`+
+  (u.st.includes("Dimusnahkan")?" Nomor kardus musnah baru bisa dipakai lagi setelah datanya dihapus.":"")}
 const viaTag=()=>{if(!SCAN||!SCAN.img)return"";const t=(c,x)=>`<span class="nb" style="background:${c};white-space:normal">${x}</span>`;
   if(SCAN.via==="gemini")return t("#16A34A","Dibaca dengan Gemini ✓");
   if(SCAN.via==="old")return t("#B45309","Dibaca dengan Google Drive — server belum versi terbaru (Terapkan → Versi baru)");
@@ -1723,6 +1760,7 @@ function scanReview(){
    <div class="row2"><label>Lokasi rak<input id="sc_rak" value="${esc(rak)}" placeholder="boleh dikosongkan"></label>
    <label>Tgl masuk gudang<input id="sc_tgl" type="date" value="${esc(f&&/^\d{4}-\d{2}-\d{2}$/.test(f.tgl)?f.tgl:ymd(new Date()))}"></label></div>
   </div>
+  ${S.auto&&!f?`<div class="scinfo" id="sc_auto">🔢 No. kardus <b>diisi otomatis</b>: nomor kosong terkecil untuk ${esc(S.pt)}${S.lab?` (di label terbaca "${esc(S.lab)}")`:""}. Bisa pilih nomor kosong lain:<br>${boxFreeNos(S.pt,(boxParse(S.box)||{}).suf).slice(0,8).map((b,k,a)=>`<span class="nochip${b===S.box?" on":""}" data-act="scanNo" data-no="${esc(b)}">${esc(b)}${k===a.length-1?" (baru)":""}</span>`).join("")}${boxFreeNos(S.pt,(boxParse(S.box)||{}).suf).length>8?` <span style="font-size:12px">… dan lainnya</span>`:""}</div>`:""}
   <div class="scinfo${f?" warn":""}" id="sc_info">${f?`Kardus <b>${esc(S.box)}</b> sudah ada (${ex.length} item). Dokumen baru akan <b>ditambahkan</b> ke kardus ini.`:S.box?`Kardus <b>${esc(S.box)}</b> belum ada — akan dibuat <b>kardus baru</b>.`:"No. kardus belum terbaca, isi manual."}</div>
   <div class="schd">Isi kardus — keterangan, lalu bulan & tahun (centang = disimpan)</div>
   <div id="sc_rows">${S.items.map((x,k)=>scRow(x,k,ex)).join("")}</div>
@@ -1732,7 +1770,10 @@ function scanReview(){
    <button type="button" class="act a-solid" data-act="scanSave" id="sc_save">Simpan</button>
    <div class="row2"><button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button><button type="button" class="act a-grey" data-act="scanUpl">🖼️ Pilih gambar lain</button></div>
   </div>`);
-  ["#sc_g","#sc_box","#sc_pt"].forEach(id=>$(id).addEventListener("change",()=>{scanSync();SCAN.nu=null;SCAN.rak=null;scanReview()}));
+  ["#sc_g","#sc_box","#sc_pt"].forEach(id=>$(id).addEventListener("change",()=>{const was=SCAN.box;scanSync();SCAN.nu=null;SCAN.rak=null;
+    if(id==="#sc_box"&&SCAN.box!==was)SCAN.auto=false;
+    if(SCAN.auto&&id!=="#sc_box"){if(SCAN.g===0&&SCAN.pt)SCAN.box=boxFreeNos(SCAN.pt)[0];else SCAN.auto=false}
+    scanReview()}));
   scCount();
 }
 const nrm=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
