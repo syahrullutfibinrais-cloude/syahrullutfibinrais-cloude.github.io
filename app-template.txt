@@ -1600,14 +1600,23 @@ const HDR=/^(NO\.?|NO KARDUS|KOTAK\s*ARSIP|BOX\s*DATA|KETERANGAN\s*ISI|KETERANGA
 function parseLabel(text){
   const L=String(text||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/[|_]+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
   const up=L.join("\n").toUpperCase(), g=/BOX\s*DATA/.test(up)?1:0;
-  // No. kardus: pola "JTI 032 ACC", cocokkan juga dengan kardus yang sudah ada
-  let box="";const known=new Map(DB.rows.map(r=>[r.box.replace(/\s+/g,"").toUpperCase(),r.box]));
-  for(const l of L){const m=l.toUpperCase().replace(/O(?=\d)|(?<=\d)O/g,"0").match(/\b([A-Z]{2,5})\s*[-.]?\s*(\d{2,4})\s*([A-Z]{2,4})?\b/);
-    if(m&&!/^(NO|PT|TAHUN)$/.test(m[1])){const c=[m[1],m[2],m[3]].filter(Boolean).join(" ");box=known.get(c.replace(/\s+/g,""))||c;break}}
-  // PT: dari awalan No. kardus atau dari baris nama "PT ..."
-  let pt="";const pre=box.split(" ")[0];if(DB.pt[pre]!==undefined)pt=pre;
-  if(!pt){const nl=L.find(l=>/^PT\b/i.test(l));if(nl){const n=nl.toUpperCase().replace(/^PT\.?\s*/,"");
-    pt=Object.keys(DB.pt).find(k=>String(DB.pt[k]||"").toUpperCase().replace(/^PT\.?\s*/,"")===n)||Object.keys(DB.pt).find(k=>n&&String(DB.pt[k]||"").toUpperCase().includes(n.slice(0,12)))||""}}
+  // PT dari baris nama "PT ..." (dicocokkan dengan Master PT)
+  const ptOfName=()=>{const nl=L.find(l=>/^PT\b/i.test(l));if(!nl)return"";const n=nl.toUpperCase().replace(/^PT\.?\s*/,"").trim();if(!n)return"";
+    const nm=k=>String(DB.pt[k]||"").toUpperCase().replace(/^PT\.?\s*/,"").trim();
+    return Object.keys(DB.pt).find(k=>nm(k)===n)||Object.keys(DB.pt).find(k=>nm(k)&&(nm(k).includes(n.slice(0,10))||n.includes(nm(k).slice(0,10))))||""};
+  let pt=ptOfName();
+  // No. kardus: kandidat pola "MMD 006 ACC"; dipilih yang paling cocok (kardus terdaftar, kode PT, akhiran ACC)
+  const known=new Map(DB.rows.map(r=>[r.box.replace(/\s+/g,"").toUpperCase(),r.box]));
+  const BAD=/^(NO|PT|TAHUN|BULAN|IMAGE|IMG|WHATSAPP|WA|JPEG|JPG|PNG|AT|DAN|ISI|HAL|KE)$/;
+  let best=null;
+  L.forEach((l,li)=>{const U=l.toUpperCase().replace(/\b[0-9OIL]{3}\b/g,t=>/\d/.test(t)?t.replace(/O/g,"0").replace(/[IL]/g,"1"):t);const re=/\b([A-Z]{2,5})\s*[-.]?\s*(\d{3})(?:\s*([A-Z]{2,4}))?\b/g;let m;
+    while((m=re.exec(U))){if(BAD.test(m[1]))continue;const c=[m[1],m[2],m[3]].filter(Boolean).join(" "),k=c.replace(/\s+/g,"");
+      let sc=0,val=c;if(known.has(k)){sc+=10;val=known.get(k)}
+      else if(!m[3]){const pre=[...known.keys()].filter(x=>x.startsWith(m[1]+m[2]));if(pre.length===1){sc+=8;val=known.get(pre[0])}}
+      if(DB.pt[m[1]]!==undefined)sc+=5;if(pt&&m[1]===pt)sc+=5;if(m[3])sc+=3;if(/KARDUS/.test((L[li-1]||"")+U))sc+=2;
+      if(!best||sc>best.sc)best={sc,val}}});
+  let box=best&&best.sc>=3?best.val:"";
+  if(!pt){const pre=box.split(" ")[0];if(DB.pt[pre]!==undefined)pt=pre}
   // Baris isi bernomor + bulan + tahun
   const items=[],years=[],bulans=[];let cur=-1;
   L.forEach(l=>{const U=l.toUpperCase();if(HDR.test(U)||/^PT\b/.test(U)||(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase()))return;
@@ -1681,16 +1690,20 @@ function scanRoute(){
    ${miss.length?`<button type="button" class="act a-solid sm" data-act="scanShowAdd" style="margin-top:8px;width:100%">Periksa & tambahkan dari label</button>`:""}
    <span style="display:block;margin-top:6px;font-size:12px">Ada yang salah? Pakai tombol ✏️ Edit atau Edit kardus di bawah.</span></div>`);
 }
+// Saran No. urut kardus baru di Gudang Bogor: nomor terbesar kardus PT itu + 1
+function nextNu(pt){if(!pt)return"";const m=new Map();DB.rows.forEach(r=>{if(r.g===0&&r.pt===pt){const n=parseInt(r.nu,10);if(n>0)m.set(r.box,n)}});
+  return m.size?String(Math.max(...m.values())+1):""}
 function scanReview(){
   const S=SCAN,ex=DB.rows.filter(r=>r.g===S.g&&r.box===S.box),f=ex[0];
-  const nu=S.nu!=null?S.nu:(f?(S.g===0?boxNu(ex):""):""), rak=S.rak!=null?S.rak:(f?(ex.find(x=>x.rak)||{}).rak||"":"");
+  const sug=!f&&S.g===0?nextNu(S.pt):"";
+  const nu=S.nu!=null?S.nu:(f?(S.g===0?boxNu(ex):""):sug), rak=S.rak!=null?S.rak:(f?(ex.find(x=>x.rak)||{}).rak||"":"");
   openSheet(`<h3 id="dtitle">Periksa hasil scan</h3><p class="sub">Cek dan perbaiki dulu sebelum disimpan. Kotak kuning = dokumen yang sudah ada di kardus ini (tidak ikut disimpan).</p>
   <img class="scimg" src="${S.img}" alt="Foto label kardus">
   <div class="form">
    <div class="row2"><label>Gudang<select id="sc_g">${GNAME.map((x,i)=>`<option value="${i}"${i===S.g?" selected":""}>${x}</option>`).join("")}</select></label>
    <label>Kode PT<select id="sc_pt">${opt(Object.keys(DB.pt),S.pt||(f&&f.pt)||"")}</select></label></div>
    <div class="row2"><label>No. kardus / kotak<input id="sc_box" value="${esc(S.box)}" placeholder="mis. JTI 032 ACC" autocomplete="off"></label>
-   <label>${S.g===0?"No. urut kardus":"No. urut"}<input id="sc_nu" value="${esc(nu)}" inputmode="numeric"></label></div>
+   <label>${S.g===0?"No. urut kardus":"No. urut"}${!f&&sug&&String(nu)===sug?' <small style="font-weight:500;color:var(--muted)">(saran otomatis)</small>':""}<input id="sc_nu" value="${esc(nu)}" inputmode="numeric"></label></div>
    <div class="row2"><label>Lokasi rak<input id="sc_rak" value="${esc(rak)}" placeholder="boleh dikosongkan"></label>
    <label>Tgl masuk gudang<input id="sc_tgl" type="date" value="${esc(f&&/^\d{4}-\d{2}-\d{2}$/.test(f.tgl)?f.tgl:ymd(new Date()))}"></label></div>
   </div>
@@ -1703,7 +1716,7 @@ function scanReview(){
    <button type="button" class="act a-solid" data-act="scanSave" id="sc_save">Simpan</button>
    <div class="row2"><button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button><button type="button" class="act a-grey" data-act="scanUpl">🖼️ Pilih gambar lain</button></div>
   </div>`);
-  ["#sc_g","#sc_box"].forEach(id=>$(id).addEventListener("change",()=>{scanSync();SCAN.nu=null;SCAN.rak=null;scanReview()}));
+  ["#sc_g","#sc_box","#sc_pt"].forEach(id=>$(id).addEventListener("change",()=>{scanSync();SCAN.nu=null;SCAN.rak=null;scanReview()}));
   scCount();
 }
 const nrm=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
