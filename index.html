@@ -1604,6 +1604,8 @@ window.addEventListener("afterprint",()=>{const st=$("#rpPage");if(st)st.textCon
 const BLN="JAN|JANUARI|FEB|FEBRUARI|MAR|MARET|APR|APRIL|MEI|JUN|JUNI|JUL|JULI|AGU|AGS|AGT|AGUSTUS|AUG|SEP|SEPT|SEPTEMBER|OKT|OKTOBER|OCT|NOV|NOVEMBER|NOP|DES|DESEMBER|DEC";
 const RE_BLN=new RegExp(`^(?:${BLN})(?:\\s*[-–—/]\\s*(?:${BLN}))?$`,"i");
 const RE_THN=/^(?:19|20)\d{2}(?:\s*(?:[-–—/&]|S\/D)\s*(?:19|20)\d{2})?$/i;
+// Tulisan di luar label yang sering ikut terbaca (keyboard, merek monitor/HP, nama file) — diabaikan
+const JUNK=/^(PRINT\s*SCREEN|PRT\s*SC|SCROLL\s*LOCK|NUM\s*LOCK|CAPS\s*LOCK|BACK\s*SPACE|ENTER|SHIFT|CTRL|CONTROL|ALT|ALT\s*GR|TAB|ESC|DELETE|DEL|INSERT|INS|HOME|END|PAGE\s*(UP|DOWN)|PG\s*(UP|DN)|PAUSE|BREAK|SYSRQ|FN|WIN|MENU|SPACE|F\d{1,2}|SAMSUNG|LG|ASUS|ACER|LENOVO|DELL|HP|AOC|PHILIPS|XIAOMI|OPPO|VIVO|REALME|LOGITECH|WHATSAPP.*|IMG.*|IMAGE.*|SCREENSHOT.*|.*\.(JPE?G|PNG|PDF))$/;
 const HDR=/^(NO\.?|NO KARDUS|KOTAK\s*ARSIP|BOX\s*DATA|KETERANGAN\s*ISI|KETERANGAN|BULAN|TAHUN|ISI|DESCRIPTION|CONTROL\s*NO\.?)$/i;
 function parseLabel(text){
   const L=String(text||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/[|_]+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
@@ -1627,7 +1629,7 @@ function parseLabel(text){
   if(!pt){const pre=box.split(" ")[0];if(/^[A-Z]{2,5}$/.test(pre))pt=pre}
   // Baris isi bernomor + bulan + tahun
   const items=[],years=[],bulans=[];let cur=-1;
-  L.forEach(l=>{const U=l.toUpperCase();if(HDR.test(U)||/^PT\b/.test(U)||(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase()))return;
+  L.forEach(l=>{const U=l.toUpperCase();if(JUNK.test(U.trim())||HDR.test(U)||/^PT\b/.test(U)||(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase()))return;
     const m=U.match(/^(\d{1,2})\s*[.):-]?\s+(.+)$/);
     if(m&&!RE_THN.test(U)){let t=m[2],th="",bl="";const ty=t.match(/\s((?:19|20)\d{2}(?:\s*[-–/&]\s*(?:19|20)\d{2})?)$/);if(ty){th=ty[1];t=t.slice(0,ty.index).trim()}
       const tb=t.match(new RegExp(`\\s((?:${BLN})(?:\\s*[-–/]\\s*(?:${BLN}))?)$`,"i"));if(tb){bl=tb[1];t=t.slice(0,tb.index).trim()}
@@ -1640,12 +1642,12 @@ function parseLabel(text){
     L.forEach(l=>{const U=l.toUpperCase();
       if(/KETERANGAN|^ISI$|DESCRIPTION/.test(U)){on=true;return}
       if(/^PT\b/.test(U)){on=true;return}
-      if(!on||HDR.test(U)||/NO\.?\s*KARDUS|KOTAK\s*ARSIP|BOX\s*DATA/.test(U))return;
+      if(!on||JUNK.test(U.trim())||HDR.test(U)||/NO\.?\s*KARDUS|KOTAK\s*ARSIP|BOX\s*DATA/.test(U))return;
       if(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase())return;
       if(RE_THN.test(U)){years.push(U);if(items.length)items[items.length-1].segY.push(U);return}
       if(RE_BLN.test(U)){bulans.push(U);if(items.length)items[items.length-1].segB.push(U);return}
       let t=U.replace(/^[\dIl|]{1,2}\s*[.):-]?\s+/,"").trim(),th="",bl="";
-      if(!/[A-Z]{2,}/.test(t)||t.length<2)return;
+      if(!/[A-Z]{3,}/.test(t)||t.length<3||items.length>=(g===1?18:13))return;
       const ty=t.match(/\s((?:19|20)\d{2}(?:\s*[-–/&]\s*(?:19|20)\d{2})?)$/);if(ty){th=ty[1];t=t.slice(0,ty.index).trim()}
       const tb=t.match(new RegExp(`\\s((?:${BLN})(?:\\s*[-–/]\\s*(?:${BLN}))?)$`,"i"));if(tb){bl=tb[1];t=t.slice(0,tb.index).trim()}
       items.push({n:items.length+1,isi:t,bln:bl,thn:th,segY:[],segB:[]})});}
