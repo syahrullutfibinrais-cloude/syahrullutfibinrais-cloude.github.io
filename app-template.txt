@@ -1616,7 +1616,7 @@ function parseLabel(text){
       if(DB.pt[m[1]]!==undefined)sc+=5;if(pt&&m[1]===pt)sc+=5;if(m[3])sc+=3;if(/KARDUS/.test((L[li-1]||"")+U))sc+=2;
       if(!best||sc>best.sc)best={sc,val}}});
   let box=best&&best.sc>=3?best.val:"";
-  if(!pt){const pre=box.split(" ")[0];if(DB.pt[pre]!==undefined)pt=pre}
+  if(!pt){const pre=box.split(" ")[0];if(/^[A-Z]{2,5}$/.test(pre))pt=pre}
   // Baris isi bernomor + bulan + tahun
   const items=[],years=[],bulans=[];let cur=-1;
   L.forEach(l=>{const U=l.toUpperCase();if(HDR.test(U)||/^PT\b/.test(U)||(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase()))return;
@@ -1649,6 +1649,13 @@ function parseLabel(text){
   items.sort((a,b)=>a.n-b.n);
   return{g,box,pt,items:items.map(x=>({isi:x.isi,bln:x.bln.replace(/\s*[-–—]\s*/g," - "),thn:x.thn.replace(/\s*[-–—]\s*/g," - ")}))};
 }
+// Hasil pembaca tabel (Gemini) → bentuk yang sama dengan parseLabel; No. kardus & PT tetap dicocokkan dengan data
+function fromParsed(p){
+  const H=parseLabel(`NO KARDUS\n${p.box||""}\nPT ${String(p.pt||"").replace(/^PT\.?\s*/i,"")}`);
+  const dash=t=>String(t||"").replace(/\s*[-–—]\s*/g," - ").trim();
+  const items=(p.items||[]).slice().sort((a,b)=>(a.no||999)-(b.no||999)).map(x=>({isi:String(x.isi||"").toUpperCase(),bln:dash(x.bln).toUpperCase(),thn:dash(x.thn)}));
+  return{g:/BOX\s*DATA/i.test(p.jenis||"")?1:H.g,box:H.box||String(p.box||"").toUpperCase(),pt:H.pt,items};
+}
 async function shrinkImage(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
@@ -1667,7 +1674,7 @@ async function scanFile(file,ready){
     const j=GSR?await gsr("apiPost",JSON.stringify({action:"ocr",token:tok,image:im.b64}),true):await apiPost({action:"ocr",token:tok,image:im.b64});
     if(!j.ok){if(j.auth===false){logoutLocal();closeSheet();showLogin(j.error);return}
       openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(j.error||"Gagal membaca foto")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
-    const P=parseLabel(j.text);
+    const P=j.parsed?fromParsed(j.parsed):parseLabel(j.text);
     SCAN={img:im.dataUrl,raw:j.text,g:P.g,box:P.box,pt:P.pt,items:P.items.length?P.items:[{isi:"",bln:"",thn:""}]};
     scanRoute();
   }catch(e){openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(e.message||"Gagal")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`)}
@@ -1701,7 +1708,7 @@ function scanReview(){
   <img class="scimg" src="${S.img}" alt="Foto label kardus">
   <div class="form">
    <div class="row2"><label>Gudang<select id="sc_g">${GNAME.map((x,i)=>`<option value="${i}"${i===S.g?" selected":""}>${x}</option>`).join("")}</select></label>
-   <label>Kode PT<select id="sc_pt">${opt(Object.keys(DB.pt),S.pt||(f&&f.pt)||"")}</select></label></div>
+   <label>Kode PT<select id="sc_pt">${opt([...new Set([...Object.keys(DB.pt),S.pt||""].filter(Boolean))].sort(),S.pt||(f&&f.pt)||"")}</select></label></div>
    <div class="row2"><label>No. kardus / kotak<input id="sc_box" value="${esc(S.box)}" placeholder="mis. JTI 032 ACC" autocomplete="off"></label>
    <label>${S.g===0?"No. urut kardus":"No. urut"}${!f&&sug&&String(nu)===sug?' <small style="font-weight:500;color:var(--muted)">(saran otomatis)</small>':""}<input id="sc_nu" value="${esc(nu)}" inputmode="numeric"></label></div>
    <div class="row2"><label>Lokasi rak<input id="sc_rak" value="${esc(rak)}" placeholder="boleh dikosongkan"></label>
