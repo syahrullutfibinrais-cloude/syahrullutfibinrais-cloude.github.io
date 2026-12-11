@@ -1685,7 +1685,7 @@ async function scanFile(file,ready){
     if(!j.ok){if(j.auth===false){logoutLocal();closeSheet();showLogin(j.error);return}
       openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(j.error||"Gagal membaca foto")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
     const P=j.parsed?fromParsed(j.parsed):parseLabel(j.text);
-    SCAN={img:im.dataUrl,raw:j.text,g:P.g,box:P.box,pt:P.pt,items:P.items.length?P.items:[{isi:"",bln:"",thn:""}]};
+    SCAN={img:im.dataUrl,raw:j.text,via:j.via||"drive",g:P.g,box:P.box,pt:P.pt,items:P.items.length?P.items:[{isi:"",bln:"",thn:""}]};
     scanRoute();
   }catch(e){openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(e.message||"Gagal")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`)}
 }
@@ -1705,16 +1705,17 @@ function scanRoute(){
   $("#dbody").insertAdjacentHTML("afterbegin",`<div class="scinfo${miss.length?" warn":""}" style="margin:0 0 10px">📷 Hasil scan: kardus <b>${esc(f.box)}</b> sudah tercatat (${hit.length} item).
    ${lab.length?(miss.length?` Di label terbaca <b>${miss.length} isi yang belum tercatat</b>.`:" Semua isi di label sudah tercatat ✓"):" Isi label tidak terbaca, cek manual di bawah."}
    ${miss.length?`<button type="button" class="act a-solid sm" data-act="scanShowAdd" style="margin-top:8px;width:100%">Periksa & tambahkan dari label</button>`:""}
-   <span style="display:block;margin-top:6px;font-size:12px">Ada yang salah? Pakai tombol ✏️ Edit atau Edit kardus di bawah.</span></div>`);
+   <span style="display:block;margin-top:6px;font-size:12px">Ada yang salah? Pakai tombol ✏️ Edit atau Edit kardus di bawah.</span><span style="display:block;margin-top:6px">${viaTag()}</span></div>`);
 }
 // Saran No. urut kardus baru di Gudang Bogor: nomor terbesar kardus PT itu + 1
 function nextNu(pt){if(!pt)return"";const m=new Map();DB.rows.forEach(r=>{if(r.g===0&&r.pt===pt){const n=parseInt(r.nu,10);if(n>0)m.set(r.box,n)}});
   return m.size?String(Math.max(...m.values())+1):""}
+const viaTag=()=>SCAN&&SCAN.via==="gemini"?'<span class="nb" style="background:#16A34A">Dibaca dengan Gemini ✓</span>':SCAN&&SCAN.img?'<span class="nb up" style="background:#64748B">Dibaca dengan Google Drive — Gemini belum aktif</span>':"";
 function scanReview(){
   const S=SCAN,ex=DB.rows.filter(r=>r.g===S.g&&r.box===S.box),f=ex[0];
   const sug=!f&&S.g===0?nextNu(S.pt):"";
   const nu=S.nu!=null?S.nu:(f?(S.g===0?boxNu(ex):""):sug), rak=S.rak!=null?S.rak:(f?(ex.find(x=>x.rak)||{}).rak||"":"");
-  openSheet(`<h3 id="dtitle">Periksa hasil scan</h3><p class="sub">Cek dan perbaiki dulu sebelum disimpan. Kotak kuning = dokumen yang sudah ada di kardus ini (tidak ikut disimpan).</p>
+  openSheet(`<h3 id="dtitle">Periksa hasil scan</h3><div style="margin:2px 0 6px">${viaTag()}</div><p class="sub">Cek dan perbaiki dulu sebelum disimpan. Kotak kuning = dokumen yang sudah ada di kardus ini (tidak ikut disimpan).</p>
   <img class="scimg" src="${S.img}" alt="Foto label kardus">
   <div class="form">
    <div class="row2"><label>Gudang<select id="sc_g">${GNAME.map((x,i)=>`<option value="${i}"${i===S.g?" selected":""}>${x}</option>`).join("")}</select></label>
