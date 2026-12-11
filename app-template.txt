@@ -1591,6 +1591,22 @@ function parseLabel(text){
     if(RE_THN.test(U)){years.push(U);if(cur>=0)items[cur].segY.push(U);return}
     if(RE_BLN.test(U)){bulans.push(U);if(cur>=0)items[cur].segB.push(U);return}
   });
+  // Cadangan: baris isi tanpa nomor (OCR sering tidak membaca angka kecil di kolom NO)
+  if(!items.length){let on=false;years.length=0;bulans.length=0;
+    L.forEach(l=>{const U=l.toUpperCase();
+      if(/KETERANGAN|^ISI$|DESCRIPTION/.test(U)){on=true;return}
+      if(/^PT\b/.test(U)){on=true;return}
+      if(!on||HDR.test(U)||/NO\.?\s*KARDUS|KOTAK\s*ARSIP|BOX\s*DATA/.test(U))return;
+      if(box&&U.replace(/\s+/g,"")===box.replace(/\s+/g,"").toUpperCase())return;
+      if(RE_THN.test(U)){years.push(U);if(items.length)items[items.length-1].segY.push(U);return}
+      if(RE_BLN.test(U)){bulans.push(U);if(items.length)items[items.length-1].segB.push(U);return}
+      let t=U.replace(/^[\dIl|]{1,2}\s*[.):-]?\s+/,"").trim(),th="",bl="";
+      if(!/[A-Z]{2,}/.test(t)||t.length<2)return;
+      const ty=t.match(/\s((?:19|20)\d{2}(?:\s*[-–/&]\s*(?:19|20)\d{2})?)$/);if(ty){th=ty[1];t=t.slice(0,ty.index).trim()}
+      const tb=t.match(new RegExp(`\\s((?:${BLN})(?:\\s*[-–/]\\s*(?:${BLN}))?)$`,"i"));if(tb){bl=tb[1];t=t.slice(0,tb.index).trim()}
+      items.push({n:items.length+1,isi:t,bln:bl,thn:th,segY:[],segB:[]})});}
+  // Tata letak per kolom (semua tahun/bulan terbaca sesudah isi terakhir): jangan ditempel ke baris terakhir
+  const lst=items[items.length-1];if(lst){if(lst.segY.length>1)lst.segY=[];if(lst.segB.length>1)lst.segB=[]}
   const noY=items.filter(x=>!x.thn), noB=items.filter(x=>!x.bln);
   if(years.length&&years.length===noY.length)noY.forEach((x,k)=>x.thn=years[k]);else items.forEach(x=>{if(!x.thn&&x.segY.length)x.thn=x.segY[0]});
   if(bulans.length&&bulans.length===noB.length)noB.forEach((x,k)=>x.bln=bulans[k]);else items.forEach(x=>{if(!x.bln&&x.segB.length)x.bln=x.segB[0]});
