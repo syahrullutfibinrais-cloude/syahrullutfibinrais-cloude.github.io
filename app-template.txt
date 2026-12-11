@@ -316,6 +316,21 @@ body.has-mini .app{padding-bottom:160px}
 .bi2 .bi{flex:1;min-width:0;border-bottom:0}
 .bi2 .bi span:first-child{overflow-wrap:anywhere}
 .selc{width:22px;height:22px;accent-color:#DC2626;flex:none;margin:0;cursor:pointer}
+.cam{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column}
+.cam[hidden]{display:none}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camfr{position:absolute;left:5%;right:5%;top:20%;bottom:30%;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85)}
+.camfr.ok{border-color:#22C55E}
+.camtop{position:relative;z-index:2;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;color:#fff;text-align:center;font:600 15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
+.camtop small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:3px}
+.campr{height:4px;background:rgba(255,255,255,.25);border-radius:99px;margin:8px auto 0;width:60%;overflow:hidden}
+.campr i{display:block;height:100%;width:0;background:#22C55E;transition:width .3s}
+.cambar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-around;padding:18px 10px calc(22px + env(safe-area-inset-bottom))}
+.cambar button{border:0;cursor:pointer}
+.camx,.camg{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px}
+.camshot{width:78px;height:78px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.35)}
+.camauto{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(126px + env(safe-area-inset-bottom));border:0;border-radius:99px;padding:7px 14px;font:700 12.5px system-ui,sans-serif;background:rgba(34,197,94,.9);color:#fff;cursor:pointer}
+.camauto.off{background:rgba(255,255,255,.22)}
 .scimg{width:100%;max-height:190px;object-fit:contain;background:#0F0D28;border-radius:12px;margin:6px 0 10px}
 .scrow{display:grid;grid-template-columns:24px 1fr 1fr 38px;grid-template-areas:"c i i d" ". b t .";gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .scrow .scc{grid-area:c}.scrow .sci{grid-area:i}.scrow .scb{grid-area:b}.scrow .sct{grid-area:t}.scrow .scdel{grid-area:d}
@@ -620,6 +635,12 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="cam" id="cam" hidden role="dialog" aria-label="Scan label kardus">
+<video id="camv" playsinline muted autoplay></video><div class="camfr" id="camfr"></div>
+<div class="camtop"><span id="camtx">Arahkan kamera ke label kardus</span><small id="camsub">Foto diambil otomatis saat gambar diam & jelas</small><div class="campr"><i id="campr"></i></div></div>
+<button type="button" class="camauto" id="camauto">Otomatis: AKTIF</button>
+<div class="cambar"><button type="button" class="camx" id="camx" aria-label="Tutup kamera">✕</button><button type="button" class="camshot" id="camshot" aria-label="Ambil foto"></button><button type="button" class="camg" id="camg" aria-label="Pilih dari galeri">🖼️</button></div>
+</div>
 <div class="undobar" id="undobar" hidden role="status"><span id="undotxt"></span><button type="button" id="undobtn">Batalkan</button></div>
 <div id="printArea" aria-hidden="true"></div>
 <div class="login" id="login" hidden>
@@ -660,8 +681,9 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-11a", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["📷 Scan untuk mencari kardus: tombol kamera di kolom Cari. Kardus yang sudah tercatat langsung tampil rinciannya (bisa diedit); yang belum langsung ke tambah dokumen",1],
+const APP_BUILD="v8-2026-12-11b", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["📷 Kamera scan langsung: cukup arahkan ke label, foto diambil otomatis saat gambar diam (tombol foto tetap ada)",1],
+ ["📷 Scan untuk mencari kardus: tombol kamera di kolom Cari. Kardus yang sudah tercatat langsung tampil rinciannya (bisa diedit); yang belum langsung ke tambah dokumen",1],
  ["Print: status (Tersimpan, Dimusnahkan, Out, Dipinjam) jadi judul bagian, tiap kardus lebih ringkas",0],
  ["Tombol Kembali di HP: menutup jendela / kembali ke Dashboard dulu, tidak langsung keluar aplikasi",0],
  ["📷 Scan label kardus: foto langsung atau 🖼️ upload gambar dari galeri, dibaca otomatis, periksa & edit, lalu simpan",1],
@@ -1122,6 +1144,7 @@ const BACKNAV=(()=>{try{return !GSR&&!!(window.history&&history.pushState)}catch
 let BACK_T=0;
 function backGuard(){if(!BACKNAV)return;try{if(!(history.state&&history.state.ga==="guard"))history.pushState({ga:"guard"},"")}catch(e){}}
 function onBack(){
+  if(!$("#cam").hidden){camStop();return backGuard()}
   const sh=$("#sheet").classList.contains("open");
   if(document.querySelector(".wn")){document.querySelector(".wn").remove();return backGuard()}
   if(sh){const bk=$("#dbody [data-act=back]");if(bk){bk.click()}else closeSheet();return backGuard()}
@@ -1249,7 +1272,7 @@ function act(a){
   if(a==="rak")return formRak(); if(a==="status")return formStatus(); if(a==="edit")return formEdit(false); if(a==="del")return formDel();
   if(a==="editBox")return formEditBox();
   if(a==="prGo")return prGo(); if(a==="close")return closeSheet();
-  if(a==="scanAgain"){SCAN=null;closeSheet();$("#scanIn").value="";return $("#scanIn").click()}
+  if(a==="scanAgain"){SCAN=null;closeSheet();return liveScan()}
   if(a==="scanUpl"){SCAN=null;closeSheet();$("#uplIn").value="";return $("#uplIn").click()}
   if(a==="scanAdd"){scanSync();SCAN.items.push({isi:"",bln:"",thn:""});scanReview();const r=$$("#sc_rows .sci");if(r.length)r[r.length-1].focus();return}
   if(a==="scanDel"){scanSync();const k=+(LASTACT&&LASTACT.dataset.k);SCAN.items.splice(k,1);if(!SCAN.items.length)SCAN.items.push({isi:"",bln:"",thn:""});return scanReview()}
@@ -1625,13 +1648,13 @@ async function shrinkImage(file){
     const d=c.toDataURL("image/jpeg",0.85);return{dataUrl:d,b64:d.split(",")[1]}}finally{URL.revokeObjectURL(url)}
 }
 let SCAN=null, LASTACT=null;
-async function scanFile(file){
-  if(!file)return;
+async function scanFile(file,ready){
+  if(!file&&!ready)return;
   if(!navigator.onLine){toast("Scan butuh internet. Coba lagi saat ada sinyal.");return}
   const tok=lsget(K_TOK);if(!tok){showLogin();return}
   openSheet(`<h3 id="dtitle">Membaca foto…</h3><p class="sub">Tulisan di label sedang dibaca oleh Google. Biasanya 5–15 detik.</p>`);
   try{
-    const im=await shrinkImage(file);
+    const im=ready||await shrinkImage(file);
     const j=GSR?await gsr("apiPost",JSON.stringify({action:"ocr",token:tok,image:im.b64}),true):await apiPost({action:"ocr",token:tok,image:im.b64});
     if(!j.ok){if(j.auth===false){logoutLocal();closeSheet();showLogin(j.error);return}
       openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(j.error||"Gagal membaca foto")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
@@ -1707,6 +1730,48 @@ function scanSave(){
   SCAN=null;const k=D.rows.length-1;CUR=k;VIEW="box";boxDetail(k);
 }
 
+/* ---------- KAMERA SCAN LANGSUNG (otomatis seperti scan QRIS) ---------- */
+const CAM={stream:null,timer:null,prev:null,steady:0,auto:true,busy:false,bd:null,lastBd:0};
+async function liveScan(){
+  const fb=()=>{$("#scanIn").value="";$("#scanIn").click()};
+  if(!navigator.onLine){toast("Scan butuh internet. Coba lagi saat ada sinyal.");return}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return fb();
+  try{CAM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){toast("Kamera tidak bisa dibuka di sini — pakai kamera HP");return fb()}
+  const v=$("#camv");v.srcObject=CAM.stream;$("#cam").hidden=false;
+  try{await v.play()}catch(e){}
+  CAM.prev=null;CAM.steady=0;CAM.busy=false;camUI();
+  try{if("BarcodeDetector" in window)CAM.bd=new BarcodeDetector({formats:["qr_code"]})}catch(e){CAM.bd=null}
+  clearInterval(CAM.timer);CAM.timer=setInterval(camTick,350);
+}
+function camUI(){const a=$("#camauto");a.textContent="Otomatis: "+(CAM.auto?"AKTIF":"MATI");a.classList.toggle("off",!CAM.auto);
+  $("#camsub").textContent=CAM.auto?"Foto diambil otomatis saat gambar diam & jelas":"Tekan tombol putih untuk memotret"}
+function camStop(){clearInterval(CAM.timer);CAM.timer=null;if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}$("#cam").hidden=true;$("#camv").srcObject=null}
+async function camTick(){
+  const v=$("#camv");if(CAM.busy||!v.videoWidth)return;
+  // QR (untuk label yang nanti diberi kode QR): langsung terbaca
+  if(CAM.bd&&Date.now()-CAM.lastBd>700){CAM.lastBd=Date.now();try{const r=await CAM.bd.detect(v);const t=r&&r[0]&&String(r[0].rawValue||"").trim();
+    if(t){CAM.busy=true;camStop();SCAN={img:"",raw:t,g:0,box:t.toUpperCase().replace(/\s+/g," "),pt:"",items:[]};return scanRoute()}}catch(e){}}
+  // Gambar diam & cukup terang/tajam → ambil foto otomatis
+  const c=camTick.c||(camTick.c=document.createElement("canvas"));c.width=64;c.height=48;const x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(v,0,0,64,48);const d=x.getImageData(0,0,64,48).data,g=new Float32Array(64*48);let sum=0;
+  for(let i=0;i<g.length;i++){g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;sum+=g[i]}
+  let diff=0,edge=0;for(let i=0;i<g.length;i++){if(CAM.prev)diff+=Math.abs(g[i]-CAM.prev[i]);if(i%64<63)edge+=Math.abs(g[i]-g[i+1])}
+  diff/=g.length;edge/=g.length;const mean=sum/g.length;CAM.prev=g;
+  const good=mean>45&&edge>4&&diff<5.5;
+  CAM.steady=good?CAM.steady+1:0;const need=5;
+  $("#campr").style.width=(CAM.auto?Math.min(100,CAM.steady/need*100):0)+"%";$("#camfr").classList.toggle("ok",good);
+  $("#camtx").textContent=mean<=45?"Terlalu gelap — nyalakan lampu / dekatkan":!good?"Masukkan label ke dalam kotak":CAM.auto?"Tahan… sebentar lagi diambil":"Siap — tekan tombol putih";
+  if(CAM.auto&&CAM.steady>=need)camShot();
+}
+function camShot(){
+  const v=$("#camv");if(!v.videoWidth||CAM.busy)return;CAM.busy=true;
+  const k=Math.min(1,2000/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  const dataUrl=c.toDataURL("image/jpeg",0.85);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  camStop();scanFile(null,{dataUrl,b64:dataUrl.split(",")[1]});
+}
+
 /* ---------- EVENTS ---------- */
 function go(p,nf){setTimeout(()=>{if(typeof ui==="function")ui()},0);$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));$$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p));window.scrollTo(0,0);if(p==="search"&&!nf)setTimeout(()=>$("#q").focus(),60)}
 function jump(spec){const [g,st,rak,view]=spec.split("|");S.g=g;$$("#gchips .chip[data-g]").forEach(c=>c.classList.toggle("on",c.dataset.g===g));$("#fpt").value="";$("#q").value="";$("#fst").value=st||"";$("#frak").value=rak||"";if(view){S.view=view;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}search();go("search",true)}
@@ -1738,8 +1803,12 @@ $("#btnDl").addEventListener("click",download);
 $("#undobtn").addEventListener("click",doUndo);
 $("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(x=>x.value);if(ids.length&&confirm(`Pulihkan ${ids.length} data ke gudang asalnya?`))restoreTrash(ids)});
 $("#btnPrint").addEventListener("click",prForm);
-$("#btnScan").addEventListener("click",()=>{$("#scanIn").value="";$("#scanIn").click()});
-$("#btnScanFind").addEventListener("click",e=>{e.preventDefault();$("#scanIn").value="";$("#scanIn").click()});
+$("#btnScan").addEventListener("click",liveScan);
+$("#btnScanFind").addEventListener("click",e=>{e.preventDefault();liveScan()});
+$("#camshot").addEventListener("click",camShot);
+$("#camx").addEventListener("click",camStop);
+$("#camg").addEventListener("click",()=>{camStop();$("#uplIn").value="";$("#uplIn").click()});
+$("#camauto").addEventListener("click",()=>{CAM.auto=!CAM.auto;CAM.steady=0;camUI()});
 $("#scanIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
 $("#btnUpl").addEventListener("click",()=>{$("#uplIn").value="";$("#uplIn").click()});
 $("#uplIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
