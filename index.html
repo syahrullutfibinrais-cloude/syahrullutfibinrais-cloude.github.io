@@ -513,6 +513,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
       <span style="position:absolute;width:1px;height:1px;overflow:hidden">Kata kunci</span>
       <input id="q" type="text" inputmode="search" placeholder="mis. kas kecil jti 2015" autocomplete="off" enterkeyhint="search">
       <button type="button" id="clr" aria-label="Hapus kata kunci"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button type="button" id="btnScanFind" class="adm" aria-label="Scan label untuk mencari kardus" title="Scan label kardus" style="background:#4338CA;color:#fff"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></button>
     </label>
     <div class="chips" id="gchips">
       <button type="button" class="chip on" data-g="">Semua gudang</button>
@@ -575,7 +576,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;window._
     <div class="kpis" style="margin-top:14px">
       <button type="button" class="kpi k4" id="btnAdd" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Tambah dokumen</div><div class="v" style="font-size:26px">+</div><div class="n">Catat dokumen / kardus baru</div></button>
       <button type="button" class="kpi k3" id="btnDl" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Download Excel</div><div class="v" style="font-size:22px">.xlsx</div><div class="n">Data terbaru dari server</div></button>
-      <button type="button" class="kpi k1" id="btnScan" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Scan label (kamera)</div><div class="v" style="font-size:24px">📷</div><div class="n">Foto label kardus langsung</div></button>
+      <button type="button" class="kpi k1" id="btnScan" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Scan label (kamera)</div><div class="v" style="font-size:24px">📷</div><div class="n">Sudah tercatat → rincian · belum → tambah</div></button>
       <button type="button" class="kpi k2" id="btnUpl" style="border:0;text-align:left;cursor:pointer;min-height:96px"><div class="l">Upload gambar label</div><div class="v" style="font-size:24px">🖼️</div><div class="n">Pilih foto / screenshot dari galeri</div></button>
       <input type="file" id="scanIn" accept="image/*" capture="environment" hidden>
       <input type="file" id="uplIn" accept="image/*" hidden>
@@ -667,8 +668,9 @@ path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="1
 <script>
 "use strict";
 const APP_VER="v8", NEED_SV="v8";
-const APP_BUILD="v8-2026-12-10e", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
-const WHATS_NEW=[["Print: status (Tersimpan, Dimusnahkan, Out, Dipinjam) jadi judul bagian, tiap kardus lebih ringkas",0],
+const APP_BUILD="v8-2026-12-11a", APP_BUILD_LBL="v8 · pembaruan 10 Des 2026";
+const WHATS_NEW=[["📷 Scan untuk mencari kardus: tombol kamera di kolom Cari. Kardus yang sudah tercatat langsung tampil rinciannya (bisa diedit); yang belum langsung ke tambah dokumen",1],
+ ["Print: status (Tersimpan, Dimusnahkan, Out, Dipinjam) jadi judul bagian, tiap kardus lebih ringkas",0],
  ["Tombol Kembali di HP: menutup jendela / kembali ke Dashboard dulu, tidak langsung keluar aplikasi",0],
  ["📷 Scan label kardus: foto langsung atau 🖼️ upload gambar dari galeri, dibaca otomatis, periksa & edit, lalu simpan",1],
  ["Print lebih rapi: satu kardus tidak dipotong, PT kecil digabung saat cetak semua PT",0],
@@ -1260,6 +1262,8 @@ function act(a){
   if(a==="scanAdd"){scanSync();SCAN.items.push({isi:"",bln:"",thn:""});scanReview();const r=$$("#sc_rows .sci");if(r.length)r[r.length-1].focus();return}
   if(a==="scanDel"){scanSync();const k=+(LASTACT&&LASTACT.dataset.k);SCAN.items.splice(k,1);if(!SCAN.items.length)SCAN.items.push({isi:"",bln:"",thn:""});return scanReview()}
   if(a==="scanSave")return scanSave();
+  if(a==="scanShowAdd")return scanReview();
+  if(a==="scanFind"){const v=fval("sc_find").toUpperCase().replace(/\s+/g," ").trim();if(!v){toast("Ketik No. kardus dulu");return}SCAN.box=v;return scanRoute()}
   if(a==="saveBox"){
     const all=boxRows(r),box=fval("f_box"),pt=fval("f_pt"),nu=$("#f_nu")?fval("f_nu"):null,tgl=fval("f_tgl");
     if(!box){toast("No. kardus wajib diisi");return}
@@ -1641,8 +1645,26 @@ async function scanFile(file){
       openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(j.error||"Gagal membaca foto")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
     const P=parseLabel(j.text);
     SCAN={img:im.dataUrl,raw:j.text,g:P.g,box:P.box,pt:P.pt,items:P.items.length?P.items:[{isi:"",bln:"",thn:""}]};
-    scanReview();
+    scanRoute();
   }catch(e){openSheet(`<h3 id="dtitle">Foto belum terbaca</h3><div class="danger">${esc(e.message||"Gagal")}</div><div class="form"><button type="button" class="act a-solid" data-act="scanAgain">📷 Foto ulang</button></div>`)}
+}
+// Sudah tercatat → tampilkan rincian kardus (bisa langsung diedit); belum → layar tambah dari foto.
+function scanRoute(){
+  const S=SCAN, key=t=>String(t||"").toUpperCase().replace(/\s+/g,"").replace(/O/g,"0");
+  if(!S.box){openSheet(`<h3 id="dtitle">No. kardus belum terbaca</h3><p class="sub">Ketik No. kardus yang ada di label, lalu tekan Cari.</p>
+    <img class="scimg" src="${S.img}" alt="Foto label kardus"><div class="form"><label>No. kardus / kotak<input id="sc_find" placeholder="mis. GAB 001 ACC" autocomplete="off"></label>
+    <button type="button" class="act a-solid" data-act="scanFind">Cari kardus</button><button type="button" class="act a-grey" data-act="scanAgain">📷 Foto ulang</button></div>`);return}
+  let hit=DB.rows.filter(r=>key(r.box)===key(S.box));
+  if(hit.some(r=>r.g===S.g))hit=hit.filter(r=>r.g===S.g);
+  if(!hit.length)return scanReview();
+  const f=hit[0];S.g=f.g;S.box=f.box;
+  const fin=x=>nrm(scFinal(x)), have=new Set(hit.map(r=>nrm(r.isi)));
+  const lab=S.items.filter(x=>x.isi), miss=lab.filter(x=>!have.has(fin(x))&&!have.has(nrm(x.isi)));
+  const k=D.rows.findIndex(x=>x[11]===f.id);CUR=k;VIEW="box";boxDetail(k);
+  $("#dbody").insertAdjacentHTML("afterbegin",`<div class="scinfo${miss.length?" warn":""}" style="margin:0 0 10px">📷 Hasil scan: kardus <b>${esc(f.box)}</b> sudah tercatat (${hit.length} item).
+   ${lab.length?(miss.length?` Di label terbaca <b>${miss.length} isi yang belum tercatat</b>.`:" Semua isi di label sudah tercatat ✓"):" Isi label tidak terbaca, cek manual di bawah."}
+   ${miss.length?`<button type="button" class="act a-solid sm" data-act="scanShowAdd" style="margin-top:8px;width:100%">Periksa & tambahkan dari label</button>`:""}
+   <span style="display:block;margin-top:6px;font-size:12px">Ada yang salah? Pakai tombol ✏️ Edit atau Edit kardus di bawah.</span></div>`);
 }
 function scanReview(){
   const S=SCAN,ex=DB.rows.filter(r=>r.g===S.g&&r.box===S.box),f=ex[0];
@@ -1725,6 +1747,7 @@ $("#undobtn").addEventListener("click",doUndo);
 $("#btnRestore").addEventListener("click",()=>{const ids=$$(".trc:checked").map(x=>x.value);if(ids.length&&confirm(`Pulihkan ${ids.length} data ke gudang asalnya?`))restoreTrash(ids)});
 $("#btnPrint").addEventListener("click",prForm);
 $("#btnScan").addEventListener("click",()=>{$("#scanIn").value="";$("#scanIn").click()});
+$("#btnScanFind").addEventListener("click",e=>{e.preventDefault();$("#scanIn").value="";$("#scanIn").click()});
 $("#scanIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
 $("#btnUpl").addEventListener("click",()=>{$("#uplIn").value="";$("#uplIn").click()});
 $("#uplIn").addEventListener("change",e=>scanFile(e.target.files&&e.target.files[0]));
